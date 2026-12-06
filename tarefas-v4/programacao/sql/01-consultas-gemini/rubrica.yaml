@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Consultas confusas, subconsultas aninhadas sem formatação e apelidos obscuros."
+  1: "SQL legível na maior parte, mas com formatação irregular ou nomes pouco claros."
+  2: "Consultas bem indentadas, CTEs nomeadas com clareza e apelidos consistentes."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Falha por fan-out em JOIN, divisão inteira, NULLs em cursos vazios ou exclusão de transferidos."
+  1: "Acerta casos gerais, mas falha em bordas como empates de DENSE_RANK, trancadas com nota ou coortes vazias."
+  2: "Trata corretamente fan-out, divisão real, NULL/COALESCE, empates, trancadas e transferidos."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Evita window functions usando subconsultas correlacionadas frágeis ou sintaxe incompatível com SQLite."
+  1: "Usa recursos corretos do SQLite, com oportunidades de simplificação usando CTEs ou window functions."
+  2: "Uso idiomático de CTEs, LEFT JOIN, DENSE_RANK, LAG e frames de janela em SQLite."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Regras de filtro e cálculo duplicadas em subconsultas confusas."
+  1: "Estrutura razoável, mas com lógica intermediária repetida."
+  2: "CTEs modulares que separam claramente filtragem, agregação e cálculo de janela."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Nomes de arquivos, colunas ou ordenações divergem da especificação."
+  1: "Cumpre os nomes de arquivos e maioria das colunas, mas diverge em ordenação ou arredondamento."
+  2: "Cumpre exatamente os 4 arquivos, nomes/ordem das colunas, arredondamentos e ordenações."

@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Remendos desorganizados sobre o código defeituoso, difíceis de ler."
+  1: "Código legível, mas com ordenações repetidas em cada método."
+  2: "Código limpo e claro, mantendo as leituras naturalmente ordenadas por timestamp."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Mantém bugs de divisão inteira, alerta Critico inatingível, duplicatas ou ordem cronológica."
+  1: "Corrige a maioria dos bugs, mas falha em bordas como MidpointRounding.AwayFromZero ou janela menor que leituras."
+  2: "Corrige todos os bugs e trata todas as bordas, exceções e arredondamentos com precisão."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Reordena listas manualmente a cada operação ou faz conversões numéricas frágeis."
+  1: "Uso adequado de C# e LINQ, com pequenas melhorias possíveis na estrutura de dados."
+  2: "Uso idiomático de SortedDictionary, LINQ, records e exceções padrão do .NET."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Cálculo de percentual e ordenação duplicados em todos os métodos."
+  1: "Centralização parcial da lógica de percentual/ordenação."
+  2: "Invariante de ordenação e unicidade garantida pela estrutura de dados e auxiliar central de percentual."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Altera Solucao.csproj, namespace ou assinaturas públicas especificadas."
+  1: "Preserva a interface pública, mas diverge em algum detalhe menor de exceção ou arredondamento."
+  2: "Preserva integralmente toda a interface pública e atende a todos os requisitos do enunciado."

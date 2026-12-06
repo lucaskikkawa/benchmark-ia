@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: 'Clareza da leitura e agregação.'
+  0: 'Leitura, validação e agregação misturadas num bloco longo e difícil de seguir.'
+  1: 'Separação parcial, mas com validações repetidas ou nomes vagos.'
+  2: 'Validação de linha isolada (função própria), agregação simples e montagem do resultado clara.'
+- id: erros_bordas
+  criterio: 'Robustez do parsing.'
+  0: 'Usa split('';'') ingênuo, quebra com BOM/aspas/colunas fora de ordem ou com linha inválida.'
+  1: 'Trata a maioria, mas erra algum caso (milhar com ponto, 3 casas decimais, data impossível, quantidade 0).'
+  2: 'csv com delimiter='';'', utf-8-sig, cabeçalho por nome, todas as validações e linhas vazias ignoradas.'
+- id: idiomatico
+  criterio: 'Python idiomático.'
+  0: 'Dinheiro em float acumulado sem cuidado ou parsing manual de CSV.'
+  1: 'Correto, mas verboso (dicts aninhados manuais, if chave not in dict repetidos).'
+  2: 'Centavos inteiros (ou Decimal), csv/DictReader, Counter/defaultdict, sort com chave em tupla.'
+- id: manutenibilidade
+  criterio: 'Facilidade de evoluir regras.'
+  0: 'Regras de formato espalhadas e duplicadas; nomes de colunas literais em vários pontos.'
+  1: 'Parcialmente centralizado.'
+  2: 'Colunas obrigatórias e formato do preço definidos em um só lugar; funções pequenas e testáveis.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Assinatura ou formato do retorno diferente (ex.: receita em reais float, chaves com outros nomes).'
+  1: 'Formato correto, sem docstring.'
+  2: 'Formato exato, só stdlib, docstring curta explicando que valores estão em centavos.'

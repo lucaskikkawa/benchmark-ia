@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: Seleção e agregação distinguíveis
+  0: Mistura versões antigas com a soma final.
+  1: A escolha de versão aparece junto com parte da agregação.
+  2: Seleciona registros vigentes antes de filtrar e agregar.
+- id: erros_bordas
+  criterio: Empates, cancelamentos e zeros
+  0: Inclui versões canceladas ou ignora zeros.
+  1: Cobre parte dos casos de borda.
+  2: Aplica a última ocorrência, exclui estados não pagos e conta pagos de valor zero.
+- id: idiomatico
+  criterio: Estruturas seguras para chaves
+  0: Usa propriedades de objeto com colisão em chaves especiais.
+  1: Um dos agrupamentos é seguro para toda string.
+  2: Índices por ID e canal aceitam qualquer string do contrato.
+- id: manutenibilidade
+  criterio: Ordenação e imutabilidade
+  0: Altera a entrada ou ordena pela chave errada.
+  1: Preserva a entrada com desempate inadequado.
+  2: Cria saída independente e ordena por receita e canal conforme o contrato.
+- id: documentacao_instrucoes
+  criterio: Saída consumível
+  0: Exporta nome ou estrutura incompatível.
+  1: Entrega os campos com inconsistências em cenários simples.
+  2: Exporta resumirVendas e emite um objeto por canal com os três campos.

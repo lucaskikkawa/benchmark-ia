@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+bin/
+obj/
+node_modules/
+*.pyc
+TestResults/

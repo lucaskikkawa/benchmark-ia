@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Código confuso, remendos em cima dos bugs antigos ou lógica de decisão ilegível."
+  1: "Código legível, mas concentra validações e cálculos em um único bloco longo."
+  2: "Código limpo, com fluxo claro e auxiliares bem nomeados para validação e cálculo."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Mantém falhas em divisão por zero, frequência 75% exata, pesos zero ou arredondamento."
+  1: "Corrige os bugs principais, mas falha em bordas como empate de menor nota ou tipos booleanos."
+  2: "Corrige todos os bugs, aplica ROUND_HALF_UP corretamente e trata todas as bordas especificadas."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Usa gambiarras com floats binários ou muta diretamente a lista de avaliações."
+  1: "Usa Python correto, mas com conversões redundantes ou tipagem incompleta."
+  2: "Uso idiomático de Decimal, ROUND_HALF_UP e operações não destrutivas."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Lógica duplicada para média inicial e final, dificultando futuras mudanças nas regras."
+  1: "Reutiliza parcialmente o cálculo, com algum acoplamento entre validação e regras."
+  2: "Reutiliza funções de cálculo e validação de forma modular e sem efeitos colaterais."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Altera assinatura, chaves de retorno ou nomes das situações especificadas."
+  1: "Segue a interface corretamente, mas com documentação ausente ou imprecisa."
+  2: "Cumpre integralmente a especificação e mantém docstrings alinhadas ao comportamento corrigido."

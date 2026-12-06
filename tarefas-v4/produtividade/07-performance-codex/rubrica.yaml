@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: Clareza dos limites inclusivos
+  0: Os pontos de corte são difíceis de interpretar.
+  1: Um limite é tratado de modo pouco legível.
+  2: Os limites esquerdo e direito estão claros no código.
+- id: erros_bordas
+  criterio: Extremos e duplicatas
+  0: Perde duplicatas ou produz contagem negativa.
+  1: Cobre parte das janelas especiais.
+  2: Conta duplicatas e lida com janelas invertidas, vazias ou fora do domínio.
+- id: idiomatico
+  criterio: Custo assintótico
+  0: Percorre os instantes a cada janela.
+  1: Reduz parte do trabalho sem remover varreduras repetidas.
+  2: Usa ordenação única com buscas logarítmicas ou algoritmo de custo equivalente.
+- id: manutenibilidade
+  criterio: Integridade das listas
+  0: Altera os argumentos.
+  1: Preserva apenas uma das listas.
+  2: Mantém intactas as listas recebidas e a ordem das consultas.
+- id: documentacao_instrucoes
+  criterio: Compatibilidade da função
+  0: Troca nome ou representação da saída.
+  1: Só alguns formatos válidos mantêm o comportamento anterior.
+  2: Mantém a assinatura e retorna uma contagem inteira por janela.

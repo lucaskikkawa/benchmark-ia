@@ -1,0 +1,12 @@
+tipo: 01-bug
+trilha: programacao
+linguagem: python
+autor: claude
+revisor: gemini
+revisao: "+1 teste de borda (sinal +/espaço interno em horário; virada 23:59->00:00 e duplicata única); n_testes 18->19"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [horarios.py]
+inicial_deve_falhar: true
+n_testes: 19

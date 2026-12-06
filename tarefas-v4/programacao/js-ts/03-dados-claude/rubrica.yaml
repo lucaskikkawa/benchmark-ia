@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: 'Clareza das transformações.'
+  0: 'Laços aninhados longos com índices e estados mutáveis difíceis de seguir.'
+  1: 'Funciona, mas com lógica duplicada entre melhoresMarcas e quadroDeMedalhas.'
+  2: 'Pipeline claro (filtrar, agrupar, reduzir, ordenar) com helpers pequenos e nomeados.'
+- id: erros_bordas
+  criterio: 'Bordas de dados.'
+  0: 'Aceita formatos inválidos ou erra empates (pódio sem pular posição).'
+  1: 'Maioria correta, mas falha em algum caso (normalização de nomes, clube da melhor marca, DNF/DQ, ''1:60.00'').'
+  2: 'Validação estrita do formato, empates com posição pulada, ordenações sem locale e entrada intacta.'
+- id: idiomatico
+  criterio: 'TypeScript idiomático.'
+  0: 'any generalizado, comparação de tempos como string ou float com erro de arredondamento.'
+  1: 'Tipos presentes, mas com conversões numéricas frágeis.'
+  2: 'Centésimos inteiros, Map/Set, regex com grupos, sort com comparadores encadeados (||), tipos exportados.'
+- id: manutenibilidade
+  criterio: 'Reaproveitamento.'
+  0: 'quadroDeMedalhas reimplementa a seleção de melhores marcas e a conversão.'
+  1: 'Reaproveita parcialmente.'
+  2: 'quadroDeMedalhas reaproveita a mesma seleção de melhores; constantes (DNF/DNS/DQ, formato) em um lugar.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Exports/assinaturas diferentes ou dependências npm.'
+  1: 'API correta, sem comentários.'
+  2: 'API exata e comentários/JSDoc curtos nos pontos sutis (empates, normalização).'

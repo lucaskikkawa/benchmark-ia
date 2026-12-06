@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: Escopo do processamento
+  0: Mistura vagas, tentativas e ordenação.
+  1: Distingue parte dos estados com fluxo difícil de seguir.
+  2: Separa limite de itens, tentativa individual e posição de saída.
+- id: erros_bordas
+  criterio: Timeout, abort e conclusão atrasada
+  0: Uma tentativa atrasada pode prender a fila ou substituir seu resultado.
+  1: Aplica timeout com limpeza ou sinal incompletos.
+  2: Cancela alarmes, aborta no prazo e ignora resultados atrasados.
+- id: idiomatico
+  criterio: Uso de promessas e relógio
+  0: Depende de espera ativa ou relógio rígido.
+  1: Usa promessas com agendamentos espalhados.
+  2: Compõe promessas com relógio injetável e temporizador padrão.
+- id: manutenibilidade
+  criterio: Retry e isolamento entre itens
+  0: Falha de um item rejeita toda a fila.
+  1: Repete alguns erros com liberação de vaga inconsistente.
+  2: Mantém a vaga durante retries e finaliza cada posição independentemente.
+- id: documentacao_instrucoes
+  criterio: Interface exportada
+  0: Muda a função ou o formato de saída.
+  1: Cobre parte das opções ou resultados.
+  2: Preserva opções, ordem, duplicatas e formatos anunciados.

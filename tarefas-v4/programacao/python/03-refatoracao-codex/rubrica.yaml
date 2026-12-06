@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: Regra central de disponibilidade
+  0: Repete regras conflitantes em cada busca.
+  1: Extrai configuração mas repete parte da disponibilidade.
+  2: Compartilha a mesma regra para ponto, próxima data e intervalo.
+- id: erros_bordas
+  criterio: Dias, feriados e extremos
+  0: Erra limites ou permite calendário sem dias.
+  1: Trata o caso comum com lacunas em extremos.
+  2: Valida dias e cobre intervalos inclusivos, invertidos e feriados.
+- id: idiomatico
+  criterio: Configuração normalizada
+  0: Retém estado mutável externo.
+  1: Copia um dos dois iteráveis.
+  2: Materializa dias e feriados, inclusive iteráveis de passagem única.
+- id: manutenibilidade
+  criterio: Delegação das funções antigas
+  0: Mantém implementações paralelas.
+  1: Apenas uma função antiga delega.
+  2: As duas funções delegam para os métodos pedidos sem duplicar a lógica.
+- id: documentacao_instrucoes
+  criterio: Interfaces de calendário e funções
+  0: Troca assinaturas requeridas.
+  1: Mantém as funções mas omite parte da interface nova.
+  2: Expõe métodos novos e preserva a API existente.

@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: Fluxo da reserva
+  0: Valida e altera saldo de forma entrelaçada.
+  1: Valida parte antes da mutação.
+  2: Separa verificação completa, débito e registro da reserva.
+- id: erros_bordas
+  criterio: Atomicidade e cancelamento
+  0: Deixa débitos em reservas recusadas ou cancela duas vezes.
+  1: Trata recusa ou cancelamento de modo incompleto.
+  2: Recusa sem efeitos e restaura uma vez, liberando o código.
+- id: idiomatico
+  criterio: Dicionários e comparadores
+  0: Confunde SKUs ou códigos com caixa diferente.
+  1: Compara corretamente parte das chaves.
+  2: Usa comparação ordinal e consulta segura de chaves ausentes.
+- id: manutenibilidade
+  criterio: Encapsulamento das coleções
+  0: Usa as coleções do chamador como estado mutável.
+  1: Copia apenas a coleção de estoque ou de reserva.
+  2: Guarda cópias independentes de ambas as coleções.
+- id: documentacao_instrucoes
+  criterio: API pública do serviço
+  0: Omite operações ou altera suas assinaturas.
+  1: Expõe operações com retornos inconsistentes.
+  2: Implementa assinaturas, tipos de retorno e comportamento contratados.

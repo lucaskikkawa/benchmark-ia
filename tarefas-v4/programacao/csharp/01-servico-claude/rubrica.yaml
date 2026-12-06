@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: 'Clareza da classe.'
+  0: 'Métodos longos com parsing de código de assento repetido e índices confusos.'
+  1: 'Funciona, mas com duplicação (validação de cliente/código copiada) ou nomes pouco claros.'
+  2: 'Helpers privados para ler/formatar código e validar cliente; métodos públicos curtos.'
+- id: erros_bordas
+  criterio: 'Validações e atomicidade.'
+  0: 'Reserva parcial em erro, aceita códigos inválidos ou ordena assentos como texto (A10 antes de A2).'
+  1: 'Maioria correta, mas falha em algum caso (A01, repetidos na lista, lista vazia, cliente só com espaços).'
+  2: 'Todas as exceções do enunciado, tudo-ou-nada em ReservarEspecificos, Livres sempre consistente.'
+- id: idiomatico
+  criterio: 'C# idiomático.'
+  0: 'Exceções genéricas (Exception) ou códigos de retorno no lugar de exceções.'
+  1: 'Exceções corretas, mas sem os helpers modernos (ThrowIf...) ou com LINQ mal aproveitado.'
+  2: 'ArgumentOutOfRangeException.ThrowIf..., Regex ou parsing claro, IReadOnlyList retornando cópia, sealed.'
+- id: manutenibilidade
+  criterio: 'Encapsulamento do estado.'
+  0: 'Estado exposto publicamente ou listas internas retornadas diretamente.'
+  1: 'Encapsulado, mas com contadores redundantes que podem divergir.'
+  2: 'Estado privado e coerente (mapa de assentos), invariantes garantidas num só lugar.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Assinaturas/namespace diferentes ou Solucao.csproj alterado.'
+  1: 'API correta, sem comentários XML.'
+  2: 'API exata e comentários XML curtos nos membros públicos.'

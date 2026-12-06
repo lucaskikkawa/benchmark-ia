@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "CLI monolítica com parsing manual confuso e handlers misturados."
+  1: "Estrutura razoável, mas com funções longas misturando I/O, validação e regra de negócio."
+  2: "Separação limpa entre parser CLI, persistência, conversão de unidades e cada subcomando."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Não trata códigos de saída, corrompe estoque em falhas parciais ou aceita unidades incompatíveis."
+  1: "Trata os casos comuns, mas falha em atomicidade do --baixar, ingredientes repetidos ou precedência --db/ESTOQUE_DB."
+  2: "Garante atomicidade, códigos de saída exatos (0/1/2), mensagens em stderr e validação completa."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Parsing manual frágil de sys.argv ou aritmética float com erro em conversões."
+  1: "Usa argparse e json corretamente, com pequenas oportunidades de melhoria na precisão."
+  2: "Uso idiomático de argparse com subparsers, Decimal, pathlib e encoding UTF-8 explícito."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Lógica de subcomandos acoplada e difícil de estender com novas unidades ou comandos."
+  1: "Tabela de unidades e handlers parcialmente isolados."
+  2: "Conversões declarativas, exceções de domínio/uso distintas e handlers coesos."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Descumpre nomes de subcomandos, flags ou formato JSON especificado."
+  1: "Segue a maioria dos comandos, mas diverge em chaves JSON ou códigos de saída."
+  2: "Cumpre integralmente subcomandos, opções globais, formatos de saída e códigos de retorno."

@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Handler HTTP gigante e confuso, misturando parsing de stream, roteamento e regras de negócio."
+  1: "Código legível, mas com roteamento e validações extensas no mesmo bloco."
+  2: "Código bem organizado com helpers claros para leitura JSON, resposta, validação e cada rota."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Falha em JSON malformado, datas inválidas, duplo cancelamento, estado global ou códigos 405/409/422."
+  1: "Trata os fluxos comuns, mas falha em bordas como 2026-02-30, normalização de CPF ou isolamento entre instâncias."
+  2: "Trata todas as bordas de protocolo HTTP, datas de calendário, estoque, CPF e isolamento por servidor."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Sintaxe TS não compatível com Node 24 ou uso incorreto de streams/URL em node:http."
+  1: "Uso correto de node:http e TypeScript, com pequenas melhorias possíveis na tipagem."
+  2: "Uso idiomático de node:http, URL, Buffer e TypeScript com type stripping nativo."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Estado global no módulo ou lógica de validação duplicada em todas as rotas."
+  1: "Estado isolado em criarServidor, mas com alguma duplicação entre handlers."
+  2: "Estado encapsulado por instância, validações reutilizáveis e rotas fáceis de estender."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Chama listen dentro de criarServidor ou diverge de rotas, status codes e formatos JSON."
+  1: "Segue a maioria das rotas, mas com desvios pontuais em status codes ou filtros."
+  2: "Cumpre integralmente exportação, rotas, filtros, status codes e esquemas JSON especificados."

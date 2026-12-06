@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Mantém a estrutura procedural confusa e ilegível do código legado."
+  1: "Separa as classes pedidas, mas com lógica de combinação e validação confusa."
+  2: "Design OO limpo, coeso e altamente legível, com classes pequenas e responsabilidades óbvias."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Mantém estado estático global, usa double ou falha em teto/cascata/validações."
+  1: "Implementa o fluxo principal, mas falha em bordas como cópia defensiva, regra inválida ou AwayFromZero."
+  2: "Trata com precisão todas as políticas, tetos, arredondamento decimal, cópia defensiva e validações."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Ignora decimal, interfaces ou recursos modernos de C# (records, switch expression, ArgumentNullException)."
+  1: "Uso correto de C#, com pequenas oportunidades de simplificação."
+  2: "Uso idiomático de C# 12/.NET 10 com interfaces, records, decimal e switch expressions."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Regras acopladas por condicionais rígidos no avaliador em vez de polimorfismo via IRegraBolsa."
+  1: "Aplica polimorfismo para as regras, mas com duplicação nas políticas de combinação."
+  2: "Aberto para extensão (Strategy via IRegraBolsa) e fechado para modificação, sem estado global."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Altera Solucao.csproj ou diverge do contrato de interfaces, records e nomes de regras."
+  1: "Cumpre o contrato principal, com desvios menores em valores padrão ou nomes de regras."
+  2: "Cumpre integralmente todo o contrato OO, nomes de regras, políticas e exceções do enunciado."

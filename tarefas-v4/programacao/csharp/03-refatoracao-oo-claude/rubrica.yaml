@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: 'Clareza do desenho OO.'
+  0: 'Classes novas que só embrulham o switch antigo (a lógica continua centralizada por nome de modalidade).'
+  1: 'Uma classe por regra, mas com código repetido entre elas (validação de negativos, vitória/empate/derrota).'
+  2: 'Uma classe curta por regra, base/helper para o que é comum, fachada Pontuacao fina.'
+- id: erros_bordas
+  criterio: 'Compatibilidade do comportamento.'
+  0: 'Muda resultados ou tipos de exceção da API antiga.'
+  1: 'Compatível nos casos comuns, mas erra ordem de validação (negativo antes da modalidade) ou a lista vazia com modalidade desconhecida.'
+  2: 'Totalmente compatível, Campeonato não registra partida inválida, catálogo valida duplicatas e null.'
+- id: idiomatico
+  criterio: 'C# idiomático.'
+  0: 'Reflexão ou strings mágicas para escolher a regra; exceções genéricas.'
+  1: 'Correto, mas sem recursos modernos (dicionário case-insensitive, expression-bodied, tuplas nomeadas).'
+  2: 'Dictionary com StringComparer.OrdinalIgnoreCase, sealed, ThrowIfNull, LINQ para a classificação.'
+- id: manutenibilidade
+  criterio: 'Extensibilidade (aberto/fechado).'
+  0: 'Nova modalidade ainda exige alterar código existente (switch/if).'
+  1: 'Nova modalidade via Registrar, mas Campeonato ou Pontuacao ainda conhecem regras concretas.'
+  2: 'Nova modalidade só com uma nova classe registrada; Campeonato depende apenas de IRegraPontuacao.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Tipos/assinaturas diferentes do pedido ou .csproj alterado.'
+  1: 'API correta, sem comentários.'
+  2: 'API exata e comentários XML curtos nas abstrações principais.'

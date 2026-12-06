@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: Cotas e sobras reconhecíveis
+  0: Oculta as etapas do rateio.
+  1: Distingue total e cotas com alguma ambiguidade.
+  2: Distingue cota inteira, resto e distribuição do saldo.
+- id: erros_bordas
+  criterio: Total zerado e desconto limitado
+  0: Divide por zero ou desconta além do pedido.
+  1: Resolve apenas um limite.
+  2: Resolve pedido vazio, valores zerados e desconto acima da soma.
+- id: idiomatico
+  criterio: Precisão do cálculo
+  0: Usa ponto flutuante para decidir sobras.
+  1: Usa inteiros apenas em parte do cálculo.
+  2: Calcula cotas, restos e prioridade com aritmética inteira.
+- id: manutenibilidade
+  criterio: Empates e ordem de saída
+  0: Perde a correspondência com a ordem de entrada.
+  1: Mantém a ordem sem desempate definido.
+  2: Desempata pelo índice e aplica a sobra preservando a ordem.
+- id: documentacao_instrucoes
+  criterio: Contrato de ratear_desconto
+  0: Muda a assinatura ou retorna formato incompatível.
+  1: Mantém a assinatura com efeitos colaterais.
+  2: Preserva assinatura, lista de inteiros e entrada.

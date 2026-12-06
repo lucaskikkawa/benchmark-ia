@@ -1,0 +1,12 @@
+tipo: 03-migracao
+trilha: programacao
+linguagem: sql
+autor: claude
+revisor: gemini
+revisao: "adicionado conftest.py exigido pela SPEC"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [migracao.sql]
+inicial_deve_falhar: true
+n_testes: 9

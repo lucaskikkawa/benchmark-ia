@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: 'Clareza do parsing e do acúmulo da tabela.'
+  0: 'Lógica embaralhada (parsing, acúmulo e ordenação misturados num único bloco longo, índices mágicos sem nome).'
+  1: 'Funciona, mas com trechos repetidos para mandante/visitante ou nomes pouco claros.'
+  2: 'Parsing isolado (função ou regex nomeada), acúmulo simétrico para os dois times e ordenação em um único lugar.'
+- id: erros_bordas
+  criterio: 'Tratamento das bordas do formato.'
+  0: 'Quebra com nomes com espaços/dígitos/letra x ou aceita linhas inválidas silenciosamente.'
+  1: 'Trata a maioria, mas falha em algum caso (x maiúsculo, espaços extras, gol negativo, time contra si mesmo).'
+  2: 'Ignora linhas em branco, aceita espaços extras e x/X, rejeita placar malformado e jogo de time contra si mesmo com ValueError.'
+- id: idiomatico
+  criterio: 'Python idiomático.'
+  0: 'Ordenação manual (bubble sort) ou comparação de critérios via múltiplos sorts mal combinados.'
+  1: 'Correto, mas verboso (contadores separados em vários dicts, laços com range(len())).'
+  2: 'sorted/sort com chave em tupla (negativos para decrescente), dict/dataclass para acumular, regex ou split claros.'
+- id: manutenibilidade
+  criterio: 'Facilidade de mudar regras.'
+  0: 'Pontos por vitória/empate e critérios espalhados em vários pontos do código.'
+  1: 'Regras centralizadas em parte, mas com duplicação.'
+  2: 'Pontuação e critérios de desempate definidos em um só lugar, fáceis de alterar.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Assinatura, nome do arquivo ou formato da tupla diferente do pedido.'
+  1: 'API correta, sem docstring ou com docstring que não explica a tupla retornada.'
+  2: 'API exata, só stdlib, docstring curta descrevendo o formato de entrada e da tupla.'

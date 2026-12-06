@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Mantém a cascata de if/elif duplicada e difícil de ler do código original."
+  1: "Melhora a legibilidade, mas ainda duplica tabelas ou fórmulas entre poluentes."
+  2: "Código limpo, declarativo e conciso, fácil de inspecionar contra as tabelas do enunciado."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Mantém bugs de arredondamento em vez de truncamento, estado global ou falha em None/teto 500."
+  1: "Trata a maior parte das regras, mas falha em bordas como ROUND_HALF_UP, caixa duplicada ou desempate."
+  2: "Trata com rigor truncamento decimal, interpolação, teto 500, desempate, imutabilidade e validações."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Usa floats imprecisos ou variáveis globais mutáveis."
+  1: "Uso correto de Python, mas sem aproveitar dataclasses/estruturas imutáveis ou Decimal."
+  2: "Uso idiomático de dataclasses imutáveis, Decimal com ROUND_DOWN/ROUND_HALF_UP e tipagem."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Adicionar um novo poluente exigiria duplicar grandes blocos condicionais."
+  1: "Separação parcial, mas ainda com lógica específica acoplada por poluente."
+  2: "Motor genérico dirigido por tabela/estratégia: novos poluentes entram apenas como dados."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Quebra a interface pública ou altera nomes de categorias/chaves especificadas."
+  1: "Cumpre o contrato principal, mas com documentação ausente ou imprecisa."
+  2: "Preserva integralmente a interface pública e segue todas as regras e tabelas do enunciado."

@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: 'Expressão da tarifa'
+  0: 'Valores e limites ficam indecifráveis.'
+  1: 'Os componentes são visíveis com alguma mistura.'
+  2: 'Base, blocos, adicional e desconto são reconhecíveis na ordem da regra.'
+- id: erros_bordas
+  criterio: 'Validação e piso'
+  0: 'Ignora peso, cupom e piso.'
+  1: 'Trata apenas parte desses casos.'
+  2: 'Rejeita peso e cupom fora do limite e aplica piso ao total final.'
+- id: idiomatico
+  criterio: 'Aritmética monetária'
+  0: 'Converte a tarifa em ponto flutuante.'
+  1: 'Usa inteiros no cálculo e conversão desnecessária na saída.'
+  2: 'Usa centavos inteiros inclusive para separar reais e centavos.'
+- id: manutenibilidade
+  criterio: 'Separação de cálculo e formato'
+  0: 'Conserva as duas responsabilidades acopladas.'
+  1: 'Extrai funções mas duplica lógica no recibo.'
+  2: 'O recibo orquestra as duas funções sem fórmulas ou formatação duplicadas.'
+- id: documentacao_instrucoes
+  criterio: 'Compatibilidade com chamadas existentes'
+  0: 'Quebra a interface de recibo.'
+  1: 'Mantém a interface mas altera parte do formato.'
+  2: 'Preserva parâmetros, padrões e texto público.'

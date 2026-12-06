@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: 'Clareza do fluxo assíncrono.'
+  0: 'Callbacks aninhados e contadores globais difíceis de seguir; lógica de retry, timeout e fila misturadas.'
+  1: 'Funciona, mas com uma função longa que faz tudo.'
+  2: 'Funções separadas para uma tentativa (timeout), uma parada (retry) e o pool de concorrência; async/await legível.'
+- id: erros_bordas
+  criterio: 'Bordas de concorrência e erros.'
+  0: 'Ignora exceção síncrona, não aborta o sinal ou deixa a concorrência passar do limite.'
+  1: 'Trata a maioria, mas erra algum caso (espera após a última tentativa, erro final pela última tentativa, lista vazia).'
+  2: 'Todas as regras, inclusive RangeError sem chamar buscar e resposta tardia ignorada sem rejeição não tratada.'
+- id: idiomatico
+  criterio: 'TypeScript idiomático.'
+  0: 'Uso de any generalizado, setTimeout direto ignorando o relógio, ou sintaxe não apagável (enum/namespace).'
+  1: 'Tipos presentes, mas com casts desnecessários.'
+  2: 'Tipos discriminados para o resultado, AbortController por tentativa, Promise.race, ?? para o relógio padrão.'
+- id: manutenibilidade
+  criterio: 'Testabilidade e acoplamento.'
+  0: 'Tempo real embutido (Date.now/setTimeout) que impede o relógio falso.'
+  1: 'Relógio injetado, mas com estado global compartilhado entre chamadas.'
+  2: 'Todo o tempo via relogio.dormir, sem estado global; pool de trabalhadores simples e reaproveitável.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Assinatura/exports diferentes ou dependências npm.'
+  1: 'API correta, sem comentários nos pontos sutis.'
+  2: 'API exata, comentários curtos sobre timeout/abort e a regra de backoff.'

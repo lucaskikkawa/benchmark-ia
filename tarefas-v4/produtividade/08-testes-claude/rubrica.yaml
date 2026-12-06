@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: 'Clareza da suíte.'
+  0: 'Poucos testes enormes com muitos asserts sem relação ou nomes genéricos (test_1, test_2).'
+  1: 'Organizada, mas com repetição que parametrize resolveria ou nomes pouco descritivos.'
+  2: 'Um comportamento por teste, nomes descritivos, parametrize para tabelas de casos.'
+- id: erros_bordas
+  criterio: 'Cobertura de bordas da especificação.'
+  0: 'Testa só o caminho feliz.'
+  1: 'Cobre parte das bordas (ex.: meia ímpar, limite de 6), mas ignora exceções ou cupons.'
+  2: 'Cobre arredondamento da meia, TypeError com bool, negativo em todos os tipos, limites exatos (6, 5000), cupons com espaços/minúsculas, ESTREIA sem negativo, blocos no fim da fila e o primeiro bloco.'
+- id: idiomatico
+  criterio: 'pytest idiomático.'
+  0: 'Usa try/except manual em vez de pytest.raises, ou unittest verboso sem motivo.'
+  1: 'Usa pytest, mas sem parametrize/fixtures onde ajudariam.'
+  2: 'pytest.raises com o tipo exato, parametrize, asserts diretos.'
+- id: manutenibilidade
+  criterio: 'Robustez da suíte.'
+  0: 'Testes dependentes de ordem, aleatoriedade sem seed ou detalhes internos (mensagens exatas).'
+  1: 'Independentes, mas com valores mágicos sem explicação.'
+  2: 'Independentes, determinísticos, valores esperados derivados de forma legível da docstring.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Altera ingressos.py ou coloca os testes fora de tests/.'
+  1: 'Segue as instruções, mas sem comentários nos casos não óbvios.'
+  2: 'Segue as instruções e comenta brevemente os casos de borda escolhidos.'

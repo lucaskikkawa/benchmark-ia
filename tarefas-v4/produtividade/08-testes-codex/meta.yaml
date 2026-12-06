@@ -1,0 +1,13 @@
+tipo: 08-testes
+trilha: produtividade
+linguagem: python
+autor: codex
+revisor: claude
+revisao: "sem mudanças (12 mutantes conferidos, nenhum equivalente)"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao:
+- test_parcelas.py
+inicial_deve_falhar: true
+n_testes: 13

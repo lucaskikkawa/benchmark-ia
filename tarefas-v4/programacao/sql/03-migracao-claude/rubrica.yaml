@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: 'Clareza do script de migração.'
+  0: 'Script confuso, sem etapas evidentes, expressões de conversão repetidas e ilegíveis.'
+  1: 'Etapas reconhecíveis, mas conversões longas sem comentário.'
+  2: 'Etapas nítidas (renomear/criar/copiar/remover) com comentários curtos e conversões legíveis.'
+- id: erros_bordas
+  criterio: 'Fidelidade dos dados.'
+  0: 'Perde viagens, troca ids ou erra conversões básicas (tarifa, data).'
+  1: 'Converte o comum, mas erra bordas (nome com '' - '', código com espaços, nome da viagem de menor id, ''R$4,50'' sem espaço).'
+  2: 'Todas as regras, inclusive ids de linhas por código e esquema exatamente igual ao novo.'
+- id: idiomatico
+  criterio: 'SQL/SQLite idiomático.'
+  0: 'Converte linha a linha com muitos comandos fixos ou depende de dados específicos.'
+  1: 'Usa INSERT ... SELECT, mas com subconsultas repetidas onde uma CTE/tabela auxiliar resolveria.'
+  2: 'Padrão do SQLite para mudar tabela (criar nova, copiar com INSERT ... SELECT, remover antiga), funções instr/substr/replace/trim.'
+- id: manutenibilidade
+  criterio: 'Segurança da migração.'
+  0: 'Sem transação ou deixa tabelas auxiliares/backup para trás.'
+  1: 'Transação presente, mas ordem de passos arriscada (apaga a tabela antiga antes de copiar).'
+  2: 'BEGIN/COMMIT envolvendo tudo, cópia antes da remoção, sem resíduos.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Esquema final diferente do pedido (nomes, tipos, restrições ou índice).'
+  1: 'Esquema correto, sem comentários.'
+  2: 'Esquema exato e comentários explicando cada conversão.'

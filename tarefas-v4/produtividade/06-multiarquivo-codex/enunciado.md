@@ -1,0 +1,7 @@
+# Reserve lotes de estoque por validade
+
+Implemente a reserva em três módulos do pacote `estoque`. Preserve as assinaturas públicas. As entradas são listas de dicionários com os campos descritos abaixo. Datas de validade são strings ISO `AAAA-MM-DD` válidas. IDs de lotes e pedidos são únicos em suas respectivas listas. Os SKUs são strings, as quantidades em lotes são inteiros não negativos e as quantidades de pedidos são inteiros positivos.
+
+- Em `estoque/lotes.py`, `indexar(lotes)` retorna um dicionário por SKU. Cada lote de entrada tem `sku`, `lote`, `validade` e `quantidade`. Os valores do índice são listas de cópias dos lotes desse SKU, ordenadas por validade crescente e, no empate, por código de lote crescente. Inclua lotes zerados.
+- Em `estoque/reserva.py`, `reservar(indice, sku, quantidade)` consome lotes na ordem do índice. Em caso de sucesso, atualiza `quantidade` no índice e retorna uma lista de dicionários `{"lote": código, "quantidade": unidades}`, um por lote consumido, na ordem de consumo. Se faltar saldo ou o SKU for desconhecido, retorna `None` e deixa o índice intacto.
+- Em `estoque/operacao.py`, `planejar(lotes, pedidos)` usa os dois módulos. Atende pedidos na ordem recebida, compartilhando o índice durante a chamada. Cada pedido tem `id`, `sku` e `quantidade`. Retorna uma lista, na mesma ordem, de dicionários `{"id": id_do_pedido, "lotes": reserva}`, em que reserva é a lista ou `None`. Não modifique as listas ou os dicionários recebidos de quem chama `planejar`.

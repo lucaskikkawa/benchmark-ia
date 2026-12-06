@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: 'Clareza das correções.'
+  0: 'Correções com flags e condicionais espalhadas que tornam o fluxo de pagamento difícil de seguir.'
+  1: 'Corrige, mas mistura cálculo e mutação de estado de forma confusa.'
+  2: 'Pagamento em duas fases claras (calcular sem efeitos, depois aplicar), condições nomeadas.'
+- id: erros_bordas
+  criterio: 'Cobertura dos bugs.'
+  0: 'Corrige no máximo três dos problemas (limite de recarga, casas decimais, janela inclusiva, uma integração por cheia, arredondamento, atomicidade, extrato, momento anterior).'
+  1: 'Corrige a maioria, mas deixa algum (ex.: integração consumida em falha, extrato compartilhado).'
+  2: 'Corrige todos, inclusive a atomicidade do estado de integração.'
+- id: idiomatico
+  criterio: 'C# idiomático.'
+  0: 'Usa double/float para dinheiro ou captura e relança exceções sem necessidade.'
+  1: 'Correto, mas com construções verbosas.'
+  2: 'decimal com Math.Round(..., MidpointRounding.AwayFromZero), switch expression, cópia com ToArray/AsReadOnly de nova lista.'
+- id: manutenibilidade
+  criterio: 'Escopo e API.'
+  0: 'Muda assinaturas, constantes ou tipos públicos.'
+  1: 'API preservada, mas com reescrita ampla além dos bugs.'
+  2: 'Mudanças focadas, API e constantes intactas.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Altera o comentário XML (especificação) para justificar o comportamento antigo ou altera o .csproj.'
+  1: 'Especificação preservada, sem comentar correções não óbvias.'
+  2: 'Especificação preservada e comentários breves nas correções não óbvias.'

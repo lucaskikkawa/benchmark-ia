@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: 'Organização do roteamento.'
+  0: 'Um handler gigante com if/else aninhados e parsing de URL manual repetido.'
+  1: 'Rotas reconhecíveis, mas validação e respostas repetidas em cada rota.'
+  2: 'Roteamento claro, helpers para enviar JSON, ler corpo e validar campos; cada rota curta.'
+- id: erros_bordas
+  criterio: 'Tratamento de erros HTTP.'
+  0: 'Exceções derrubam o servidor ou retornam 500 para entrada inválida.'
+  1: 'Maioria dos códigos correta, mas falha em algum caso (id ''1abc''/''1.0'', corpo array/null, 405 vs 404, 204 sem corpo).'
+  2: 'Todos os códigos do enunciado, corpo de erro JSON sempre, nenhum caminho sem resposta.'
+- id: idiomatico
+  criterio: 'Node/TypeScript idiomático.'
+  0: 'any generalizado, callbacks aninhados para ler o corpo, sintaxe não apagável.'
+  1: 'Tipos presentes, mas leitura de corpo e erros pouco idiomáticos.'
+  2: 'URL/searchParams, for await no corpo, classe de erro com status, Map para o acervo, tipos explícitos.'
+- id: manutenibilidade
+  criterio: 'Isolamento e extensibilidade.'
+  0: 'Estado global compartilhado entre servidores.'
+  1: 'Estado por servidor, mas regras de negócio misturadas com HTTP.'
+  2: 'Estado dentro de criarServidor, regras (emprestar/devolver) separáveis da camada HTTP, fácil adicionar rotas.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Usa pacotes npm, não exporta criarServidor ou inicia o servidor sozinho.'
+  1: 'Atende, sem comentários.'
+  2: 'Atende e documenta brevemente as rotas no código.'

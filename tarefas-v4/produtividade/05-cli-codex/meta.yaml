@@ -1,0 +1,13 @@
+tipo: 05-cli
+trilha: produtividade
+linguagem: python
+autor: codex
+revisor: claude
+revisao: "enunciado explicita que SKU vazio/repetido invalida o CSV; subprocesso com PYTHONUTF8=1 e encoding utf-8 (independe de locale)"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao:
+- reposicao.py
+inicial_deve_falhar: true
+n_testes: 10

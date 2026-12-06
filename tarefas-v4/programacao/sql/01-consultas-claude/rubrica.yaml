@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: 'Clareza do SQL.'
+  0: 'Subconsultas aninhadas ilegíveis, sem aliases, lógica de pontos repetida em vários pontos.'
+  1: 'Funciona, mas com formatação irregular ou aliases pouco claros.'
+  2: 'CTEs nomeadas (ex.: resultados por time), aliases claros, uma cláusula por linha.'
+- id: erros_bordas
+  criterio: 'Bordas dos dados.'
+  0: 'Conta partidas não realizadas ou gols contra, ou omite times sem jogos.'
+  1: 'Trata a maioria, mas erra algum caso (empate no artilheiro por time, time sem jogos com NULL em vez de 0).'
+  2: 'Exclui NULLs e gols contra, LEFT JOIN + COALESCE para times sem jogos, desempates exatos.'
+- id: idiomatico
+  criterio: 'SQL idiomático.'
+  0: 'Resolve por várias consultas correlacionadas por linha onde agregação/window resolve.'
+  1: 'Usa agregação, mas evita window functions onde seriam naturais.'
+  2: 'UNION ALL para mandante/visitante, GROUP BY, ROW_NUMBER/RANK e SUM() OVER (PARTITION BY ... ORDER BY ...).'
+- id: manutenibilidade
+  criterio: 'Reaproveitamento e robustez.'
+  0: 'Dependência de ids fixos ou de ordem física das linhas.'
+  1: 'Correto, mas com cálculo de pontos duplicado entre mandante e visitante.'
+  2: 'Regra de pontos expressa uma vez por consulta (CTE), sem dependências de dados específicos.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Arquivos com nomes errados, colunas com nomes diferentes ou mais de um comando por arquivo.'
+  1: 'Formato correto, sem comentários.'
+  2: 'Formato exato e comentário curto no topo de cada arquivo explicando a abordagem.'

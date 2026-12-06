@@ -1,0 +1,12 @@
+tipo: 02-bug
+trilha: programacao
+linguagem: csharp
+autor: claude
+revisor: gemini
+revisao: "usa ThrowsAny<ArgumentException> em MomentoAnteriorAoUltimoPagamento para aceitar ArgumentOutOfRangeException"
+timeout_min: 5
+imagem: bench-v4-dotnet
+comando_teste: dotnet test testes_ocultos/Testes.csproj --nologo
+arquivos_solucao: [CartaoTransporte.cs]
+inicial_deve_falhar: true
+n_testes: 15

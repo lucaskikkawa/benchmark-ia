@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: Distinção das janelas
+  0: O código mistura dia atual e anterior sem indicar a origem.
+  1: Distingue abertura e fechamento com condições difíceis de seguir.
+  2: Deixa claras as duas partes da janela noturna e a janela diurna.
+- id: erros_bordas
+  criterio: Meia-noite e limites
+  0: Perde horários noturnos ou inclui o fechamento.
+  1: Cobre parte das bordas noturnas.
+  2: Inclui abertura, exclui fechamento e usa o dia anterior de madrugada.
+- id: idiomatico
+  criterio: Representação de data e hora
+  0: Converte fuso ou depende de texto localizado.
+  1: Usa tipos de data com aritmética sujeita a estouro.
+  2: Usa TimeOnly e dia da semana com ciclo seguro no calendário.
+- id: manutenibilidade
+  criterio: Compatibilidade da regra diurna
+  0: Quebra horários diurnos já aceitos.
+  1: Preserva o caso comum mas altera limites ou dias.
+  2: Preserva a regra diurna, janela vazia e dias desabilitados.
+- id: documentacao_instrucoes
+  criterio: Superfície pública
+  0: Muda assinatura ou obriga mudança do chamador.
+  1: Mantém o método com novas precondições.
+  2: Mantém tipos, parâmetros e entradas representáveis do contrato.

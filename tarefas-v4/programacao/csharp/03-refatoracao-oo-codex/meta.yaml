@@ -1,0 +1,14 @@
+tipo: 03-refatoracao-oo
+trilha: programacao
+linguagem: csharp
+autor: codex
+revisor: claude
+revisao: "enunciado nomeia o arquivo Politicas.cs (listado em arquivos_solucao)"
+timeout_min: 5
+imagem: bench-v4-dotnet
+comando_teste: dotnet test testes_ocultos/Testes.csproj --nologo
+arquivos_solucao:
+- CalculadoraEstorno.cs
+- Politicas.cs
+inicial_deve_falhar: true
+n_testes: 10

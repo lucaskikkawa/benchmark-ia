@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: 'Clareza dos módulos.'
+  0: 'Módulos com responsabilidades misturadas (parsing de tempo dentro de Prova, categorias espalhadas).'
+  1: 'Divisão correta, mas funções longas ou nomes pouco claros.'
+  2: 'Cada módulo com uma responsabilidade, funções curtas e nomes descritivos.'
+- id: erros_bordas
+  criterio: 'Validações e bordas.'
+  0: 'Aceita tempos malformados (1:5:09, 12:60) ou registra chegada inválida alterando o estado.'
+  1: 'Valida a maioria, mas falha em algum caso (limites de faixa etária, empates na classificação, chegada duplicada).'
+  2: 'Regex/validação estrita de tempo, limites de categoria corretos, empates 1-2-2-4, nada muda em erro.'
+- id: idiomatico
+  criterio: 'Python idiomático.'
+  0: 'Sem dataclass, validações por assert, manipulação manual de strings para formatar tempo.'
+  1: 'Parcialmente idiomático.'
+  2: 'dataclass(frozen=True) com __post_init__, divmod e f-strings com :02d, sorted com chave em tupla.'
+- id: manutenibilidade
+  criterio: 'Coesão entre módulos.'
+  0: 'Imports absolutos/circulares ou lógica duplicada entre módulos.'
+  1: 'Imports relativos, mas com alguma duplicação (ex.: formatação de tempo reimplementada em resultados.py).'
+  2: 'Imports relativos, resultados.py reaproveita tempos e atletas; faixas etárias em uma tabela única.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Arquivos a mais/a menos ou API diferente da pedida.'
+  1: 'Estrutura correta, sem docstrings.'
+  2: 'Exatamente os 4 arquivos, __all__ correto, docstrings curtas nos módulos e funções públicas.'

@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Código confuso, difícil de acompanhar entre leitura, limpeza e agregação."
+  1: "Código razoavelmente claro, mas com blocos longos misturando parsing e métricas."
+  2: "Código limpo e bem dividido em etapas claras de parsing, deduplicação, agregação e alertas."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Falha com BOM, linhas malformadas, sentinelas -999, NaN ou arquivos vazios."
+  1: "Trata maioria dos dados sujos, mas falha em bordas como deduplicação antes de alertas ou ordenação cronológica."
+  2: "Trata todas as sujeiras de CSV, limites físicos exatos, deduplicação, ordenação e estações desconhecidas."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Faz split manual por vírgula em vez de usar csv, ou manipula datas como string frágil."
+  1: "Usa csv e datetime, mas com código verboso ou estruturas de dados subótimas."
+  2: "Uso idiomático de csv, json, utf-8-sig, datetime e estruturas eficientes em Python."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Função única monolítica difícil de estender com novos tipos de alerta ou validações."
+  1: "Alguma separação em auxiliares, mas com lógica de agregação acoplada."
+  2: "Pipeline modular onde regras de validação, agregação e detecção de alertas são fáceis de manter."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Retorna chaves diferentes das especificadas ou ignora ordenação dos alertas."
+  1: "Cumpre o contrato principal, mas com pequenos desvios de formatação ou sem documentação."
+  2: "Cumpre integralmente todas as chaves, arredondamentos e ordenações especificados."

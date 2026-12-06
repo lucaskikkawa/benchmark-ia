@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: Responsabilidades dos objetos de política
+  0: Mantém fórmulas no seletor da calculadora.
+  1: Extrai parte das fórmulas mantendo regras duplicadas.
+  2: Cada política encapsula a própria fórmula e a calculadora só seleciona e delega.
+- id: erros_bordas
+  criterio: Valores, desconhecidos e taxa mínima
+  0: Admite valores negativos ou estorno de cartão abaixo de zero.
+  1: Cobre apenas parte das bordas.
+  2: Valida valores, rejeita meio desconhecido e trata taxa e bônus nos limites.
+- id: idiomatico
+  criterio: Polimorfismo e registro
+  0: Adicionar um meio exige modificar o seletor de fórmulas.
+  1: Aceita políticas adicionais com substituição parcial.
+  2: Registra pela interface e aplica a última política para cada meio.
+- id: manutenibilidade
+  criterio: Separação de validação e cálculo
+  0: Várias políticas reimplementam a seleção ou validação global.
+  1: Alguma regra é repetida entre fachada e políticas.
+  2: Valida antes de delegar exatamente uma vez e encaminha os valores originais.
+- id: documentacao_instrucoes
+  criterio: Compatibilidade pública
+  0: Altera a interface ou fórmulas existentes.
+  1: Mantém parte dos construtores ou parâmetros esperados.
+  2: Mantém a API legada e expõe as três políticas e o registro adicional.

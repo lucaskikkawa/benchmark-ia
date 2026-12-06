@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Fluxo de retentativa, autenticação e paginação confuso e difícil de seguir."
+  1: "Código compreensível, mas com método de requisição excessivamente aninhado."
+  2: "Código claro, bem estruturado em método central de transporte e métodos de domínio enxutos."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Entra em loop infinito em cursores repetidos ou 401, ou ignora Retry-After e mutação de cache."
+  1: "Trata a maior parte dos erros HTTP, mas falha em bordas como case-insensitivity de cabeçalhos ou isolamento do cache."
+  2: "Trata todas as bordas: loop de paginação, 401 uma única vez, Retry-After, backoff, ETag/304 e validações."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Uso precário de exceções, tipagem ausente ou sleep real hardcoded."
+  1: "Uso correto de Python e exceções, com pequenas melhorias possíveis na organização."
+  2: "Uso idiomático de Python, anotações de tipo, encadeamento de exceções e injeção de sleep_fn."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Duplica lógica de retry/auth em cada endpoint."
+  1: "Reutiliza parte do transporte, mas mistura lógica de paginação/cache no mesmo bloco."
+  2: "Camada de transporte reutilizável isolada das lógicas de paginação e cache ETag."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Desrespeita assinaturas, nomes de métodos ou o contrato de ErroApi."
+  1: "Cumpre o contrato principal, mas com pequenos desvios ou sem docstrings."
+  2: "Cumpre integralmente todas as assinaturas, contratos e headers especificados."

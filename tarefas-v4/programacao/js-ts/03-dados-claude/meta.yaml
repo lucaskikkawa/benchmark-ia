@@ -1,0 +1,12 @@
+tipo: 03-dados
+trilha: programacao
+linguagem: js-ts
+autor: claude
+revisor: gemini
+revisao: "removido caso '100.00' (sem base no enunciado); +1 teste de borda (empate no 3º lugar); n_testes 10->11"
+timeout_min: 5
+imagem: bench-v4-node
+comando_teste: node --test "testes_ocultos/**/*.test.ts"
+arquivos_solucao: [atletismo.ts]
+inicial_deve_falhar: true
+n_testes: 11

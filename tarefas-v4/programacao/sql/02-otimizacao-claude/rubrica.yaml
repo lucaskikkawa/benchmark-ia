@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: 'Clareza das consultas e índices.'
+  0: 'Consultas reescritas de forma confusa (subconsultas desnecessárias, condições redundantes).'
+  1: 'Claras, mas índices com nomes genéricos (idx1, idx2) ou sem relação evidente com as consultas.'
+  2: 'Índices com nomes descritivos e consultas legíveis com o intervalo de datas explícito.'
+- id: erros_bordas
+  criterio: 'Equivalência de resultados.'
+  0: 'Intervalo de datas errado (perde o último dia do mês ou erra a virada de ano em dezembro).'
+  1: 'Resultado correto, mas depende de suposições frágeis (ex.: dia 31 fixo para todo mês sem comentário).'
+  2: 'Intervalo semiaberto [mês-01, date(mês-01, ''+1 month'')) ou equivalente correto, desempates preservados.'
+- id: idiomatico
+  criterio: 'Uso idiomático de índices no SQLite.'
+  0: 'Índices de coluna única em tudo ou índices que não servem às consultas.'
+  1: 'Índices úteis, mas com colunas desnecessárias ou ordem de colunas subótima.'
+  2: 'Índices compostos com igualdade primeiro e intervalo/ordenação depois; predicados sargáveis.'
+- id: manutenibilidade
+  criterio: 'Custo e escopo.'
+  0: 'Cria muitos índices redundantes ou altera esquema/dados.'
+  1: 'Um ou outro índice a mais sem justificativa.'
+  2: 'Conjunto mínimo de índices que atende às duas consultas; esquema intocado.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Muda colunas, parâmetros ou coloca mais de um comando nos arquivos de consulta.'
+  1: 'Atende, sem comentários sobre as decisões.'
+  2: 'Atende e comenta brevemente por que cada índice/reescrita existe.'

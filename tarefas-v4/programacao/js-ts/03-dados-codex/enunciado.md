@@ -1,0 +1,5 @@
+# Consolide vendas a partir de versões de pedidos
+
+Implemente e exporte `resumirVendas(versoes)` em `vendas.ts`. Cada registro tem `id` e `canal` (strings não vazias), `versao` (inteiro não negativo), `estado` (`'pago'`, `'pendente'` ou `'cancelado'`) e `centavos` (inteiro não negativo). Os números de entrada e totais são inteiros seguros do JavaScript. IDs e canais são comparados exatamente como recebidos.
+
+Para cada ID, escolha o registro de maior versão. Empates de versão são decididos pela última ocorrência no array. Depois de escolher o registro vigente, use somente os de estado `pago`. Cada pedido pago conta uma vez para o canal do registro vigente, inclusive quando os centavos forem zero. Retorne um array de objetos `{canal, pedidos, centavos}` com a quantidade de pedidos e a soma em centavos por canal. Ordene pela soma decrescente e, no empate, pelo canal em ordem lexicográfica de unidades de código, como nas comparações `<` e `>` do JavaScript. Sem pedidos pagos vigentes, devolva `[]`. Não altere o array ou os registros recebidos.

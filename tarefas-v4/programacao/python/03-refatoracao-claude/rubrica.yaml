@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: 'Clareza do desenho.'
+  0: 'Continua com listas indexadas ou um processar monolítico que só embrulha o código antigo.'
+  1: 'Classes criadas, mas processar ainda longo, com parsing e regras misturados.'
+  2: 'Regras na Agenda/Evento, processar curto que só traduz comandos e exceções; uma função por comando.'
+- id: erros_bordas
+  criterio: 'Fidelidade ao comportamento original.'
+  0: 'Muda mensagens, ordem das validações ou o formato do LIST.'
+  1: 'Fiel nos casos comuns, mas diverge em bordas (comando minúsculo, campos extras, DEL sem argumento, horário 24:00).'
+  2: 'Fiel em tudo, inclusive id duplicado antes do horário e conflito com o primeiro inserido.'
+- id: idiomatico
+  criterio: 'Python idiomático.'
+  0: 'Sem dataclass, exceções genéricas com mensagens analisadas por string.'
+  1: 'dataclass e exceções, mas com verificações manuais repetitivas.'
+  2: 'dataclass(frozen=True), hierarquia de exceções, f-strings, sorted com chave em tupla.'
+- id: manutenibilidade
+  criterio: 'Facilidade de evoluir.'
+  0: 'Regra de conflito ou formatação de horário duplicadas.'
+  1: 'Pouca duplicação, mas Agenda depende de detalhes do formato de texto.'
+  2: 'Agenda independente do formato de texto; regra de sobreposição em um único lugar (ex.: Evento.sobrepoe).'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Nomes/assinaturas diferentes do pedido ou processar sem usar Agenda.'
+  1: 'Estrutura correta, sem docstrings.'
+  2: 'Estrutura exata, só stdlib, docstrings curtas nas classes e métodos públicos.'

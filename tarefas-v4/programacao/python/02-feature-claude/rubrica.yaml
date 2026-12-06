@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: 'Clareza da nova funcionalidade.'
+  0: 'Lógica de separação espalhada e duplicada em vários métodos, difícil de seguir.'
+  1: 'Funciona, mas com estruturas de estado confusas (contadores soltos, flags).'
+  2: 'Estado claro (fila e separados por ISBN) e um único helper que separa exemplares livres para a fila.'
+- id: erros_bordas
+  criterio: 'Regras da fila.'
+  0: 'Exemplar devolvido continua disponível para qualquer um ou fila sem validações.'
+  1: 'Caso básico funciona, mas falha em algum (cancelar com separado, vários exemplares, adicionar_exemplares com fila).'
+  2: 'Todas as regras, inclusive novos exemplares separados e erros sem efeito colateral.'
+- id: idiomatico
+  criterio: 'Python idiomático.'
+  0: 'Estruturas inadequadas (listas paralelas, busca linear repetida sem necessidade).'
+  1: 'Correto, mas verboso.'
+  2: 'dict/set/list (ou deque) adequados, setdefault, cópia com list().'
+- id: manutenibilidade
+  criterio: 'Integração ao código existente.'
+  0: 'Reescreve a classe, muda assinaturas ou quebra o comportamento antigo.'
+  1: 'Preserva a API, mas duplica validações já existentes (_checar) ou a conta de disponíveis.'
+  2: 'Reaproveita _checar/disponiveis, mudanças pontuais em emprestar/devolver/adicionar_exemplares.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Métodos com nomes/assinaturas diferentes ou em outro arquivo.'
+  1: 'Correto, sem docstrings nos novos métodos.'
+  2: 'Docstrings nos novos métodos e atualizadas nos alterados (separados não contam em disponiveis).'

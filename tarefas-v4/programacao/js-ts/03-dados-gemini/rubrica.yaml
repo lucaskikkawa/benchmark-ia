@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Código emaranhado misturando validação de grafo, histórico e cálculo de caminho crítico."
+  1: "Código legível, mas concentrando toda a lógica em uma única função extensa."
+  2: "Código claro e modular, separando detecção de ciclo, análise de histórico e cálculo de profundidade."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Não detecta ciclos, duplica créditos de reaprovações ou falha com grade/histórico vazio."
+  1: "Trata casos comuns, mas falha em bordas como optativa pré-requisito de obrigatória ou cursando vs pendente."
+  2: "Trata todas as bordas de DAG, ciclos, retakes no CR, cursando, optativas na cadeia crítica e imutabilidade."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Usa sintaxe incompatível com type stripping do Node 24 ou algoritmos O(n²) desnecessários."
+  1: "TypeScript válido em Node 24, mas com estruturas ou memoização pouco aproveitadas."
+  2: "TypeScript limpo com Map/Set, DFS com memoização e comparação lexicográfica explícita."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Estruturas auxiliares confusas e alto acoplamento entre métricas."
+  1: "Alguma separação de funções auxiliares, com pequena duplicação na travessia do grafo."
+  2: "Travessias e validações bem isoladas em funções puras sem efeitos colaterais."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Diverge das interfaces exportadas, classe ErroGrade ou ordenações exigidas."
+  1: "Cumpre o contrato principal, mas omite pequenos detalhes de ordenação ou deduplicação."
+  2: "Cumpre integralmente todas as exportações, tipos, validações e métricas do enunciado."

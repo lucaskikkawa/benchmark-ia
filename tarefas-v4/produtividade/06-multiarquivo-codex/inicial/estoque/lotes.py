@@ -1,0 +1,2 @@
+def indexar(lotes):
+    return {}

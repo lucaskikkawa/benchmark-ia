@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Script confuso, sem indentação ou difícil de acompanhar na sequência de DDL e DML."
+  1: "Script legível na maior parte, mas com expressões de conversão repetitivas e pouco claras."
+  2: "Script bem estruturado, indentado e claro em cada fase da migração."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Perde dados, falha em NULL vs string vazia no telefone, arredondamento de centavos ou tabela vazia."
+  1: "Migra o caso comum, mas falha em bordas como unicidade de NULL, preço mais recente ou ON DELETE CASCADE."
+  2: "Trata com precisão todas as conversões monetárias, deduplicação de NULL, status legados, FKs e CHECKs."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Não usa transação, ignora constraints CHECK/UNIQUE/FK ou usa sintaxe incompatível com SQLite."
+  1: "Usa SQLite corretamente, mas com restrições incompletas ou DML redundante."
+  2: "Uso idiomático de transação, CTE/window function, índice único com COALESCE e constraints do SQLite."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Ordem frágil de DDL/DML que viola FKs ou dificulta auditoria dos dados migrados."
+  1: "Migração funcional, mas com alguma duplicação nas transformações."
+  2: "Etapas claramente ordenadas, íntegras sob foreign_keys=ON e com view de compatibilidade limpa."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Mantém pedidos_v1, altera nomes de tabelas/colunas ou omite vw_resumo_pedidos."
+  1: "Cumpre quase todo o esquema v2, mas diverge em nomes de colunas ou IDs preservados."
+  2: "Cumpre integralmente o esquema v2, preservação de IDs, remoção do legado e view especificados."

@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: Sequência da transformação
+  0: Remove dados de origem antes de copiar.
+  1: A cópia existe com dependências pouco claras.
+  2: Cria clientes, copia pedidos com vínculos e substitui a tabela de forma explícita.
+- id: erros_bordas
+  criterio: Preservação e normalização dos dados
+  0: Perde IDs, totais ou e-mails.
+  1: Preserva pedidos com normalização incompleta.
+  2: Mantém todos os pedidos e associa e-mails normalizados e deduplicados.
+- id: idiomatico
+  criterio: Integridade declarada no esquema
+  0: Deixa referências e e-mails sem restrições.
+  1: Aplica parte das restrições pedidas.
+  2: Declara tipos, chave primária, unicidade, obrigatoriedade e chave estrangeira.
+- id: manutenibilidade
+  criterio: Atomicidade da migração
+  0: Executa DDL fora de transação.
+  1: Inclui uma transação que não cobre toda a troca.
+  2: Cobre criação, cópia e troca em uma transação com confirmação final.
+- id: documentacao_instrucoes
+  criterio: Contrato do script SQL
+  0: Exige passos externos ou altera tabelas alheias.
+  1: Aplica o novo esquema com resíduos da tabela antiga.
+  2: É executável por executescript e deixa as tabelas do contrato.

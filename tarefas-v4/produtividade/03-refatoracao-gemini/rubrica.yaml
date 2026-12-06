@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Mantém a estrutura monolítica legada, confusa e difícil de ler."
+  1: "Melhora a clareza parcialmente, mas ainda concentra várias etapas em funções longas."
+  2: "Código limpo, decomposto em funções auxiliares pequenas e com nomes autoexplicativos."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Mantém bugs de estado global, perda de centavos ou mutação de entrada."
+  1: "Corrige o fluxo principal, mas falha em bordas como método dos maiores restos, categoria de cupom ou cancelados."
+  2: "Trata todas as regras monetárias, divisões em centavos exatos, validações e imutabilidade."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Continua usando float binário para dinheiro ou variáveis globais mutáveis."
+  1: "Usa Decimal em parte do código, mas mistura com float ou conversões frágeis."
+  2: "Uso consistente de Decimal/centavos inteiros, ROUND_HALF_UP e assinaturas tipadas."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Alto acoplamento entre validação, aplicação de cupom, taxa e divisão."
+  1: "Separação parcial das responsabilidades, mas com código duplicado."
+  2: "Responsabilidades claramente isoladas em funções puras e facilmente extensíveis."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Quebra a assinatura pública ou altera chaves do dicionário retornado."
+  1: "Preserva a interface, mas com documentação ausente ou incompleta."
+  2: "Preserva integralmente a interface pública e documenta claramente o comportamento."

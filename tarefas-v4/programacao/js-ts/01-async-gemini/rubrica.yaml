@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Código assíncrono confuso, callbacks aninhados ou difícil de rastrear o ciclo de vida das promessas."
+  1: "Legível na maior parte, mas com lógica de timeout, retry e abort misturada num bloco extenso."
+  2: "Código claro, bem dividido entre timeout de tentativa, espera de backoff, processamento de tarefa e pool."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Vaza timers, causa unhandledRejection após timeout ou viola limite de concorrência/ordem."
+  1: "Trata concorrência e retry, mas falha em bordas como AbortSignal durante backoff ou erro não-Error."
+  2: "Trata todas as bordas: cancelamento de timers, rejeições tardias, AbortSignal, ordem e validações."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Usa sintaxe TS não apagável (enum/namespace) ou acopla diretamente a setTimeout ignorando relogio."
+  1: "TypeScript compatível com Node 24, com tipagem parcialmente genérica ou pequenos deslizes."
+  2: "TypeScript limpo com type stripping nativo, generics precisos e controle rigoroso de listeners/timers."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Controle de estado compartilhado frágil entre workers ou duplicação de lógica de cancelamento."
+  1: "Separação parcial das preocupações assíncronas."
+  2: "Isole a execução de cada tentativa e a espera cancelável em componentes coesos e reutilizáveis."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Diverge das assinaturas exportadas, classes de erro ou semântica do relógio injetável."
+  1: "Cumpre o contrato principal, mas com pequenos desvios em tentativas ou tipos exportados."
+  2: "Cumpre integralmente todas as exportações, tipos, classes de erro e regras do enunciado."

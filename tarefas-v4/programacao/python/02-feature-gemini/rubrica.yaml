@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Extensão remendada sobre o código inicial, difícil de ler e acompanhar."
+  1: "Código legível, mas com lógica de busca de pares e fila misturada em métodos extensos."
+  2: "Código limpo e bem estruturado, integrando-se naturalmente ao estilo da classe existente."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Falha em liberação conjunta de mesas, anti-starvation ou validação de adjacências."
+  1: "Implementa o fluxo principal, mas falha em bordas como fallback do anti-starvation ou desempate lexicográfico."
+  2: "Trata com precisão combinação, liberação conjunta, anti-starvation com fallback, pulos na fila e validações."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Estruturas de dados confusas ou mutação exposta ao chamador em listar_fila/status_mesas."
+  1: "Uso adequado de Python, com pequenas duplicações na seleção de mesas."
+  2: "Uso idiomático de conjuntos de adjacência, ordenação de tuplas e cópias defensivas."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Duplica a lógica de escolha de mesa entre alocar_grupo e chamar_proximo."
+  1: "Reutiliza parte da lógica, mas com estado de alocação combinada frágil."
+  2: "Centraliza busca e ocupação de mesas, mantendo invariantes consistentes em todas as operações."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Quebra métodos existentes ou diverge de assinaturas e formatos de retorno."
+  1: "Mantém compatibilidade e cumpre a maior parte das novas assinaturas, com lacunas de documentação."
+  2: "Preserva 100% da interface existente e entrega toda a nova funcionalidade fiel ao enunciado."

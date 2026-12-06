@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: 'Clareza do código refatorado.'
+  0: 'Continua com listas e índices mágicos (x[2], x[4]) ou if/elif longos.'
+  1: 'Melhor, mas com função principal ainda longa ou nomes pouco descritivos.'
+  2: 'Estado do cartão com nomes claros (dataclass/dict nomeado), funções curtas, f-strings no relatório.'
+- id: erros_bordas
+  criterio: 'Preservação exata do comportamento.'
+  0: 'Muda o texto, a regra de integração ou o tipo de exceção em entradas inválidas.'
+  1: 'Preserva os casos comuns, mas altera bordas (diferença exatamente 120, minutos fora de ordem, ordem das validações).'
+  2: 'Preserva tudo, inclusive diferença negativa de minutos, ordem modo->tipo nas validações e "(1 viagens)".'
+- id: idiomatico
+  criterio: 'Python idiomático.'
+  0: 'Concatenação manual de strings e zfill, laços acumuladores onde sum() serve.'
+  1: 'Parcialmente idiomático.'
+  2: 'dict.setdefault/dataclass, sorted(items()), sum() com gerador, f-string com :02d.'
+- id: manutenibilidade
+  criterio: 'Centralização das regras.'
+  0: 'Preços, janela ou limite ainda repetidos como literais no código.'
+  1: 'Constantes criadas, mas parte da lógica ainda as ignora ou duplica.'
+  2: 'Preços só em TARIFAS, janela e limite só nas constantes, lidas na chamada; gerar_relatorio reaproveita as funções públicas.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Assinaturas/nomes diferentes do pedido ou cria outro módulo obrigatório.'
+  1: 'Estrutura correta, sem docstrings nas funções públicas.'
+  2: 'Estrutura exata, só stdlib, docstrings curtas explicando a regra de integração.'

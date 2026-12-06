@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: Seleção de rota e método
+  0: O fluxo de roteamento é difícil de seguir.
+  1: As rotas ficam claras mas a precedência de erros é pouco legível.
+  2: Caminho, método e parâmetros são decididos na ordem do contrato.
+- id: erros_bordas
+  criterio: Query e estoque vazio ou zerado
+  0: Confunde saldos zerados com SKUs ausentes.
+  1: Cobre o saldo zero ou parte da validação de minimo.
+  2: Preserva zero e rejeita valores ausentes, repetidos ou malformados quando minimo aparece.
+- id: idiomatico
+  criterio: Protocolo WSGI e JSON
+  0: Não expõe uma aplicação WSGI válida.
+  1: A aplicação funciona com inconsistências de cabeçalho ou bytes.
+  2: Usa status WSGI, JSON UTF-8 em bytes e os cabeçalhos do contrato.
+- id: manutenibilidade
+  criterio: Reuso e ausência de efeitos colaterais
+  0: Altera estoque ou abre servidor na importação.
+  1: Tem serialização duplicada mas preserva os dados.
+  2: Centraliza a emissão da resposta e apenas consulta a entrada.
+- id: documentacao_instrucoes
+  criterio: Formato público dos retornos
+  0: Os corpos ou códigos não seguem a API.
+  1: Os casos principais funcionam com erros inconsistentes.
+  2: As respostas usam os formatos e códigos especificados.

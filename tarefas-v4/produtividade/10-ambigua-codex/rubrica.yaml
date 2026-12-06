@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: Fluxo de cálculo
+  0: O déficit e o teto não são identificáveis.
+  1: Parte da regra é visível com lógica repetida.
+  2: Déficit, teto e descarte são legíveis na ordem do cálculo.
+- id: erros_bordas
+  criterio: Igualdade e teto zero
+  0: Inclui sugestões zeradas ou negativas.
+  1: Trata apenas um limite de zero.
+  2: Descarta toda quantidade final não positiva, inclusive com teto zero.
+- id: idiomatico
+  criterio: Uso de operações simples por registro
+  0: Introduz buscas desnecessárias em todo o estoque.
+  1: Resolve com operações repetidas evitáveis.
+  2: Calcula cada registro diretamente com aritmética inteira.
+- id: manutenibilidade
+  criterio: Preservação dos dados
+  0: Reescreve registros de entrada.
+  1: Cria saída separada mas reordena a lista recebida.
+  2: Cria os dicionários de saída sem alterar a entrada.
+- id: documentacao_instrucoes
+  criterio: Documentação das decisões abertas
+  0: SUPOSICOES.md ausente ou vazio.
+  1: Registra apenas parte das decisões solicitadas.
+  2: Registra ordem determinística, entradas inválidas e duplicatas de forma consistente com o código.

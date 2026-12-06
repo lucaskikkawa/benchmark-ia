@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Código confuso, nomes genéricos ou função monolítica difícil de acompanhar."
+  1: "Código legível na maior parte, mas com blocos longos ou nomes pouco claros."
+  2: "Código claro, bem estruturado em auxiliares coesos e com nomes expressivos."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Não valida entradas inválidas nem trata horizonte zero, limites exatos ou erros de ponto flutuante."
+  1: "Trata a maioria dos casos, mas falha em bordas como precisão decimal, bool como int ou medicamentos duplicados."
+  2: "Valida todas as entradas com rigor e trata corretamente precisão decimal, virada de dia/mês e limites exatos."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Uso inadequado de Python (ex.: manipulação manual de datas por string ou soma repetida de floats com deriva)."
+  1: "Uso razoável da stdlib, com pequenas melhorias possíveis em tipagem ou precisão."
+  2: "Uso idiomático de datetime, timedelta, Decimal e anotações de tipo da biblioteca padrão."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Validação, cálculo de horários e controle diário misturados de forma acoplada e frágil."
+  1: "Separação parcial de responsabilidades, mas com alguma duplicação na validação."
+  2: "Responsabilidades bem separadas, sem estado global e preservando a imutabilidade da entrada."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Descumpre formato de retorno, nomes de chaves ou assinatura especificada."
+  1: "Cumpre o contrato principal, mas omite docstrings ou detalhes menores de ordenação/formatação."
+  2: "Segue exatamente o contrato do enunciado e inclui documentação concisa e clara."

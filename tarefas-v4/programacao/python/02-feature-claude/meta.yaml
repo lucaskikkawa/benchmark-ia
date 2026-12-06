@@ -1,0 +1,12 @@
+tipo: 02-feature
+trilha: programacao
+linguagem: python
+autor: claude
+revisor: gemini
+revisao: "+1 teste de borda (reservar enquanto já há exemplar separado na fila); n_testes 11->12"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [biblioteca.py]
+inicial_deve_falhar: true
+n_testes: 12

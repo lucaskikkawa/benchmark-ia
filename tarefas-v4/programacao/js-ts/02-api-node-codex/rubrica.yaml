@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: Clareza das rotas e respostas
+  0: Rotas e validação de corpo estão misturadas sem fluxo claro.
+  1: Distingue as rotas com emissão repetida.
+  2: Separa método, rota, parsing e emissão coerente.
+- id: erros_bordas
+  criterio: Validação e duplicatas
+  0: Aceita dados inválidos ou sobrescreve um pedido.
+  1: Valida parte dos campos ou alguns casos de duplicata.
+  2: Valida os campos antes de gravar e preserva o primeiro pedido com determinado ID.
+- id: idiomatico
+  criterio: Uso de node:http e UTF-8
+  0: Abre porta ao importar ou trata cada chunk como JSON completo.
+  1: Lê o corpo mas perde caracteres divididos.
+  2: Devolve servidor inativo e decodifica o corpo completo em UTF-8.
+- id: manutenibilidade
+  criterio: Estado local do servidor
+  0: Usa registro global compartilhado.
+  1: Tem estado separado com caminhos de atualização duplicados.
+  2: Mantém registro por instância e uma atualização única após validação.
+- id: documentacao_instrucoes
+  criterio: Contrato HTTP
+  0: Omitiu rotas, códigos ou conteúdos.
+  1: Rotas básicas funcionam com cabeçalhos ou erros incompletos.
+  2: Entrega códigos, JSON e Allow previstos.

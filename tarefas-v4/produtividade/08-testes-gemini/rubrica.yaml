@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Testes desorganizados, nomes genéricos e difíceis de entender o que verificam."
+  1: "Testes legíveis, mas com alguma repetição excessiva ou nomes pouco descritivos."
+  2: "Suíte bem organizada, helpers/fixtures claros e nomes de teste expressivos."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Testa apenas caminhos felizes, deixando fronteiras numéricas e validações sem cobertura."
+  1: "Cobre parte das fronteiras e exceções, mas deixa passar off-by-one ou modificador de idade."
+  2: "Cobre rigorosamente todas as fronteiras exatas, precedências, flags, imutabilidade e validações."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Não usa recursos do pytest adequadamente ou escreve asserts frágeis."
+  1: "Uso básico correto de pytest, com oportunidades de parametrização ou limpeza."
+  2: "Uso idiomático de pytest (raises, parametrize ou helpers limpos) e asserts diretos e precisos."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Testes fortemente acoplados entre si, com estado compartilhado ou difíceis de estender."
+  1: "Testes independentes, mas com duplicação significativa na construção dos dados."
+  2: "Testes isolados, fábrica/fixture limpa para dados de paciente e fácil manutenção."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Coloca testes fora de tests/, altera triagem.py ou descumpre regras do enunciado."
+  1: "Segue a estrutura solicitada, mas omite cobertura de alguns requisitos explícitos."
+  2: "Entrega a suíte em tests/ sem alterar triagem.py, cobrindo todo o contrato especificado."

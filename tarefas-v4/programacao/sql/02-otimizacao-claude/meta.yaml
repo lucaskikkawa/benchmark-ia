@@ -1,0 +1,12 @@
+tipo: 02-otimizacao
+trilha: programacao
+linguagem: sql
+autor: claude
+revisor: gemini
+revisao: "adicionado conftest.py; incluído 29/02 bissexto em test_relatorio_bordas_do_mes"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [indices.sql, relatorio_mensal.sql, ultimos_do_leitor.sql]
+inicial_deve_falhar: true
+n_testes: 9

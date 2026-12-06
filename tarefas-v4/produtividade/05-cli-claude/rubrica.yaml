@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: 'Organização da CLI.'
+  0: 'Tudo num main longo com if/elif sobre sys.argv, difícil de seguir.'
+  1: 'Usa argparse, mas a lógica dos comandos fica misturada ao parsing.'
+  2: 'Uma função por comando, parser montado em um lugar, main curto que despacha e trata erros.'
+- id: erros_bordas
+  criterio: 'Tratamento de erros e bordas.'
+  0: 'Tracebacks em erros de regra, códigos de saída errados ou arquivo alterado após erro.'
+  1: 'Códigos corretos na maioria, mas falha em algum caso (JSON inválido, valores só com espaços, arquivo inexistente).'
+  2: 'Exit 1 com mensagem em stderr para todas as regras, arquivo intacto em erro, exit 2 via argparse.'
+- id: idiomatico
+  criterio: 'Python idiomático.'
+  0: 'Parsing manual de argumentos ou leitura/escrita de arquivo sem with/encoding.'
+  1: 'argparse e json usados, mas com repetição (validações copiadas em cada comando).'
+  2: 'subparsers com set_defaults, required=True, with open(..., encoding=''utf-8''), exceção própria para erros de regra.'
+- id: manutenibilidade
+  criterio: 'Facilidade de adicionar comandos.'
+  0: 'Adicionar um comando exige mexer em vários pontos espalhados.'
+  1: 'Estrutura razoável, mas carregar/salvar duplicados por comando.'
+  2: 'Carregar/salvar centralizados, comandos plugáveis; gravação atômica ou ao menos só após sucesso.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Formato do listar, nome dos comandos ou posição de --arquivo diferentes do pedido.'
+  1: 'Interface correta, mas sem help nas opções/docstrings.'
+  2: 'Interface exata, só stdlib, help/descrição úteis no argparse.'

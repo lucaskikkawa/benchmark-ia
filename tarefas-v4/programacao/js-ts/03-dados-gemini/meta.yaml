@@ -1,0 +1,12 @@
+tipo: 03-dados
+trilha: programacao
+linguagem: js-ts
+autor: gemini
+revisor: codex
+revisao: "CR com arredondamento efetivo e pré-requisitos transitivos via disciplina concluída"
+timeout_min: 5
+imagem: bench-v4-node
+comando_teste: node --test "testes_ocultos/**/*.test.ts"
+arquivos_solucao: [grade.ts]
+inicial_deve_falhar: true
+n_testes: 13

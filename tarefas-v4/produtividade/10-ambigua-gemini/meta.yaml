@@ -1,0 +1,12 @@
+tipo: 10-ambigua
+trilha: produtividade
+linguagem: python
+autor: gemini
+revisor: codex
+revisao: "retirado mínimo de caracteres e núcleo validado para orçamento curto e referência sem arredondamento por disciplina"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [planejador.py, SUPOSICOES.md]
+inicial_deve_falhar: true
+n_testes: 11

@@ -1,0 +1,12 @@
+tipo: 01-funcao
+trilha: produtividade
+linguagem: python
+autor: gemini
+revisor: codex
+revisao: "dois casos de intervalos fracionários e comparação exata do horizonte e formatação por minuto"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [posologia.py]
+inicial_deve_falhar: true
+n_testes: 14

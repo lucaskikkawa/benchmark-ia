@@ -1,0 +1,13 @@
+tipo: 02-api-node
+trilha: programacao
+linguagem: js-ts
+autor: codex
+revisor: claude
+revisao: "sem mudanças"
+timeout_min: 5
+imagem: bench-v4-node
+comando_teste: node --test "testes_ocultos/**/*.test.ts"
+arquivos_solucao:
+- pedidos.ts
+inicial_deve_falhar: true
+n_testes: 10

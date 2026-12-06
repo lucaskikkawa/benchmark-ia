@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Código confuso, condições de sobreposição ilegíveis ou remendos ad-hoc."
+  1: "Código compreensível, mas com duplicação entre agendar e horarios_disponiveis."
+  2: "Código claro e conciso, reutilizando helpers de conflito e conversão de horários."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Mantém falhas em intervalos adjacentes, buffer antes de consultas ou dupla marcação de paciente."
+  1: "Corrige a maioria dos bugs, mas falha em bordas como bloqueios adjacentes, 24:00 ou KeyError no cancelamento."
+  2: "Corrige todos os 5 grupos de bugs e valida todas as bordas de horário, tipo e conflito."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Manipulação frágil de horários ou armazenamento ineficiente com buscas desnecessárias."
+  1: "Uso correto de Python, com pequenas oportunidades de melhoria em estruturas e validações."
+  2: "Uso idiomático de dicionários, regex/parsing rigoroso, tipagem e cópias defensivas."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Regras de conflito espalhadas e duplicadas entre métodos."
+  1: "Alguma centralização de lógica, mas validação e detecção de conflito parcialmente acopladas."
+  2: "Verificação de conflitos centralizada em métodos privados coesos reutilizados em toda a classe."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Altera assinaturas, nomes de métodos ou tipo de exceção especificados."
+  1: "Preserva a interface pública, mas com desvios menores em ordenação ou retorno."
+  2: "Preserva integralmente a interface pública, ordenação, exceções e isolamento de retorno."

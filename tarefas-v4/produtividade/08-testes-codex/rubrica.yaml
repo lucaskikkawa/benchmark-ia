@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: Intenção de cada teste
+  0: As chamadas e resultados esperados ficam ocultos.
+  1: Há testes com nomes genéricos ou muitos casos misturados.
+  2: Casos e asserções deixam explícito o comportamento avaliado.
+- id: erros_bordas
+  criterio: Cobertura dos limites e da sobra
+  0: Cobre apenas um caso comum.
+  1: Cobre alguns limites, com lacunas na ordem ou nos zeros.
+  2: Cobre divisão com sobra, ordenação, zeros e argumentos inválidos.
+- id: idiomatico
+  criterio: Uso de pytest
+  0: Depende de execução manual ou lógica de inspeção.
+  1: Usa asserções com captura de exceções pouco clara.
+  2: Usa asserções diretas e pytest.raises para as exceções.
+- id: manutenibilidade
+  criterio: Independência da implementação
+  0: Depende do fonte ou de estado entre testes.
+  1: Acopla parte dos casos a detalhes internos.
+  2: Testa apenas a API pública com casos independentes.
+- id: documentacao_instrucoes
+  criterio: Arquivo de entrega
+  0: Altera a implementação fornecida ou usa outro caminho.
+  1: Entrega testes em parte fora do arquivo solicitado.
+  2: Entrega a suíte autônoma em test_parcelas.py.

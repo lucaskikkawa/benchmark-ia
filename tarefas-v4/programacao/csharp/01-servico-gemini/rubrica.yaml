@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Código confuso, métodos excessivamente longos e lógica de conflito difícil de ler."
+  1: "Código legível na maior parte, mas com ordenação e checagem de conflitos repetitivas."
+  2: "Código claro, limpo e expressivo, com métodos coesos e bem nomeados em C#."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Falha em intervalo de limpeza simétrico, transições inválidas ou recorte de janela na ocupação."
+  1: "Trata casos comuns, mas falha em bordas como limpeza zero, fallback externo ou arredondamento da taxa."
+  2: "Trata rigorosamente todas as bordas, exceções específicas, transições de estado e recortes temporais."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Ignora recursos modernos do C# (records, Nullable, LINQ, StringComparer.Ordinal)."
+  1: "Uso correto de C#, mas com pequenas melhorias possíveis em imutabilidade ou comparações."
+  2: "Uso idiomático de C# 12/.NET 10 com records, with-expressions, LINQ e tipos anuláveis."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Estado interno exposto à mutação externa ou lógica de conflito duplicada."
+  1: "Encapsulamento adequado, com pequeno acoplamento nos critérios de seleção."
+  2: "Estado bem encapsulado com registros imutáveis e helpers de disponibilidade reutilizáveis."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Altera Solucao.csproj, namespace ou assinaturas públicas do enunciado."
+  1: "Cumpre o contrato principal, mas com desvios menores em exceções ou parâmetros padrão."
+  2: "Cumpre integralmente o namespace Solucao, todos os tipos, assinaturas e regras especificadas."

@@ -1,0 +1,12 @@
+tipo: 03-refatoracao-oo
+trilha: programacao
+linguagem: csharp
+autor: claude
+revisor: gemini
+revisao: "sem mudanças"
+timeout_min: 5
+imagem: bench-v4-dotnet
+comando_teste: dotnet test testes_ocultos/Testes.csproj --nologo
+arquivos_solucao: [Pontuacao.cs, Regras.cs, CatalogoRegras.cs, Campeonato.cs]
+inicial_deve_falhar: true
+n_testes: 11

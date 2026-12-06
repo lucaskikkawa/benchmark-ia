@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: Legibilidade dos predicados
+  0: Datas, centro e status são difíceis de identificar.
+  1: Os filtros existem com conversões pouco claras.
+  2: Explicita comparação de centro, os dois limites e o status.
+- id: erros_bordas
+  criterio: Limites de data e do resultado
+  0: Perde registros dentro do intervalo ou inclui dias vizinhos.
+  1: Funciona no caso comum e falha em uma borda.
+  2: Cobre os horários de início e término, intervalo invertido e limite zero.
+- id: idiomatico
+  criterio: Busca indexada em SQLite
+  0: O plano faz varredura sem faixa.
+  1: O plano usa índice em parte dos predicados.
+  2: A busca indexada combina igualdade do centro e os dois limites de horário.
+- id: manutenibilidade
+  criterio: Ordem atendida pelo índice
+  0: Usa ordenação temporária para todo o resultado.
+  1: O índice cobre só a primeira coluna da ordem.
+  2: Emite na ordem horário e id sem etapa de ordenação temporária.
+- id: documentacao_instrucoes
+  criterio: Uso dos artefatos e dados
+  0: Muda os parâmetros, os dados ou o esquema de colunas.
+  1: Preserva dados com passos externos desnecessários.
+  2: Mantém o contrato e entrega busca e índices nos arquivos solicitados.

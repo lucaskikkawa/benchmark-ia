@@ -1,0 +1,1 @@
+-- Escreva aqui a migração do esquema antigo para o novo.

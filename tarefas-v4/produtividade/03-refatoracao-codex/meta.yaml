@@ -1,0 +1,13 @@
+tipo: 03-refatoracao
+trilha: produtividade
+linguagem: python
+autor: codex
+revisor: claude
+revisao: "+2 testes de borda (vários blocos incompletos; formatação de zero e reais inteiros); n_testes 10->12"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao:
+- frete.py
+inicial_deve_falhar: true
+n_testes: 12

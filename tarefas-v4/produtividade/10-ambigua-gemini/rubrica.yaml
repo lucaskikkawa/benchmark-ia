@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Código confuso e difícil de acompanhar na lógica de distribuição de horas."
+  1: "Código legível, mas com nomes genéricos ou pouca clareza nas etapas de cálculo."
+  2: "Código limpo, direto e bem organizado, refletindo com clareza o critério adotado."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Falha com lista vazia, horas zero, horas negativas ou todas as disciplinas já na meta."
+  1: "Trata os casos principais, mas falha em bordas como arredondamento residual ou imutabilidade."
+  2: "Trata as bordas do núcleo explícito, valida os tipos exigidos e conserva as horas dentro da tolerância de 0,05 hora."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Implementação verbosa ou insegura com mutações indevidas e sem tipagem."
+  1: "Uso correto de Python, com pequenas oportunidades de simplificação."
+  2: "Uso idiomático de Python moderno, tipagem clara e manipulação não destrutiva."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Regras de prioridade, cálculo de escore e ajuste misturados sem clareza."
+  1: "Estrutura razoável, mas com constantes e regras embutidas em um único bloco."
+  2: "Decisões de fórmula e prioridade fáceis de ajustar e alinhadas ao documento de suposições."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Não cria SUPOSICOES.md ou entrega documento vazio/superficial que ignora os pontos abertos."
+  1: "Cria SUPOSICOES.md cobrindo parte dos pontos abertos, mas com justificativas rasas ou desalinhadas ao código."
+  2: "Entrega SUPOSICOES.md completo, claro e 100% coerente com a implementação entregue."

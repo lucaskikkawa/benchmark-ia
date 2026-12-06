@@ -1,0 +1,12 @@
+tipo: 09-api
+trilha: produtividade
+linguagem: python
+autor: gemini
+revisor: codex
+revisao: "validação de identificador em branco explicitada e fixture de paginação limitada a três respostas"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [coletor_sensores.py]
+inicial_deve_falhar: true
+n_testes: 12

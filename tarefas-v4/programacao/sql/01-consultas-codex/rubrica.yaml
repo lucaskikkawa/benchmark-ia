@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: Etapas e granularidade da consulta
+  0: Mistura receita por item com totais mensais.
+  1: A granularidade fica clara em parte da consulta.
+  2: Separa receita por pedido, agregação mensal e classificação.
+- id: erros_bordas
+  criterio: Pedidos sem itens e status
+  0: Conta pedidos indevidos ou perde pedidos sem itens.
+  1: Cobre apenas um dos casos.
+  2: Filtra status pago e conta pedidos sem itens com receita zero.
+- id: idiomatico
+  criterio: Agregação e classificação SQL
+  0: Não resolve agregação ou empates.
+  1: Agrega corretamente com classificação incompleta.
+  2: Aplica agregação por mês e cliente e classificação densa por mês.
+- id: manutenibilidade
+  criterio: Ordenação determinística
+  0: Depende da ordem física.
+  1: Ordena sem um critério de desempate.
+  2: Ordena explicitamente por mês, posição e cliente.
+- id: documentacao_instrucoes
+  criterio: Esquema da saída
+  0: Retorna forma diferente do relatório.
+  1: Entrega parte das colunas pedidas.
+  2: Usa as seis colunas com nomes e ordem do contrato.

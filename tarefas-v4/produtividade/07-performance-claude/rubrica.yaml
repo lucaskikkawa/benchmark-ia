@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: 'Clareza do algoritmo.'
+  0: 'Algoritmo rápido mas incompreensível (índices manuais sem explicação, várias passadas confusas).'
+  1: 'Correto e rápido, mas sem nomes/comentários que expliquem a ideia (contagem por bisect ou varredura).'
+  2: 'Ideia explícita em comentário curto (ativos = inícios <= d − fins <= d; eventos ordenados), código enxuto.'
+- id: erros_bordas
+  criterio: 'Bordas preservadas.'
+  0: 'Erra o intervalo semiaberto (devolução no mesmo dia de outro início) ou fim=None.'
+  1: 'Trata a maioria, mas erra algum caso (fim == inicio no pico, primeiro dia do máximo, validação com consultas vazias).'
+  2: 'Semiaberto correto, None, fim == inicio, desempate do primeiro dia e ValueError sempre.'
+- id: idiomatico
+  criterio: 'Python idiomático.'
+  0: 'Reimplementa busca binária ou ordenação à mão sem necessidade.'
+  1: 'Usa stdlib, mas com conversões/cópias desnecessárias.'
+  2: 'bisect_right, sorted com geradores, list comprehension; sem dependências externas.'
+- id: manutenibilidade
+  criterio: 'Estrutura e reaproveitamento.'
+  0: 'Validação duplicada ou removida; assinaturas alteradas.'
+  1: 'Assinaturas mantidas, mas com lógica repetida entre as funções.'
+  2: 'Validação compartilhada, funções pequenas, docstrings e assinaturas preservadas.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Muda nomes/resultados ou usa bibliotecas externas.'
+  1: 'Atende, mas sem indicar a complexidade obtida.'
+  2: 'Atende e documenta a complexidade (ex.: O((n + q) log n)) nas docstrings ou comentários.'

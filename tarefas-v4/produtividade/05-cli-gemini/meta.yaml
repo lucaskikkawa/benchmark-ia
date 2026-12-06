@@ -1,0 +1,12 @@
+tipo: 05-cli
+trilha: produtividade
+linguagem: python
+autor: gemini
+revisor: codex
+revisao: "subprocesso em UTF-8 e testes de banco padrão e precisão dos saldos, com gravação atômica na referência"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [estoque_cli.py]
+inicial_deve_falhar: true
+n_testes: 14

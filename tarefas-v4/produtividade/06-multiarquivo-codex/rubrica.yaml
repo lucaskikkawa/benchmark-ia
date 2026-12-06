@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: Divisão entre os módulos
+  0: Concentra toda a operação em um arquivo.
+  1: Respeita os arquivos com lógica repetida.
+  2: Cada módulo implementa o contrato próprio e planejar os compõe.
+- id: erros_bordas
+  criterio: Pedido recusado preserva o índice
+  0: Falta de saldo consome estoque.
+  1: Evita mutação em um dos casos de recusa.
+  2: SKU ausente ou saldo insuficiente preserva o índice integralmente.
+- id: idiomatico
+  criterio: Representação e ordenação dos lotes
+  0: Perde lotes ou usa uma ordem incorreta.
+  1: Agrupa com desempate incompleto.
+  2: Agrupa uma vez e usa validade e código para ordenar.
+- id: manutenibilidade
+  criterio: Estado durante o planejamento
+  0: Reinicializa estoque entre pedidos ou vaza estado entre chamadas.
+  1: Compartilha saldo mas modifica o lote recebido.
+  2: Compartilha apenas o índice interno durante a chamada.
+- id: documentacao_instrucoes
+  criterio: Interfaces dos três módulos
+  0: A saída não é consumível pelo módulo seguinte.
+  1: Entrega os campos com formato parcial.
+  2: Preserva assinaturas e formatos inclusive para indisponibilidade.

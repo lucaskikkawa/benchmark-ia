@@ -1,0 +1,12 @@
+tipo: 03-refatoracao-oo
+trilha: programacao
+linguagem: csharp
+autor: gemini
+revisor: codex
+revisao: "ordem de registro da fábrica explicitada e mensalidade testada após arredondar o percentual"
+timeout_min: 5
+imagem: bench-v4-dotnet
+comando_teste: dotnet test testes_ocultos/Testes.csproj --nologo
+arquivos_solucao: [AvaliadorBolsas.cs]
+inicial_deve_falhar: true
+n_testes: 13
