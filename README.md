@@ -1,72 +1,62 @@
 # Benchmark IA
 
-Projeto hobby de avaliação e benchmark comparativo de modelos de inteligência artificial aplicados à engenharia de software e programação em Python.
+Projeto open-source e hobby que compara modelos de IA em tarefas práticas de programação em Python, considerando corretude, qualidade e tempo de execução. Não mede custo nem consumo de tokens.
 
----
+## Estado atual
 
-## 📌 Status Atual
+As **40 tarefas** foram criadas, o [piloto](resultados/piloto/PILOTO.md) foi realizado e a **v3 foi julgada**. O [site 1.0](site/v3/index.html) apresenta os resultados; o [site v2](site/index.html) permanece disponível.
 
-> **Planejamento — nenhuma tarefa criada ainda**
+A v3 avaliou `gemini-4-hydrogen` e `gemini-4-neon` em `medium` e `high` e reaproveitou os resultados de Claude e Codex da Rodada 1. Grok está fora dos rankings, com seus dados mantidos no repositório como legado. Nesta versão, `grok-4.7-build-fast` ainda atua como juiz, e Grok também é autor de tarefas; por decisão de Lucas em 26/11/2026, não será usado como juiz nas próximas versões.
 
-O projeto encontra-se na fase de estruturação e alinhamento de diretrizes. Nenhuma tarefa ou bateria de testes foi instanciada até o momento. Para todos os detalhes metodológicos e regras de execução, consulte o documento oficial [PLANO.md](PLANO.md).
+O **Ranking A**, de manchete, usa o prazo normal de 180 ou 300 segundos. O **Ranking B** refaz os timeouts com até 420 segundos, sem teto adicional para essas tentativas; 0,7 é o peso dos testes na nota. Há empate técnico quando a diferença entre notas é de até 0,30 ponto.
 
----
+| Ranking A | Combinação | Nota |
+| ---: | --- | ---: |
+| 1 | `claude-haiku-5-5-high` | 9,75 |
+| 2 | `claude-opus-5-5-medium` | 9,70 |
+| 3 | `claude-haiku-5-5-medium` | 9,66 |
+| 4 | `gemini-4-hydrogen-medium` | 9,53 |
+| 5 | `claude-opus-5-5-high` | 9,39 |
+| 6 | `gemini-4-hydrogen-high` | 9,29 |
+| 7 | `gpt-6-luna-medium` | 9,09 |
+| 8 | `gpt-6-luna-high` | 9,00 |
+| 9 | `gemini-4-neon-medium` | 8,87 |
+| 10 | `gpt-6.1-sol-medium` | 8,79 |
+| 11 | `gemini-4-neon-high` | 8,18 |
+| 12 | `gpt-6.1-sol-high` | 8,16 |
 
-## 🎯 Sobre o Projeto
+As médias no A são Claude **9,62**, Codex **8,76** e Gemini novo **8,97**; o Gemini antigo, presente apenas na Rodada 1, teve média **4,58**. Detalhes e Ranking B estão em [RODADA_V3.md](resultados/RODADA_V3.md); consulte também a [Rodada 1](resultados/RODADA.md) e o [relatório do Avaliador](resultados/RELATORIO_AVALIADOR.md).
 
-O objetivo deste benchmark é mensurar a eficácia de diferentes modelos de linguagem de ponta na resolução de problemas de programação cotidianos, com foco em simplicidade, consistência e precisão. 
+## Metodologia
 
-O projeto prioriza:
-- Avaliação prática de corretude de código via testes automatizados e rubrica qualitativa;
-- Avaliação antiviés com criação e resolução cruzadas entre diferentes provedores;
-- Isolamento estrito de ambiente via contêineres Docker descartáveis sem acesso à rede externa;
-- Análise de tempo de resposta sem foco em consumo de tokens ou custos financeiros.
+São 10 tipos de tarefa, com uma versão criada por cada uma das quatro empresas. Cada combinação resolve as 30 tarefas das outras empresas, além de três repetições de uma tarefa para medir consistência. O ranking usa as 30 execuções principais, sem as repetições.
 
----
+A nota de 0 a 10 combina **70% de testes e 30% de rubrica**: `0,7 × (% de testes / 10) + 0,3 × rubrica`. Na tarefa de escrever testes, a porcentagem mede mutantes eliminados. O Avaliador analisa código anonimizado com dois juízes de empresas diferentes da autora e da resolvedora; se um juiz falhar duas vezes, vale o outro. Na v3, timeout recebe zero. Veja a [metodologia e auditoria](resultados/RELATORIO_AVALIADOR.md) e o [plano original](PLANO.md).
 
-## 🤖 Modelos e Combinações Testadas
+## Como reproduzir
 
-O benchmark avalia **8 modelos** distribuídos em 4 ecossistemas/provedores, combinados com **2 níveis de esforço de raciocínio** (`medium` e `high`), resultando em **16 combinações**:
+O plano previa Docker sem rede, mas o runner documentado usou `bwrap` para isolar o agente e `unshare -rn` para executar os testes ocultos sem rede; o agente precisa de acesso à API. O repositório não documenta comandos de Docker para essa execução. São necessários Python 3.12, `uv`, `bwrap`, `unshare` e as CLIs dos provedores configuradas. Veja [scripts/README-runner.md](scripts/README-runner.md).
 
-- **Codex (OpenAI):** `gpt-6.1-sol`, `gpt-6-luna` (esforço `medium` e `high`)
-- **Claude (Anthropic):** `Opus 5.5`, `Haiku 5.5` (esforço `medium` e `high`)
-- **Gemini (Google):** `gemini-4-argon`, `gemini-3.8-flash` (esforço `medium` e `high`)
-- **Grok (xAI):** `grok-4.7`, `grok-4.7-build-fast` (esforço `medium` e `high`)
-
-> *Nota operacional:* Para gerenciar limites de cota no Gemini, todas as baterias do `gemini-3.8-flash` são executadas antes de iniciar as do `gemini-4-argon`.
-
----
-
-## 🔬 Metodologia
-
-Um resumo da abordagem definida na versão 2 do plano de benchmark:
-
-1. **Tipos de Tarefa (Dificuldade Simples):**
-   - 10 tipos de problemas (função do zero, correção de bug, refatoração, manipulação de CSV/JSON, CLI, projeto multi-arquivo de até 3-4 arquivos, algoritmo com limite estrito de tempo de execução, escrita de testes avaliada por mutation testing com ~10 bugs plantados, integração com API mock local determinística e tarefa com requisitos ambíguos exigindo registro em `SUPOSICOES.md`).
-2. **Criação Cruzada Antiviés:**
-   - Cada empresa cria 1 versão de cada tipo (totalizando 40 tarefas).
-   - Cada modelo resolve apenas as 30 tarefas criadas pelos outros 3 provedores (nunca tarefas de sua própria criadora).
-3. **Consistência:**
-   - 1 tarefa fixa executada 3 vezes por combinação (16 combinações × 33 tarefas = 528 execuções totais).
-4. **Ambiente e Isolamento:**
-   - Containers Docker descartáveis, sem acesso à internet e com teto de 5 minutos por execução (ajustável para menos por tarefa).
-5. **Critério de Pontuação:**
-   - $\text{Nota} = 0{,}7 \times (\% \text{ de testes passados}) + 0{,}3 \times (\text{rubrica}/10)$.
-   - A rubrica contém 5 itens objetivos de 0 a 2 pontos avaliados de forma cega por um modelo de empresa neutra.
-
----
-
-## 📂 Estrutura de Pastas Prevista
-
+```bash
+uv venv -p 3.12 .bench-py
+uv pip install -p .bench-py pytest mutmut pyyaml
+.bench-py/bin/python scripts/run.py --empresa grok --modelo grok-4.7-build-fast --esforco medium --tarefa _exemplo
 ```
-benchmark-ia/
-├── PLANO.md                  # Especificações completas do benchmark (v2)
-├── README.md                 # Visão geral, status e documentação de entrada
-└── tarefas/                  # Diretório das tarefas (a ser gerado)
-    └── <tipo>-<autor>/
-        ├── enunciado.md      # Instruções da tarefa fornecidas ao modelo
-        ├── inicial/          # Código-base inicial
-        ├── testes_ocultos/   # Suíte de validação em pytest (>=8 testes)
-        ├── rubrica.yaml      # Critérios objetivos de pontuação da rubrica
-        └── meta.yaml         # Metadados e configurações de timeout
+
+Para o piloto, a rodada e a avaliação, os scripts disponíveis são:
+
+```bash
+bash scripts/piloto.sh
+.bench-py/bin/python scripts/rodada.py --dry-run
+.bench-py/bin/python scripts/avaliador.py
 ```
+
+A rodada retoma execuções existentes; a avaliação pode chamar juízes externos e gerar arquivos de resultados. Consulte os próprios scripts antes de executá-los.
+
+## Organização
+
+- [tarefas/](tarefas/): enunciados, metadados, rubricas, testes ocultos e soluções de referência; algumas tarefas incluem código inicial.
+- [scripts/](scripts/): runner, piloto, rodada, avaliação e relatórios.
+- [resultados/](resultados/): piloto, execuções, avaliações e relatórios.
+- [site/](site/): site v2, construção e verificação; [site/v3/](site/v3/) contém o site 1.0.
+- [notas/](notas/): registros de criação, revisão e validação das tarefas.
