@@ -1,67 +1,29 @@
-# 09 - Coletor Resiliente, Paginado e com Cache ETag para API de Sensores
+# Pipeline de coleta de sensores
 
-O arquivo `servidor_sensores.py` já está presente no diretório de trabalho e fornece o servidor HTTP simulado em processo (`ServidorSensores`, `RespostaHttp` e `ErroConexao`). **Não modifique `servidor_sensores.py`.**
+Entregue cliente_http.py, normalizador.py, agregador.py e coletor_sensores.py. Use a biblioteca padrão e o ServidorSensores simulado em servidor_sensores.py. Preserve esse arquivo.
 
-Implemente `ErroApi` e `ColetorSensores` no arquivo `coletor_sensores.py` na raiz do diretório de trabalho.
+## cliente_http.py
 
-## Especificação de `coletor_sensores.py`
+- ErroApi(mensagem,status_code=None) estende Exception e expõe status_code. ContextoAuth é dataclass com ja_renovou=False. ClienteHttp(servidor,token,*,renovar_token=None,max_tentativas=3,backoff_base=0.1,sleep_fn=time.sleep) exige token string não branca, tentativas inteiras >=1 e backoff finito positivo. Argumento inválido levanta ValueError. Números excluem bool.
+- requisitar(metodo,rota,*,params=None,headers_extras=None,aceitar_304=False,contexto_auth=None) envia Authorization Bearer mais os cabeçalhos extras. Retorna RespostaHttp em 2xx ou 304 autorizado. Em 401, renove uma vez por contexto, marcando ja_renovou e contando a chamada antes de renovar. Token válido persiste. Repita imediatamente sem consumir tentativa transitória. Renovação ausente, repetida, inválida ou com exceção gera ErroApi(…,401) e preserva token.
+- ErroConexao, 429 e 5xx consomem tentativas. Antes de repetir chame sleep_fn com backoff_base * 2**(tentativa-1). Em 429/503, prefira Retry-After finito >=0, com nome insensível a caixa. Ao esgotar, gere ErroApi com status HTTP ou None em falha de conexão. Outros status (inclusive 304 não autorizado) falham imediatamente com o status.
+- coletar_paginado(rota,*,params_base=None,max_paginas=None,contexto_auth=None) valida rota iniciada por / e limite None ou inteiro >=1 antes de GET. Use um contexto para todas as páginas. Copie parâmetros, omitindo cursor na primeira. Acumule dados["itens"] (lista em dict). Cursor ausente, None ou vazio encerra. Payload inválido, cursor repetido ou próximo cursor após o limite gera ErroApi com status None, sem retentar.
+- obter_metricas() copia requisicoes, retentativas e renovacoes_token. Conte chamadas ao servidor, repetições transitórias e chamadas a renovar_token respectivamente.
 
-### 1. Exceção `ErroApi(Exception)`
-- Herda de `Exception`.
-- Assinatura do construtor: `def __init__(self, mensagem: str, status_code: int | None = None) -> None`.
-- Expõe o atributo `self.status_code`.
+## normalizador.py
 
-### 2. Classe `ColetorSensores`
+- normalizar_estacao_id(estacao_id) aplica NFC, trim, colapso de espaços e casefold. Não string, vazio ou / gera ValueError. validar_timestamp_utc(valor,nome="timestamp") apara e exige calendário válido e formato AAAA-MM-DDTHH:MM:SSZ. validar_janela_utc(desde,ate) devolve extremos normalizados, permitindo None e exigindo desde < ate quando ambos presentes. deduplicar_estacoes(estacoes) exige lista, valida tudo e remove duplicatas normalizadas em O(n), mantendo a ordem.
+- processar_leituras(itens,*,desde=None,ate=None,deduplicar=False) valida a janela com ValueError e exige lista de dicts com ErroDadosLeitura(Exception). Filtre primeiro pela janela semiaberta. Timestamp ausente ou None passa. Timestamp inválido quando há filtro gera ErroDadosLeitura.
+- Elimine duplicatas em O(n) quando pedido, na posição da primeira ocorrência. Use id não nulo ou, na ausência, par sensor e timestamp aparado quando ambos não nulos. Chaves simples e compostas são distintas. Normalize textos de id/sensor com NFC, colapso e casefold. Preserve itens sem chave. Vence maior (versao, timestamp aparado, índice), com versão padrão 0 se não int ou bool e timestamp padrão vazio.
 
-#### Construtor
-```python
-class ColetorSensores:
-    def __init__(
-        self,
-        servidor: ServidorSensores,
-        token: str,
-        *,
-        renovar_token: Callable[[], str] | None = None,
-        max_tentativas: int = 3,
-        backoff_base: float = 0.1,
-        sleep_fn: Callable[[float], None] = time.sleep,
-    ) -> None:
-        ...
-```
-Validações no construtor (levantar `ValueError`):
-- `token`: deve ser `str` não vazia (após `strip()`).
-- `max_tentativas`: inteiro (`int`, não `bool`) `>= 1`.
-- `backoff_base`: número finito (`int | float`, não `bool`) estritamente `> 0`.
+## agregador.py
 
-#### Autenticação, Retentativas e Backoff
-Em toda requisição ao servidor (`servidor.requisicao(metodo, rota, params=..., headers=...)`):
-- Envie o cabeçalho `"Authorization": f"Bearer {token_atual}"`.
-- **Erro `401` (Token expirado)**:
-  - Se `renovar_token` foi fornecido e a renovação ainda **não** foi tentada nesta chamada lógica, invoque `renovar_token()` **uma única vez**, atualize o token interno do coletor (para esta e para futuras chamadas) e repita a requisição imediatamente (sem `sleep_fn` e sem consumir uma tentativa de erro transitório). Se o novo token for inválido/vazio ou a repetição voltar a retornar `401`, levante `ErroApi(..., status_code=401)`.
-  - Se `renovar_token` for `None`, levante `ErroApi(..., status_code=401)` imediatamente.
-- **Erros transitórios retentáveis**: exceção `ErroConexao`, status `429` e status `5xx` (`500 <= status <= 599`):
-  - Enquanto `tentativa < max_tentativas`:
-    - Se status for `429` e houver cabeçalho `"Retry-After"` (busca case-insensitive) conversível para `float` finito `>= 0`, aguarde exatamente esse valor em segundos via `sleep_fn(delay)`.
-    - Caso contrário, aguarde backoff exponencial: `delay = backoff_base * (2 ** (tentativa - 1))` via `sleep_fn(delay)`.
-    - Tente novamente.
-  - Esgotadas as tentativas (`tentativa == max_tentativas`), levante `ErroApi` com `status_code=status` (ou `status_code=None` se a última falha foi `ErroConexao`).
-- **Erros definitivos não retentáveis** (ex.: `400`, `403`, `404`, `422`): não retente; levante imediatamente `ErroApi(..., status_code=status)`.
+- resumir_leituras_decimal(estacao_id,leituras) exige ID já normalizado e lista (ValueError), itens dict e valores finitos int/float/Decimal sem bool (ErroDadosLeitura). Ignore valor ausente/None. Converta com Decimal(str(v)) ou preserve Decimal.
+- Retorne estacao_id, total_leituras, leituras_validas, soma, media, mediana, minimo e maximo. Sem válidas, soma=0.0 e demais estatísticas None. Retorne floats a duas casas, HALF_EVEN na mediana exata e HALF_UP nas demais.
 
-#### Método 1: `coletar_leituras(self, estacao_id: str, limite_por_pagina: int = 50) -> list[dict]`
-- Valida `estacao_id` (`str` não vazia após `strip()`) e `limite_por_pagina` (`int` não `bool`, `>= 1`), levantando `ValueError` caso contrário.
-- Faz chamadas `GET` em `f"/estacoes/{estacao_id}/leituras"`:
-  - Primeira página: `params={"limite": limite_por_pagina}`.
-  - Páginas seguintes: `params={"limite": limite_por_pagina, "cursor": cursor}`.
-- Cada resposta `200` traz `dados = {"itens": list[dict], "proximo_cursor": str | None}`.
-- Acumula todos os `"itens"` na ordem retornada e encerra quando `"proximo_cursor"` for `None` ou `""`.
-- **Proteção contra loop infinito**: se o servidor devolver um `"proximo_cursor"` já visitado nesta coleta, levante `ErroApi` (com `status_code=None`).
+## coletor_sensores.py
 
-#### Método 2: `obter_resumo_estacao(self, estacao_id: str) -> dict`
-- Valida `estacao_id` (`str` não vazia após `strip()`), levantando `ValueError` caso contrário.
-- Faz chamada `GET` em `f"/estacoes/{estacao_id}/resumo"`.
-- Se houver cache para `estacao_id` (armazenado a partir do cabeçalho `"ETag"`, case-insensitive, de uma resposta `200` anterior), envie o cabeçalho `"If-None-Match": etag_em_cache`.
-- Se o servidor responder `304`: retorne uma cópia profunda dos dados em cache (se não houver cache, levante `ErroApi(..., status_code=304)`).
-- Se o servidor responder `200`: se houver cabeçalho `"ETag"` não vazio, atualize o cache com `(etag, cópia profunda de dados)` e retorne uma cópia profunda de `dados` (evitando que mutações do chamador corrompam o cache).
-
-## Arquivo a entregar
-- `coletor_sensores.py` na raiz do diretório de trabalho.
+- ColetorSensores usa o construtor de ClienteHttp e reexporta ErroApi. Valide todos os argumentos antes de I/O ou métricas/cache. Propague ErroApi e converta ErroDadosLeitura em ErroApi com status None. obter_metricas() copia as três métricas do cliente e cache_hits_304.
+- coletar_leituras(estacao_id,limite_por_pagina=50,*,desde=None,ate=None,deduplicar=False,max_paginas=None) usa /estacoes/{id normalizado}/leituras, limite inteiro >=1 e extremos normalizados quando presentes, e processa o retorno paginado. resumir_leituras tem mesmos parâmetros com deduplicar=True e agrega as leituras.
+- obter_resumo_estacao(estacao_id) faz GET em /estacoes/{id}/resumo, aceita 304 e envia If-None-Match se houver cache. No 304 exige cache (senão ErroApi com 304), conta acerto e devolve cópia profunda. No 200, exige dict (senão ErroApi com status None), salva cópia com ETag não branco ou apaga a entrada antiga e devolve cópia profunda. Nomes de cabeçalho ignoram caixa. Falha preserva o cache anterior.
+- coletar_resumos_em_lote(estacoes,*,ignorar_erros=False,transacional=False) rejeita ambas flags verdadeiras. Valide e deduplique tudo antes de consultar. Retorne mapa em ordem de consulta com um contexto de autenticação. Se ignorar erros, omita falhas exceto 401/403. Se transacional, restaure todo o cache anterior em qualquer ErroApi e propague-o.

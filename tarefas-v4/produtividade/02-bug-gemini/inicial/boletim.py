@@ -3,29 +3,42 @@ def avaliar_aluno(
     presencas: int,
     total_aulas: int,
     nota_recuperacao: float | None = None,
+    faltas_abonadas: int = 0,
+    descartar_menor: bool = False,
+    bonus_assiduidade: bool = False,
+    teto_recuperacao: float | None = None,
+    arredondamento: str = "half_up",
 ) -> dict:
-    """Versão legada com bugs a serem corrigidos."""
+    """Versão legada com bugs no cálculo individual."""
     if not avaliacoes:
         raise ValueError("Lista de avaliações vazia")
 
-    soma = sum(a["nota"] * a["peso"] for a in avaliacoes)
-    # BUG 1: divide pela quantidade de avaliações em vez da soma dos pesos
-    media_inicial = round(soma / len(avaliacoes), 1)
+    # BUG: muta entrada, ignora obrigatoria, penalidade de atraso e soma_pesos == 0
+    lista = avaliacoes
+    if descartar_menor and len(lista) > 1:
+        pior = min(lista, key=lambda a: a["nota"])
+        lista.remove(pior)
 
-    # BUG 2: não valida total_aulas == 0 nem presencas fora do intervalo
-    frequencia = round((presencas / total_aulas) * 100, 2)
+    soma = sum(a["nota"] * a["peso"] for a in lista)
+    # BUG: divide por len(lista) em vez da soma dos pesos e usa float round
+    media_inicial = round(soma / len(lista), 1)
+    frequencia = round(((presencas + faltas_abonadas) / total_aulas) * 100, 2)
+
+    # BUG: usa frequência com abono para bônus, ignora atrasos e não aplica teto 10.0
+    bonus_aplicado = bool(bonus_assiduidade and frequencia >= 95.0)
+    if bonus_aplicado:
+        media_inicial = round(media_inicial + 0.5, 1)
 
     media_final = media_inicial
+    recuperacao_aplicada = False
     if nota_recuperacao is not None:
-        # BUG 3: muta a lista original, substitui mesmo se nota_recuperacao for menor
-        # e não filtra peso == 0 nem desempata pelo maior peso
-        menor = min(avaliacoes, key=lambda a: a["nota"])
+        # BUG: substitui mesmo se menor, ignora obrigatoria, recuperavel e teto_recuperacao
+        menor = min(lista, key=lambda a: a["nota"])
         menor["nota"] = nota_recuperacao
-        media_final = round(
-            sum(a["nota"] * a["peso"] for a in avaliacoes) / len(avaliacoes), 1
-        )
+        recuperacao_aplicada = True
+        media_final = round(sum(a["nota"] * a["peso"] for a in lista) / len(lista), 1)
 
-    # BUG 4: usa > 75.0 em vez de >= 75.0 e verifica nota antes de falta
+    # BUG: verifica nota antes de falta, usa <= 75.0 e ignora pendência obrigatória
     if media_inicial >= 7.0:
         situacao = "aprovado"
     elif frequencia <= 75.0:
@@ -40,4 +53,6 @@ def avaliar_aluno(
         "media_final": media_final,
         "frequencia": frequencia,
         "situacao": situacao,
+        "bonus_aplicado": bonus_aplicado,
+        "recuperacao_aplicada": recuperacao_aplicada,
     }

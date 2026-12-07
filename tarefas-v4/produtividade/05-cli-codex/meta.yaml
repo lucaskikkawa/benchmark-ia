@@ -7,7 +7,10 @@ revisao: "enunciado explicita que SKU vazio/repetido invalida o CSV; subprocesso
 timeout_min: 5
 imagem: bench-v4-python
 comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
-arquivos_solucao:
-- reposicao.py
+arquivos_solucao: ["compras.py", "estoque_csv.py", "reposicao.py"]
 inicial_deve_falhar: true
-n_testes: 10
+n_testes: 20
+endurecimento_v4b: "Compras em múltiplos com orçamento compartilhado, ordem pela falta e opções estritas"
+endurecimento_v4e: "Prefixo literal, CSV com escape e BOM, compras em múltiplos e orçamento na ordem da falta"
+mini_projeto: "estoque_csv.py valida registros; compras.py aloca por MMC e orçamento; reposicao.py emite CSV ou JSON"
+revisao_v4g: "sem mudanças"

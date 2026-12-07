@@ -4,9 +4,14 @@ linguagem: python
 autor: gemini
 revisor: codex
 revisao: "dois casos de intervalos fracionários e comparação exata do horizonte e formatação por minuto"
+endurecimento_v4b: "normalização case-insensitive de medicamentos, prioridade global, incompatibilidade simétrica de 120 min, max_doses, pausa_diaria com ignorar_pausa e precedência estrita de motivos"
+endurecimento_v4c: "normalização Unicode NFC com desempate casefold, dose_inicial_mg transferível até 1ª administração, janela deslizante max_24h_mg (1440 min), janela_conflito_min simétrica pelo máximo, precedência em 5 níveis e escala O(N log N) em subprocesso"
 timeout_min: 5
 imagem: bench-v4-python
 comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
-arquivos_solucao: [posologia.py]
+arquivos_solucao: [validacao.py, candidatas.py, avaliador.py, posologia.py]
 inicial_deve_falhar: true
-n_testes: 14
+n_testes: 22
+revisao_v4e: "Custo dos conflitos explicitado"
+mini_projeto: "validacao.py -> candidatas.py -> avaliador.py -> posologia.py (pipeline de posologia em 4 etapas)"
+revisao_v4g: "Enunciado mais direto e prazo de escala com folga no subprocesso"

@@ -1,72 +1,108 @@
 namespace Solucao;
 
-public enum NivelAlerta { Normal, Atencao, Critico }
-public enum TendenciaNivel { Subindo, Estavel, Caindo }
-public record LeituraReservatorio(DateTime Timestamp, int VolumeAtualM3);
-
 public class MonitorReservatorio
 {
-    private readonly List<LeituraReservatorio> _leituras = new();
-
     public string Nome { get; }
-    public int CapacidadeMaximaM3 { get; }
+    public int CapacidadeMaximaM3 => Serie.CapacidadeMaximaM3;
+    public bool PossuiLeituras => Serie.Quantidade > 0;
+    public SerieLeituras Serie { get; }
 
     public MonitorReservatorio(string nome, int capacidadeMaximaM3)
     {
+        Serie = new SerieLeituras(capacidadeMaximaM3);
         Nome = nome;
-        CapacidadeMaximaM3 = capacidadeMaximaM3;
     }
 
-    public void RegistrarLeitura(DateTime timestamp, int volumeAtualM3)
-    {
-        // BUG 1: não valida faixa [0, CapacidadeMaximaM3] e não substitui timestamp duplicado
-        _leituras.Add(new LeituraReservatorio(timestamp, volumeAtualM3));
-    }
+    public void RegistrarLeitura(DateTime timestamp, int volumeAtualM3) => Serie.Registrar(timestamp, volumeAtualM3);
+    public void RegistrarLote(IEnumerable<LeituraReservatorio> leituras) => Serie.RegistrarLote(leituras);
+    public int PurgarAntesDe(DateTime limite) => Serie.PurgarAntesDe(limite);
+    public IReadOnlyList<LeituraReservatorio> ObterHistorico(DateTime? inicio = null, DateTime? fim = null)
+        => Serie.ObterIntervalo(inicio, fim);
 
     public double PercentualAtual()
     {
-        if (_leituras.Count == 0)
-            throw new InvalidOperationException("Sem leituras.");
-
-        // BUG 2: pega último inserido (ignora ordem cronológica) e faz divisão inteira!
-        var ultima = _leituras[^1];
+        var ultima = Serie.ObterMaisRecente();
         return Math.Round((double)(ultima.VolumeAtualM3 / CapacidadeMaximaM3 * 100), 2);
+    }
+
+    public double? PercentualEm(DateTime instante)
+    {
+        var fatia = Serie.ObterUltimasAte(instante, 1);
+        if (fatia.Count == 0) return 0.0;
+        return Math.Round((double)(fatia[0].VolumeAtualM3 / CapacidadeMaximaM3 * 100), 2);
     }
 
     public NivelAlerta ClassificarAlerta()
     {
         var pct = PercentualAtual();
-        // BUG 3: verifica <= 30 antes de <= 15 (Critico nunca é retornado!)
         if (pct <= 30.0) return NivelAlerta.Atencao;
         if (pct <= 15.0) return NivelAlerta.Critico;
+        if (pct <= 5.0) return NivelAlerta.Emergencia;
         return NivelAlerta.Normal;
+    }
+
+    public NivelAlerta? ClassificarAlertaEm(DateTime instante)
+    {
+        var pct = PercentualEm(instante);
+        if (!pct.HasValue) return null;
+        var nivel = pct.Value <= 5.0 ? NivelAlerta.Emergencia
+            : pct.Value <= 15.0 ? NivelAlerta.Critico
+            : pct.Value <= 30.0 ? NivelAlerta.Atencao
+            : NivelAlerta.Normal;
+        if (CalcularTendencia(3) == TendenciaNivel.Caindo && nivel == NivelAlerta.Atencao)
+            return NivelAlerta.Critico;
+        return nivel;
     }
 
     public double MediaMovelPercentual(int janela)
     {
-        if (_leituras.Count == 0)
-            throw new InvalidOperationException("Sem leituras.");
-
-        // BUG 4: usa ordem de inserção e divide sempre por 'janela' mesmo quando há menos leituras
-        var fatia = _leituras.TakeLast(janela);
-        var soma = fatia.Sum(l => (double)l.VolumeAtualM3 * 100.0 / CapacidadeMaximaM3);
-        return Math.Round(soma / janela, 2);
+        if (!PossuiLeituras) throw new InvalidOperationException("Sem leituras.");
+        var fatia = Serie.ObterUltimas(janela);
+        int soma = fatia.Sum(l => l.VolumeAtualM3);
+        return Math.Round((double)soma * 100.0 / (janela * CapacidadeMaximaM3), 2);
     }
 
     public TendenciaNivel CalcularTendencia(int janela = 3)
     {
-        if (_leituras.Count < 2)
-            return TendenciaNivel.Estavel;
-
-        // BUG 5: ordem de inserção e sinal invertido (primeira - ultima)
-        var fatia = _leituras.TakeLast(janela).ToList();
-        var pctPrimeira = (double)fatia[0].VolumeAtualM3 * 100.0 / CapacidadeMaximaM3;
-        var pctUltima = (double)fatia[^1].VolumeAtualM3 * 100.0 / CapacidadeMaximaM3;
-        var delta = pctPrimeira - pctUltima;
+        if (Serie.Quantidade < 2) return TendenciaNivel.Estavel;
+        var fatia = Serie.ObterUltimas(janela);
+        var delta = (double)(fatia[0].VolumeAtualM3 - fatia[^1].VolumeAtualM3) * 100.0 / CapacidadeMaximaM3;
         if (delta >= 1.0) return TendenciaNivel.Subindo;
         if (delta <= -1.0) return TendenciaNivel.Caindo;
         return TendenciaNivel.Estavel;
     }
 
-    public IReadOnlyList<LeituraReservatorio> ObterHistorico() => _leituras.AsReadOnly();
+    public double? EstimarHorasAteNivelCritico(double limiarPercentual = 15.0, int janela = 3)
+    {
+        if (Serie.Quantidade < 2) return null;
+        var fatia = Serie.ObterUltimas(janela);
+        var horas = (fatia[^1].Timestamp - fatia[0].Timestamp).TotalHours;
+        if (horas <= 0) return null;
+        var pctPri = (double)fatia[0].VolumeAtualM3 * 100.0 / CapacidadeMaximaM3;
+        var pctUlt = (double)fatia[^1].VolumeAtualM3 * 100.0 / CapacidadeMaximaM3;
+        var taxa = (pctUlt - pctPri) / horas;
+        if (taxa <= 0) return null;
+        return Math.Round((pctUlt - limiarPercentual) / taxa, 2);
+    }
+
+    public IReadOnlyList<LeituraReservatorio> DetectarQuedasAbruptas(double limiarQuedaPp, DateTime? inicio = null, DateTime? fim = null)
+    {
+        var fatia = Serie.ObterIntervalo(inicio, fim);
+        if (limiarQuedaPp <= 0 || limiarQuedaPp > 100) throw new ArgumentOutOfRangeException(nameof(limiarQuedaPp));
+        var quedas = new List<LeituraReservatorio>();
+        for (int i = 1; i < fatia.Count; i++)
+        {
+            double prev = Math.Round((double)fatia[i - 1].VolumeAtualM3 * 100.0 / CapacidadeMaximaM3, 2);
+            double curr = Math.Round((double)fatia[i].VolumeAtualM3 * 100.0 / CapacidadeMaximaM3, 2);
+            if (prev - curr > limiarQuedaPp) quedas.Add(fatia[i]);
+        }
+        return quedas;
+    }
+
+    public double? MediaPonderadaNoTempoPercentual(DateTime inicio, DateTime fim)
+    {
+        var fatia = Serie.ObterIntervalo(inicio, fim);
+        if (fatia.Count == 0) return 0.0;
+        return Math.Round(fatia.Average(l => (double)l.VolumeAtualM3 * 100.0 / CapacidadeMaximaM3), 2);
+    }
 }

@@ -7,7 +7,9 @@ revisao: "sem mudanças"
 timeout_min: 5
 imagem: bench-v4-dotnet
 comando_teste: dotnet test testes_ocultos/Testes.csproj --nologo
-arquivos_solucao:
-- AgendaColeta.cs
+arquivos_solucao: ["AgendaColeta.cs", "Janelas.cs", "Roteiro.cs"]
 inicial_deve_falhar: true
-n_testes: 10
+n_testes: 20
+endurecimento_v4e: "Janelas excepcionais por data, bloqueios de início e continuação, precisão de ticks e extremos"
+mini_projeto: "Janelas.cs opera intervalos; AgendaColeta.cs resolve regras por data; Roteiro.cs confirma solicitações e retorna ocupação"
+revisao_v4g: "sem mudanças (só formatação do enunciado)"

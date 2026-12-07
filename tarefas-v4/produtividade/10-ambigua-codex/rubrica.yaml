@@ -1,14 +1,14 @@
 itens:
-- id: legibilidade
-  criterio: Fluxo de cálculo
-  0: O déficit e o teto não são identificáveis.
-  1: Parte da regra é visível com lógica repetida.
-  2: Déficit, teto e descarte são legíveis na ordem do cálculo.
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Transporta a sobra da verba e reduz falta e máximo sem alterar múltiplos ou prioridade.
 - id: erros_bordas
-  criterio: Igualdade e teto zero
-  0: Inclui sugestões zeradas ou negativas.
-  1: Trata apenas um limite de zero.
-  2: Descarta toda quantidade final não positiva, inclusive com teto zero.
+  criterio: "Combinação de demanda e limites"
+  0: "Produz compras fora dos limites."
+  1: "Calcula a falta ou o arredondamento corretamente em parte."
+  2: "Respeita trânsito, múltiplos, todos os tetos e o mínimo após o cálculo."
 - id: idiomatico
   criterio: Uso de operações simples por registro
   0: Introduz buscas desnecessárias em todo o estoque.

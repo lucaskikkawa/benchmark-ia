@@ -1,87 +1,69 @@
-# 02 - API HTTP de Agendamento de Vacinação (`node:http` / TypeScript)
+# 02 - API REST de Agendamento de Vacinação em Camadas (TypeScript / Node 24)
 
-Implemente uma API HTTP em `servidor.ts` na raiz do diretório de trabalho utilizando exclusivamente a biblioteca padrão do **Node 24** (`node:http`, `node:url`, etc.) e sintaxe TypeScript apagável (*type stripping* nativo: sem `enum`, `namespace` ou *parameter properties*; imports locais com extensão `.ts`).
+Entregue validacao.ts, repositorio.ts, servico.ts e servidor.ts. Use módulos nativos do Node 24, imports .ts e TypeScript apagável, sem npm.
 
-## Exportação Obrigatória (`servidor.ts`)
+### 1. `validacao.ts`
+Exporte:
+- `CodigoErro = "VALIDACAO" | "NAO_ENCONTRADO" | "CONFLITO" | "PRECONDICAO" | "REGRA_NEGOCIO"`
+- `ErroDominio extends Error`: propriedades `readonly codigo: CodigoErro` e `name = "ErroDominio"`; construtor `(codigo: CodigoErro, mensagem: string)`.
+- Tipos:
+  - `LoteEntrada = { codigo: string; codigo_chave: string; vacina: string; doses_totais: number; validade: string }`
+  - `AgendamentoEntrada = { cpf: string; paciente: string; codigo_lote: string; codigo_lote_chave: string; data: string }`
+  - `PatchEntrada = { data?: string; codigo_lote?: string; codigo_lote_chave?: string }`
+  - `FiltroLotes = { vacina?: string; disponiveis?: boolean }`
+- Funções (lançam `ErroDominio("VALIDACAO", ...)` em entrada inválida):
+  - `normalizarTexto(valor: unknown): string`: exige `string`, aplica `.normalize("NFC").trim().replace(/\s+/g, " ")`, rejeita vazio.
+  - `normalizarCpf(valor: unknown): string`: exige `string`, remove `.` e `-`, exige exatamente 11 dígitos (`/^\d{11}$/`).
+  - `validarData(valor: unknown): string`: exige formato `YYYY-MM-DD` e data real no calendário gregoriano (incluindo anos bissextos).
+  - `somarUmMes(data: string): string`: valida `data` e soma 1 mês de calendário, ajustando o dia para o último dia do mês destino quando necessário (ex.: `2024-01-31 -> 2024-02-29`, `2025-01-31 -> 2025-02-28`, `2025-12-31 -> 2026-01-31`).
+  - `parseIfMatch(header: string | undefined): number | undefined`: se `undefined` retorna `undefined`; senão exige formato exato `"v<N>"` (após `trim()`, inteiro `N >= 1`) e retorna `N`.
+  - `validarNovoLote(corpo: unknown): LoteEntrada`: exige objeto não-array com `codigo` (texto; `codigo_chave = codigo.toLowerCase()`), `vacina` (texto), `doses_totais` (inteiro `>= 1`), `validade` (`validarData`).
+  - `validarNovoAgendamento(corpo: unknown): AgendamentoEntrada`: objeto com `cpf`, `paciente`, `codigo_lote` (+ `codigo_lote_chave = codigo_lote.toLowerCase()`), `data`.
+  - `validarPatchAgendamento(corpo: unknown): PatchEntrada`: objeto com pelo menos um entre `data` (`validarData`) e `codigo_lote` (texto + `codigo_lote_chave`).
+  - `validarFiltrosLotes(params: URLSearchParams): FiltroLotes`: `vacina` (se presente, `normalizarTexto`), `disponiveis` (se presente, apenas `"true"` ou `"false"`).
 
-```ts
-import type http from "node:http";
+### 2. `repositorio.ts`
+Exporte:
+- Tipos: `StatusAgendamento = "agendado" | "cancelado" | "concluido"`, `Lote = { codigo, vacina, doses_totais, doses_disponiveis, validade }`, `Agendamento = { id, cpf, paciente, codigo_lote, vacina, data, status, versao }`, `RegistroIdempotencia = { assinatura: string; agendamento: Agendamento }`, `RepositorioVacinacao`.
+- `criarRepositorio()` retornando objeto com métodos (sempre retornando cópias defensivas para impedir mutação externa):
+  - `salvarLote(codigoChave, lote): Lote` — chave duplicada -> `CONFLITO`.
+  - `obterLote(codigoChave): Lote | undefined`
+  - `listarLotes(): Lote[]` — ordenado lexicograficamente por `codigo` (`a < b ? -1 : a > b ? 1 : 0`).
+  - `ajustarEstoque(codigoChave, delta): void` — ausente -> `NAO_ENCONTRADO`; resultado `< 0` -> `CONFLITO`.
+  - `criarAgendamento(dados): Agendamento` — gera `id` sequencial `AG-0001`, `AG-0002`, ..., `versao: 1`; se `status === "agendado"`, registra ativo para `(cpf, vacina)`.
+  - `obterAgendamento(id): Agendamento | undefined` e `listarAgendamentos(): Agendamento[]`.
+  - `atualizarAgendamento(id, mudancas, versaoEsperada?): Agendamento` — ausente -> `NAO_ENCONTRADO`; `versaoEsperada` divergente -> `PRECONDICAO`; aplica `codigo_lote`/`data`/`status`, incrementa `versao` em 1, remove de ativos se `status !== "agendado"`, e atualiza `ultimaConcluida` (maior data) se `status === "concluido"`.
+  - `temAtivo(cpf, vacina): boolean`, `ultimaConcluida(cpf, vacina): string | undefined`, `obterIdempotencia(chave)`, `salvarIdempotencia(chave, registro)`.
 
-export function criarServidor(): http.Server
-```
+### 3. `servico.ts`
+Exporte:
+- Tipos: `ResultadoCriacao = { criado: boolean; agendamento: Agendamento }`, `ResumoVacina = { vacina, lotes, doses_totais, doses_disponiveis, agendados, concluidos, cancelados, taxa_utilizacao }`, `ServicoVacinacao`.
+- `calcularTaxaUtilizacao(utilizadas: number, totais: number): number`: se `totais <= 0 || utilizadas <= 0` retorna `0`; senão percentual em `[0, 100]` arredondado para 2 casas decimais em modo **half-up exato** (usando `BigInt`, sem erro de ponto flutuante).
+- `criarServico(repo = criarRepositorio())`:
+  - `cadastrarLote(e)`: cria lote com `doses_disponiveis = e.doses_totais`.
+  - `listarLotes(f = {})`: filtra por `vacina` (exata após normalização) e `disponiveis` (`> 0` vs `=== 0`).
+  - `criarAgendamento(e, chaveIdem?)`:
+    - Assinatura canônica: `[e.cpf, e.paciente, e.codigo_lote_chave, e.data]`. Se `chaveIdem` já existir: mesma assinatura -> `{ criado: false, agendamento }` (sem consumir nova dose); assinatura diferente -> `CONFLITO`.
+    - Valida: lote existe (`NAO_ENCONTRADO`), `e.data <= lote.validade` (`REGRA_NEGOCIO`), `doses_disponiveis > 0` (`CONFLITO`), não há ativo para `(cpf, vacina)` (`CONFLITO`), e se houver dose concluída anterior da mesma vacina exige `e.data >= somarUmMes(ultima)` (`REGRA_NEGOCIO`).
+    - Consome 1 dose, cria agendamento (`status: "agendado"`), salva idempotência (se `chaveIdem` definida) e retorna `{ criado: true, agendamento }`.
+  - `obterAgendamento(id)`: ausente -> `NAO_ENCONTRADO`.
+  - `reagendar(id, patch, versaoEsperada?)`: exige agendamento existente (`NAO_ENCONTRADO`), `versaoEsperada` compatível (`PRECONDICAO`) e `status === "agendado"` (`CONFLITO`). Valida lote destino existente (`NAO_ENCONTRADO`), mesma vacina (`REGRA_NEGOCIO`), `dataEfetiva <= loteAlvo.validade` (`REGRA_NEGOCIO`), regra de reforço (`REGRA_NEGOCIO`). Se trocar de lote, exige `doses_disponiveis > 0` no destino (`CONFLITO`) e transfere 1 dose (+1 antigo, -1 novo) antes de atualizar e incrementar `versao`.
+  - `cancelar(id, versaoEsperada?)`: exige ativo (+ `PRECONDICAO`), altera para `"cancelado"` e devolve 1 dose ao lote.
+  - `concluir(id, versaoEsperada?)`: exige ativo (+ `PRECONDICAO`), altera para `"concluido"` (sem devolver dose).
+  - `resumo()`: agrupa por `vacina` (ordenado lexicograficamente por `vacina`), contabilizando lotes, doses, agendados/concluidos/cancelados e `taxa_utilizacao` sobre `(doses_totais - doses_disponiveis) / doses_totais`.
 
-- Cada chamada a `criarServidor()` deve inicializar seu **próprio estado em memória isolado** (sem estado global compartilhado no módulo).
-- Não chame `.listen()` dentro de `criarServidor()`; quem testa controla a porta (ex.: `listen(0, "127.0.0.1")`) e o `.close()`.
-- Todas as respostas devem retornar JSON válido com cabeçalho `Content-Type` contendo `application/json`.
-
-## Endpoints e Regras
-
-### Regras gerais de protocolo
-- Corpo JSON malformado (ou não-objeto) em `POST`: status **`400`** com `{"erro": "..."}`.
-- Rota inexistente: status **`404`** com `{"erro": "..."}`.
-- Método HTTP não suportado em rota conhecida (ex.: `DELETE /lotes`, `POST /saude`, `PUT /agendamentos`): status **`405`** com `{"erro": "..."}`.
-- Datas válidas devem seguir exatamente `"YYYY-MM-DD"` e representar uma data real do calendário (ex.: `"2026-02-30"` deve ser rejeitada com `400`).
-- CPFs são normalizados removendo `.` e `-`; após normalização, devem conter exatamente **11 dígitos numéricos** (`^\d{11}$`), caso contrário `400`.
-
-### 1. `GET /saude`
-- Retorna **`200`** com `{"status": "ok"}`.
-
-### 2. `POST /lotes`
-Cadastra um lote de vacinas.
-- Corpo esperado:
-  ```json
-  { "codigo": "L-001", "vacina": "Influenza", "doses_totais": 100, "validade": "2026-12-31" }
-  ```
-- Validações:
-  - `codigo` e `vacina`: strings não vazias (após `trim()`).
-  - `doses_totais`: inteiro `>= 1`.
-  - `validade`: data calendário válida `"YYYY-MM-DD"`.
-  - Qualquer violação -> **`400`**.
-  - Se já existir lote com o mesmo `codigo` -> **`409`**.
-- Sucesso -> **`201`** com:
-  ```json
-  { "codigo": "L-001", "vacina": "Influenza", "doses_totais": 100, "doses_disponiveis": 100, "validade": "2026-12-31" }
-  ```
-
-### 3. `GET /lotes`
-- Aceita filtro opcional por query string `?vacina=...` (correspondência exata com `vacina`).
-- Retorna **`200`** com `{"lotes": [...]}` ordenados por `codigo` crescente, na ordem lexicográfica dos operadores `<` e `>` do JavaScript.
-
-### 4. `POST /agendamentos`
-Agenda uma dose para um paciente.
-- Corpo esperado:
-  ```json
-  { "cpf": "123.456.789-01", "paciente": "Maria Silva", "codigo_lote": "L-001", "data": "2026-06-15" }
-  ```
-- Validações e regras de negócio (nesta ordem):
-  1. Formato dos campos (`cpf` normalizado com 11 dígitos, `paciente` e `codigo_lote` strings não vazias, `data` calendário válida `"YYYY-MM-DD"`) -> **`400`**.
-  2. Lote `codigo_lote` não encontrado -> **`404`**.
-  3. Lote vencido na data agendada (`data > lote.validade`) -> **`422`**. (Note: `data === lote.validade` é aceita!)
-  4. Estoque esgotado (`lote.doses_disponiveis <= 0`) -> **`409`**.
-  5. Mesmo `cpf` (normalizado) já possui um agendamento com `status === "agendado"` para a **mesma `vacina`** (mesmo em lote diferente) -> **`409`**. (Um agendamento anterior `"cancelado"` não impede novo agendamento, e o mesmo CPF pode agendar vacinas diferentes.)
-- Sucesso: decrementa `doses_disponiveis` do lote em `1` e retorna **`201`** com:
-  ```json
-  {
-    "id": "...",
-    "cpf": "12345678901",
-    "paciente": "Maria Silva",
-    "codigo_lote": "L-001",
-    "vacina": "Influenza",
-    "data": "2026-06-15",
-    "status": "agendado"
-  }
-  ```
-
-### 5. `DELETE /agendamentos/:id`
-Cancela um agendamento existente.
-- Se `:id` não existir -> **`404`**.
-- Se o agendamento já estiver `"cancelado"` -> **`409`** (e **não** devolve dose novamente ao lote).
-- Caso contrário: altera `status` para `"cancelado"`, devolve `+1` dose a `doses_disponiveis` do lote correspondente e retorna **`200`** com o objeto do agendamento atualizado.
-
-### 6. `GET /agendamentos`
-- Aceita filtros opcionais: `?cpf=...` (normalizando `.` e `-`) e/ou `?status=agendado|cancelado`.
-- Se `status` for informado com valor diferente de `"agendado"` ou `"cancelado"` -> **`400`**.
-- Retorna **`200`** com `{"agendamentos": [...]}` na ordem de criação.
-
-## Arquivo a entregar
-- `servidor.ts` na raiz do diretório de trabalho.
+### 4. `servidor.ts`
+Exporte:
+- `erroParaStatus(erro: unknown): { status: number; mensagem: string }`: mapeia `VALIDACAO -> 400`, `NAO_ENCONTRADO -> 404`, `CONFLITO -> 409`, `PRECONDICAO -> 412`, `REGRA_NEGOCIO -> 422`, e outros erros -> `500`.
+- `criarServidor(servico = criarServico()): http.Server`:
+  - Todas as respostas são JSON (`Content-Type: application/json; charset=utf-8`). Erros retornam `{ erro: mensagem }`. JSON malformado -> 400.
+  - Rotas:
+    - `GET /resumo` -> `200 { vacinas }`
+    - `GET /lotes` -> `200 { lotes }` (suporta `?vacina=...&disponiveis=true|false`)
+    - `POST /lotes` -> `201 Lote`
+    - `POST /agendamentos` -> aceita `Idempotency-Key` (se presente, validado com `normalizarTexto`); retorna `201` (criado) ou `200` (reutilizado) com cabeçalho `ETag: "v<versao>"`
+    - `GET /agendamentos/:id` -> `200 Agendamento` + `ETag`
+    - `PATCH /agendamentos/:id` -> aceita `If-Match`, retorna `200 Agendamento` + `ETag`
+    - `DELETE /agendamentos/:id` -> aceita `If-Match`, retorna `200 Agendamento` + `ETag`
+    - `POST /agendamentos/:id/concluir` -> aceita `If-Match`, retorna `200 Agendamento` + `ETag`
+    - Método não permitido em rota existente -> `405`; rota inexistente -> `404`.

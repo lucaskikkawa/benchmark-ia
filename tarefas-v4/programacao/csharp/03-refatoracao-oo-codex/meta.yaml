@@ -7,8 +7,11 @@ revisao: "enunciado nomeia o arquivo Politicas.cs (listado em arquivos_solucao)"
 timeout_min: 5
 imagem: bench-v4-dotnet
 comando_teste: dotnet test testes_ocultos/Testes.csproj --nologo
-arquivos_solucao:
-- CalculadoraEstorno.cs
-- Politicas.cs
+arquivos_solucao: ["CalculadoraEstorno.cs", "LoteEstornos.cs", "Politicas.cs", "RegistroPoliticas.cs"]
 inicial_deve_falhar: true
-n_testes: 10
+n_testes: 29
+endurecimento_v4e: "Políticas e aliases NFC, resolução transitiva com ciclos, validação e teto depois da delegação"
+mini_projeto: "Politicas.cs calcula por método; RegistroPoliticas.cs resolve aliases; CalculadoraEstorno.cs valida e delega; LoteEstornos.cs distribui saldo"
+revisao_v4g: "enunciado explicita que linhas de erro têm Elegivel/Pago zero e que o resumo só traz chaves com cálculo sem erro (ambos testados); testes sem mudanças"
+endurecimento_v4h: "Verba compartilhada global e por meio canônico, com convergência de aliases pelo menor limite"
+endurecimento_v4i: "Delegação em ordem de chegada, pagamento em ordem de prioridade e restituição da ordem por posição"

@@ -1,14 +1,14 @@
 itens:
-- id: legibilidade
-  criterio: Seleção e agregação distinguíveis
-  0: Mistura versões antigas com a soma final.
-  1: A escolha de versão aparece junto com parte da agregação.
-  2: Seleciona registros vigentes antes de filtrar e agregar.
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Reusa o fechamento para comparar cortes e mantém o CSV independente da paginação.
 - id: erros_bordas
-  criterio: Empates, cancelamentos e zeros
-  0: Inclui versões canceladas ou ignora zeros.
-  1: Cobre parte dos casos de borda.
-  2: Aplica a última ocorrência, exclui estados não pagos e conta pagos de valor zero.
+  criterio: "Seleção da versão e consolidação"
+  0: "Soma versões vencidas ou agrupa canais incorretamente."
+  1: "Resolve a versão ou os filtros com lacunas."
+  2: "Aplica corte, precedência manual e empate antes de normalizar e somar o líquido."
 - id: idiomatico
   criterio: Estruturas seguras para chaves
   0: Usa propriedades de objeto com colisão em chaves especiais.
@@ -23,4 +23,4 @@ itens:
   criterio: Saída consumível
   0: Exporta nome ou estrutura incompatível.
   1: Entrega os campos com inconsistências em cenários simples.
-  2: Exporta resumirVendas e emite um objeto por canal com os três campos.
+  2: Mantém a saída legada, exporta CSV conforme o formato e concilia os retratos sem misturá-los.

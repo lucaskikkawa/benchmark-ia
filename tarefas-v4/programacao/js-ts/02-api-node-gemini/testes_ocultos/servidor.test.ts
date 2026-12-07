@@ -2,263 +2,420 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
-import { criarServidor } from "../servidor.ts";
+import {
+  ErroDominio,
+  normalizarCpf,
+  normalizarTexto,
+  parseIfMatch,
+  somarUmMes,
+  validarData,
+  validarFiltrosLotes,
+  validarNovoAgendamento,
+  validarNovoLote,
+  validarPatchAgendamento,
+} from "../validacao.ts";
+import { criarRepositorio } from "../repositorio.ts";
+import { calcularTaxaUtilizacao, criarServico } from "../servico.ts";
+import { criarServidor, erroParaStatus } from "../servidor.ts";
 
-interface Resp {
-  status: number;
-  contentType: string;
-  body: any;
+async function iniciarServidor() {
+  const server = criarServidor();
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
+  const { port } = server.address() as AddressInfo;
+  const baseUrl = `http://127.0.0.1:${port}`;
+  const req = async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
+    const raw = typeof body === "string" ? body : body !== undefined ? JSON.stringify(body) : undefined;
+    const res = await fetch(`${baseUrl}${path}`, {
+      method,
+      headers: { ...(raw !== undefined ? { "Content-Type": "application/json" } : {}), ...headers },
+      body: raw,
+    });
+    const json = await res.json();
+    return { status: res.status, headers: res.headers, body: json };
+  };
+  const fechar = () => new Promise<void>((resolve) => server.close(() => resolve()));
+  return { server, req, fechar };
 }
 
-async function comServidor(fn: (req: (metodo: string, caminho: string, body?: unknown) => Promise<Resp>) => Promise<void>) {
-  const srv = criarServidor();
-  await new Promise<void>((resolve, reject) => {
-    srv.once("error", reject);
-    srv.listen(0, "127.0.0.1", () => {
-      srv.off("error", reject);
-      resolve();
-    });
-  });
-  const { port } = srv.address() as AddressInfo;
-
-  const requisitar = (metodo: string, caminho: string, body?: unknown): Promise<Resp> =>
-    new Promise((resolve, reject) => {
-      const bruto =
-        body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body);
-      const r = http.request(
-        {
-          hostname: "127.0.0.1",
-          port,
-          path: caminho,
-          method: metodo,
-          headers:
-            bruto !== undefined
-              ? { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(bruto) }
-              : undefined,
-        },
-        (res) => {
-          const chunks: Buffer[] = [];
-          res.on("error", reject);
-          res.on("data", (c: Buffer) => chunks.push(c));
-          res.on("end", () => {
-            try {
-              const body = JSON.parse(Buffer.concat(chunks).toString("utf-8"));
-              resolve({
-                status: res.statusCode ?? 0,
-                contentType: String(res.headers["content-type"] ?? ""),
-                body,
-              });
-            } catch (erro) {
-              reject(erro);
-            }
-          });
-        },
-      );
-      r.on("error", reject);
-      if (bruto !== undefined) r.write(bruto);
-      r.end();
-    });
-
-  try {
-    await fn(requisitar);
-  } finally {
-    await new Promise<void>((resolve, reject) => srv.close((e) => (e ? reject(e) : resolve())));
-  }
+function assertErroCodigo(fn: () => unknown, codigo: string): void {
+  assert.throws(fn, (err: unknown) => err instanceof ErroDominio && err.codigo === codigo);
 }
 
-test("GET /saude retorna 200 ok com content-type JSON", async () => {
-  await comServidor(async (req) => {
-    const r = await req("GET", "/saude");
-    assert.equal(r.status, 200);
-    assert.ok(r.contentType.includes("application/json"));
-    assert.deepEqual(r.body, { status: "ok" });
-  });
+// =============================================================================
+// ETAPA 1 — validacao.ts (4 testes isolados)
+// =============================================================================
+
+test("etapa1: normalizarTexto (NFC/espacos), normalizarCpf e parseIfMatch", () => {
+  assert.equal(normalizarTexto("  Jose\u0301\t\n  Maria  "), "Jos\u00E9 Maria");
+  assertErroCodigo(() => normalizarTexto("   "), "VALIDACAO");
+  assertErroCodigo(() => normalizarTexto(123), "VALIDACAO");
+
+  assert.equal(normalizarCpf("123.456.789-01"), "12345678901");
+  assert.equal(normalizarCpf("12345678901"), "12345678901");
+  assertErroCodigo(() => normalizarCpf("123.456.789-0"), "VALIDACAO");
+  assertErroCodigo(() => normalizarCpf("1234567890a"), "VALIDACAO");
+
+  assert.equal(parseIfMatch(undefined), undefined);
+  assert.equal(parseIfMatch('  "v12"  '), 12);
+  assertErroCodigo(() => parseIfMatch('"v0"'), "VALIDACAO");
+  assertErroCodigo(() => parseIfMatch("v1"), "VALIDACAO");
 });
 
-test("cadastro de lotes, listagem ordenada e filtro por vacina", async () => {
-  await comServidor(async (req) => {
-    const r1 = await req("POST", "/lotes", { codigo: "L-B", vacina: "Febre Amarela", doses_totais: 20, validade: "2026-10-01" });
+test("etapa1: validarData e somarUmMes com bissexto e fim de mes", () => {
+  assert.equal(validarData("2024-02-29"), "2024-02-29");
+  assertErroCodigo(() => validarData("2025-02-29"), "VALIDACAO");
+  assertErroCodigo(() => validarData("2025-04-31"), "VALIDACAO");
+  assertErroCodigo(() => validarData("2025-13-01"), "VALIDACAO");
+
+  assert.equal(somarUmMes("2024-01-31"), "2024-02-29");
+  assert.equal(somarUmMes("2025-01-31"), "2025-02-28");
+  assert.equal(somarUmMes("2025-03-31"), "2025-04-30");
+  assert.equal(somarUmMes("2025-12-31"), "2026-01-31");
+});
+
+test("etapa1: validarNovoLote, validarNovoAgendamento e validarPatchAgendamento", () => {
+  const lote = validarNovoLote({ codigo: "  L-A1 ", vacina: "  Gripe\t2026 ", doses_totais: 10, validade: "2026-12-31" });
+  assert.deepEqual(lote, { codigo: "L-A1", codigo_chave: "l-a1", vacina: "Gripe 2026", doses_totais: 10, validade: "2026-12-31" });
+  assertErroCodigo(() => validarNovoLote({ codigo: "L1", vacina: "V", doses_totais: 0, validade: "2026-12-31" }), "VALIDACAO");
+  assertErroCodigo(() => validarNovoLote([]), "VALIDACAO");
+
+  const ag = validarNovoAgendamento({ cpf: "111.222.333-44", paciente: "  Ana ", codigo_lote: " L-A1 ", data: "2026-06-01" });
+  assert.deepEqual(ag, { cpf: "11122233344", paciente: "Ana", codigo_lote: "L-A1", codigo_lote_chave: "l-a1", data: "2026-06-01" });
+
+  assert.deepEqual(validarPatchAgendamento({ data: "2026-06-10" }), { data: "2026-06-10" });
+  assert.deepEqual(validarPatchAgendamento({ codigo_lote: " L-B2 " }), { codigo_lote: "L-B2", codigo_lote_chave: "l-b2" });
+  assertErroCodigo(() => validarPatchAgendamento({}), "VALIDACAO");
+});
+
+test("etapa1: validarFiltrosLotes", () => {
+  assert.deepEqual(validarFiltrosLotes(new URLSearchParams("vacina=++Gripe++&disponiveis=true")), { vacina: "Gripe", disponiveis: true });
+  assert.deepEqual(validarFiltrosLotes(new URLSearchParams("disponiveis=false")), { disponiveis: false });
+  assertErroCodigo(() => validarFiltrosLotes(new URLSearchParams("disponiveis=1")), "VALIDACAO");
+  assertErroCodigo(() => validarFiltrosLotes(new URLSearchParams("vacina=   ")), "VALIDACAO");
+});
+
+// =============================================================================
+// ETAPA 2 — repositorio.ts (3 testes isolados)
+// =============================================================================
+
+test("etapa2: repositorio controla lotes, estoque e copias defensivas", () => {
+  const repo = criarRepositorio();
+  const salvo = repo.salvarLote("l2", { codigo: "L2", vacina: "V", doses_totais: 2, doses_disponiveis: 2, validade: "2026-12-31" });
+  repo.salvarLote("l1", { codigo: "L1", vacina: "V", doses_totais: 1, doses_disponiveis: 1, validade: "2026-12-31" });
+  salvo.doses_disponiveis = 999; // mutação externa não pode vazar
+
+  assert.deepEqual(repo.listarLotes().map((l) => l.codigo), ["L1", "L2"]);
+  assert.equal(repo.obterLote("l2")?.doses_disponiveis, 2);
+  assertErroCodigo(() => repo.salvarLote("l1", salvo), "CONFLITO");
+
+  repo.ajustarEstoque("l1", -1);
+  assert.equal(repo.obterLote("l1")?.doses_disponiveis, 0);
+  assertErroCodigo(() => repo.ajustarEstoque("l1", -1), "CONFLITO");
+  assertErroCodigo(() => repo.ajustarEstoque("inexistente", 1), "NAO_ENCONTRADO");
+});
+
+test("etapa2: repositorio versionamento otimista, ativos e ultimaConcluida", () => {
+  const repo = criarRepositorio();
+  const ag = repo.criarAgendamento({
+    cpf: "11122233344", paciente: "Ana", codigo_lote: "L1", vacina: "V", data: "2026-05-10", status: "agendado",
+  });
+  assert.equal(ag.id, "AG-0001");
+  assert.equal(ag.versao, 1);
+  assert.equal(repo.temAtivo("11122233344", "V"), true);
+
+  assertErroCodigo(() => repo.atualizarAgendamento(ag.id, { data: "2026-05-12" }, 2), "PRECONDICAO");
+  const v2 = repo.atualizarAgendamento(ag.id, { status: "concluido" }, 1);
+  assert.equal(v2.versao, 2);
+  assert.equal(repo.temAtivo("11122233344", "V"), false);
+  assert.equal(repo.ultimaConcluida("11122233344", "V"), "2026-05-10");
+});
+
+test("etapa2: repositorio registra idempotencia com copia defensiva", () => {
+  const repo = criarRepositorio();
+  const ag = repo.criarAgendamento({
+    cpf: "11122233344", paciente: "Ana", codigo_lote: "L1", vacina: "V", data: "2026-05-10", status: "agendado",
+  });
+  repo.salvarIdempotencia("k1", { assinatura: "sig", agendamento: ag });
+  const reg = repo.obterIdempotencia("k1")!;
+  reg.agendamento.paciente = "MUTADO";
+  assert.equal(repo.obterIdempotencia("k1")?.agendamento.paciente, "Ana");
+});
+
+// =============================================================================
+// ETAPA 3 — servico.ts (4 testes isolados)
+// =============================================================================
+
+test("etapa3: calcularTaxaUtilizacao half-up exato com BigInt", () => {
+  assert.equal(calcularTaxaUtilizacao(0, 10), 0);
+  assert.equal(calcularTaxaUtilizacao(5, 0), 0);
+  assert.equal(calcularTaxaUtilizacao(1, 3), 33.33);
+  assert.equal(calcularTaxaUtilizacao(2, 3), 66.67);
+  // Exatamente 0.005% -> half-up para 0.01%
+  assert.equal(calcularTaxaUtilizacao(1, 20000), 0.01);
+  // 1/8 = 12.50%
+  assert.equal(calcularTaxaUtilizacao(1, 8), 12.5);
+});
+
+test("etapa3: servico regras de validade, estoque, duplicidade ativa e reforco de 1 mes", () => {
+  const svc = criarServico();
+  svc.cadastrarLote({ codigo: "L1", codigo_chave: "l1", vacina: "Gripe", doses_totais: 2, validade: "2024-03-15" });
+
+  // Data após validade -> REGRA_NEGOCIO
+  assertErroCodigo(() => svc.criarAgendamento({
+    cpf: "11122233344", paciente: "Ana", codigo_lote: "L1", codigo_lote_chave: "l1", data: "2024-03-16",
+  }), "REGRA_NEGOCIO");
+
+  const { agendamento: a1 } = svc.criarAgendamento({
+    cpf: "11122233344", paciente: "Ana", codigo_lote: "L1", codigo_lote_chave: "l1", data: "2024-01-31",
+  });
+  // Já possui agendamento ativo -> CONFLITO
+  assertErroCodigo(() => svc.criarAgendamento({
+    cpf: "11122233344", paciente: "Ana", codigo_lote: "L1", codigo_lote_chave: "l1", data: "2024-02-01",
+  }), "CONFLITO");
+
+  svc.concluir(a1.id, 1);
+  // 2024-01-31 + 1 mês = 2024-02-29 (bissexto): 2024-02-28 bloqueado, 2024-02-29 permitido
+  assertErroCodigo(() => svc.criarAgendamento({
+    cpf: "11122233344", paciente: "Ana", codigo_lote: "L1", codigo_lote_chave: "l1", data: "2024-02-28",
+  }), "REGRA_NEGOCIO");
+  const { agendamento: a2 } = svc.criarAgendamento({
+    cpf: "11122233344", paciente: "Ana", codigo_lote: "L1", codigo_lote_chave: "l1", data: "2024-02-29",
+  });
+  assert.equal(a2.data, "2024-02-29");
+});
+
+test("etapa3: servico reagendar troca lote atomicamente e rejeita vacina diferente ou sem doses", () => {
+  const svc = criarServico();
+  svc.cadastrarLote({ codigo: "L1", codigo_chave: "l1", vacina: "Gripe", doses_totais: 1, validade: "2026-12-31" });
+  svc.cadastrarLote({ codigo: "L2", codigo_chave: "l2", vacina: "Gripe", doses_totais: 1, validade: "2026-12-31" });
+  svc.cadastrarLote({ codigo: "OUTRA", codigo_chave: "outra", vacina: "Tetano", doses_totais: 5, validade: "2026-12-31" });
+
+  const { agendamento: a1 } = svc.criarAgendamento({
+    cpf: "11122233344", paciente: "Ana", codigo_lote: "L1", codigo_lote_chave: "l1", data: "2026-05-01",
+  });
+  assertErroCodigo(() => svc.reagendar(a1.id, { codigo_lote: "OUTRA", codigo_lote_chave: "outra" }, 1), "REGRA_NEGOCIO");
+
+  const reag = svc.reagendar(a1.id, { codigo_lote: "L2", codigo_lote_chave: "l2", data: "2026-06-01" }, 1);
+  assert.equal(reag.codigo_lote, "L2");
+  assert.equal(reag.versao, 2);
+  assert.deepEqual(svc.listarLotes({ disponiveis: true }).map((l) => l.codigo), ["L1", "OUTRA"]);
+  assert.deepEqual(svc.listarLotes({ disponiveis: false }).map((l) => l.codigo), ["L2"]);
+});
+
+test("etapa3: servico idempotencia, cancelamento com devolucao e resumo", () => {
+  const svc = criarServico();
+  svc.cadastrarLote({ codigo: "L1", codigo_chave: "l1", vacina: "Covid", doses_totais: 3, validade: "2026-12-31" });
+  const entrada = { cpf: "11122233344", paciente: "Ana", codigo_lote: "L1", codigo_lote_chave: "l1", data: "2026-06-01" };
+
+  const c1 = svc.criarAgendamento(entrada, "idem-1");
+  const c2 = svc.criarAgendamento(entrada, "idem-1");
+  assert.equal(c1.criado, true);
+  assert.equal(c2.criado, false);
+  assert.equal(c2.agendamento.id, c1.agendamento.id);
+  assertErroCodigo(() => svc.criarAgendamento({ ...entrada, data: "2026-06-02" }, "idem-1"), "CONFLITO");
+
+  svc.cancelar(c1.agendamento.id, 1);
+  const { agendamento: a2 } = svc.criarAgendamento(entrada);
+  svc.concluir(a2.id, 1);
+
+  assert.deepEqual(svc.resumo(), [{
+    vacina: "Covid", lotes: 1, doses_totais: 3, doses_disponiveis: 2,
+    agendados: 0, concluidos: 1, cancelados: 1, taxa_utilizacao: 33.33,
+  }]);
+});
+
+// =============================================================================
+// INTEGRAÇÃO — servidor.ts ponta a ponta via HTTP (11 testes)
+// =============================================================================
+
+test("integracao: erroParaStatus mapeia todos os codigos de ErroDominio e erro desconhecido", () => {
+  assert.equal(erroParaStatus(new ErroDominio("VALIDACAO", "x")).status, 400);
+  assert.equal(erroParaStatus(new ErroDominio("NAO_ENCONTRADO", "x")).status, 404);
+  assert.equal(erroParaStatus(new ErroDominio("CONFLITO", "x")).status, 409);
+  assert.equal(erroParaStatus(new ErroDominio("PRECONDICAO", "x")).status, 412);
+  assert.equal(erroParaStatus(new ErroDominio("REGRA_NEGOCIO", "x")).status, 422);
+  assert.equal(erroParaStatus(new Error("inesperado")).status, 500);
+});
+
+test("integracao: POST/GET /lotes com normalizacao, duplicidade 409 e filtros validados", async () => {
+  const { req, fechar } = await iniciarServidor();
+  try {
+    const r1 = await req("POST", "/lotes", { codigo: "  L-02 ", vacina: "  Gripe\tSul ", doses_totais: 2, validade: "2026-12-31" });
     assert.equal(r1.status, 201);
-    assert.equal(r1.body.doses_disponiveis, 20);
+    assert.equal(r1.body.codigo, "L-02");
+    assert.equal(r1.body.doses_disponiveis, 2);
 
-    const r2 = await req("POST", "/lotes", { codigo: "L-A", vacina: "Influenza", doses_totais: 50, validade: "2026-12-31" });
-    assert.equal(r2.status, 201);
-
-    const dup = await req("POST", "/lotes", { codigo: "L-A", vacina: "Influenza", doses_totais: 10, validade: "2026-12-31" });
+    const dup = await req("POST", "/lotes", { codigo: "l-02", vacina: "Outra", doses_totais: 1, validade: "2026-12-31" });
     assert.equal(dup.status, 409);
 
-    const todos = await req("GET", "/lotes");
-    assert.equal(todos.status, 200);
-    assert.deepEqual(todos.body.lotes.map((l: any) => l.codigo), ["L-A", "L-B"]);
+    await req("POST", "/lotes", { codigo: "L-01", vacina: "Covid", doses_totais: 1, validade: "2026-12-31" });
+    const lista = await req("GET", "/lotes");
+    assert.deepEqual(lista.body.lotes.map((l: { codigo: string }) => l.codigo), ["L-01", "L-02"]);
 
-    const filtrados = await req("GET", "/lotes?vacina=Influenza");
-    assert.equal(filtrados.body.lotes.length, 1);
-    assert.equal(filtrados.body.lotes[0].codigo, "L-A");
-  });
+    const filtrada = await req("GET", "/lotes?vacina=Gripe%20Sul&disponiveis=true");
+    assert.equal(filtrada.status, 200);
+    assert.equal(filtrada.body.lotes.length, 1);
+
+    const inv = await req("GET", "/lotes?disponiveis=talvez");
+    assert.equal(inv.status, 400);
+  } finally { await fechar(); }
 });
 
-test("validacao de lotes rejeita doses invalidas e datas inexistentes", async () => {
-  await comServidor(async (req) => {
-    assert.equal((await req("POST", "/lotes", { codigo: "L1", vacina: "V", doses_totais: 0, validade: "2026-05-01" })).status, 400);
-    assert.equal((await req("POST", "/lotes", { codigo: "L1", vacina: "V", doses_totais: 1.5, validade: "2026-05-01" })).status, 400);
-    assert.equal((await req("POST", "/lotes", { codigo: "L1", vacina: "V", doses_totais: 5, validade: "2026-02-30" })).status, 400);
-    assert.equal((await req("POST", "/lotes", { codigo: "  ", vacina: "V", doses_totais: 5, validade: "2026-05-01" })).status, 400);
-  });
+test("integracao: POST /agendamentos cria 201 com ETag e Idempotency-Key retorna 200 ou 409", async () => {
+  const { req, fechar } = await iniciarServidor();
+  try {
+    await req("POST", "/lotes", { codigo: "L1", vacina: "Gripe", doses_totais: 2, validade: "2026-12-31" });
+    const body = { cpf: "123.456.789-01", paciente: "  Ana\tSilva ", codigo_lote: "l1", data: "2026-06-01" };
+
+    const r1 = await req("POST", "/agendamentos", body, { "Idempotency-Key": "  chave-1  " });
+    assert.equal(r1.status, 201);
+    assert.equal(r1.headers.get("etag"), '"v1"');
+    assert.equal(r1.body.codigo_lote, "L1");
+    assert.equal(r1.body.cpf, "12345678901");
+
+    const r2 = await req("POST", "/agendamentos", { ...body, paciente: "Ana Silva", codigo_lote: "L1" }, { "Idempotency-Key": "chave-1" });
+    assert.equal(r2.status, 200);
+    assert.equal(r2.body.id, r1.body.id);
+
+    const r3 = await req("POST", "/agendamentos", { ...body, data: "2026-06-02" }, { "Idempotency-Key": "chave-1" });
+    assert.equal(r3.status, 409);
+
+    const rBlank = await req("POST", "/agendamentos", body, { "Idempotency-Key": "   " });
+    assert.equal(rBlank.status, 400);
+  } finally { await fechar(); }
 });
 
-test("agendamento decrementa estoque e normaliza CPF", async () => {
-  await comServidor(async (req) => {
-    await req("POST", "/lotes", { codigo: "L1", vacina: "Hepatite B", doses_totais: 2, validade: "2026-08-15" });
-    const ag = await req("POST", "/agendamentos", {
-      cpf: "123.456.789-01",
-      paciente: "João da Silva",
-      codigo_lote: "L1",
-      data: "2026-08-15", // exatamente no dia da validade -> permitido!
-    });
-    assert.equal(ag.status, 201);
-    assert.equal(ag.body.cpf, "12345678901");
-    assert.equal(ag.body.vacina, "Hepatite B");
-    assert.equal(ag.body.status, "agendado");
+test("integracao: GET e PATCH /agendamentos/:id com If-Match, ETag e troca atomica de lote", async () => {
+  const { req, fechar } = await iniciarServidor();
+  try {
+    await req("POST", "/lotes", { codigo: "L1", vacina: "Gripe", doses_totais: 1, validade: "2026-12-31" });
+    await req("POST", "/lotes", { codigo: "L2", vacina: "Gripe", doses_totais: 1, validade: "2026-12-31" });
+    const ag = await req("POST", "/agendamentos", { cpf: "11122233344", paciente: "Bia", codigo_lote: "L1", data: "2026-06-01" });
+
+    const getRes = await req("GET", `/agendamentos/${ag.body.id}`);
+    assert.equal(getRes.status, 200);
+    assert.equal(getRes.headers.get("etag"), '"v1"');
+
+    // If-Match errado -> 412; malformado -> 400
+    assert.equal((await req("PATCH", `/agendamentos/${ag.body.id}`, { data: "2026-06-05" }, { "If-Match": '"v9"' })).status, 412);
+    assert.equal((await req("PATCH", `/agendamentos/${ag.body.id}`, { data: "2026-06-05" }, { "If-Match": "v1" })).status, 400);
+
+    const patch = await req("PATCH", `/agendamentos/${ag.body.id}`, { codigo_lote: "l2", data: "2026-06-05" }, { "If-Match": '"v1"' });
+    assert.equal(patch.status, 200);
+    assert.equal(patch.headers.get("etag"), '"v2"');
+    assert.equal(patch.body.codigo_lote, "L2");
 
     const lotes = await req("GET", "/lotes");
-    assert.equal(lotes.body.lotes[0].doses_disponiveis, 1);
-  });
+    assert.equal(lotes.body.lotes[0].doses_disponiveis, 1); // L1 devolvida
+    assert.equal(lotes.body.lotes[1].doses_disponiveis, 0); // L2 consumida
+  } finally { await fechar(); }
 });
 
-test("agendamento rejeita lote inexistente (404), vencido (422) e esgotado (409)", async () => {
-  await comServidor(async (req) => {
-    await req("POST", "/lotes", { codigo: "L1", vacina: "Tétano", doses_totais: 1, validade: "2026-06-10" });
+test("integracao: DELETE /agendamentos/:id devolve dose e bloqueia segundo cancelamento (409)", async () => {
+  const { req, fechar } = await iniciarServidor();
+  try {
+    await req("POST", "/lotes", { codigo: "L1", vacina: "Gripe", doses_totais: 1, validade: "2026-12-31" });
+    const ag = await req("POST", "/agendamentos", { cpf: "11122233344", paciente: "Caio", codigo_lote: "L1", data: "2026-06-01" });
 
-    assert.equal(
-      (await req("POST", "/agendamentos", { cpf: "11122233344", paciente: "A", codigo_lote: "NAO", data: "2026-06-01" })).status,
-      404,
-    );
-    assert.equal(
-      (await req("POST", "/agendamentos", { cpf: "11122233344", paciente: "A", codigo_lote: "L1", data: "2026-06-11" })).status,
-      422,
-    );
+    const del = await req("DELETE", `/agendamentos/${ag.body.id}`, undefined, { "If-Match": '"v1"' });
+    assert.equal(del.status, 200);
+    assert.equal(del.body.status, "cancelado");
+    assert.equal(del.headers.get("etag"), '"v2"');
 
-    assert.equal(
-      (await req("POST", "/agendamentos", { cpf: "11122233344", paciente: "A", codigo_lote: "L1", data: "2026-06-05" })).status,
-      201,
-    );
-    // Sem doses disponíveis
-    assert.equal(
-      (await req("POST", "/agendamentos", { cpf: "55566677788", paciente: "B", codigo_lote: "L1", data: "2026-06-05" })).status,
-      409,
-    );
-  });
+    // Cancelar novamente -> 409
+    assert.equal((await req("DELETE", `/agendamentos/${ag.body.id}`, undefined, { "If-Match": '"v2"' })).status, 409);
+    // Estoque devolvido permite novo agendamento
+    const novo = await req("POST", "/agendamentos", { cpf: "11122233344", paciente: "Caio", codigo_lote: "L1", data: "2026-06-02" });
+    assert.equal(novo.status, 201);
+  } finally { await fechar(); }
 });
 
-test("mesmo CPF nao pode agendar mesma vacina duas vezes, mas pode vacina diferente", async () => {
-  await comServidor(async (req) => {
-    await req("POST", "/lotes", { codigo: "L1", vacina: "Influenza", doses_totais: 5, validade: "2026-12-31" });
-    await req("POST", "/lotes", { codigo: "L2", vacina: "Influenza", doses_totais: 5, validade: "2026-12-31" });
-    await req("POST", "/lotes", { codigo: "L3", vacina: "COVID-19", doses_totais: 5, validade: "2026-12-31" });
+test("integracao: POST /agendamentos/:id/concluir aplica regra de reforco 1 mes calendario", async () => {
+  const { req, fechar } = await iniciarServidor();
+  try {
+    await req("POST", "/lotes", { codigo: "L1", vacina: "Hepatite", doses_totais: 3, validade: "2025-12-31" });
+    const ag = await req("POST", "/agendamentos", { cpf: "99988877766", paciente: "Duda", codigo_lote: "L1", data: "2025-01-31" });
+    const conc = await req("POST", `/agendamentos/${ag.body.id}/concluir`, undefined, { "If-Match": '"v1"' });
+    assert.equal(conc.status, 200);
+    assert.equal(conc.body.status, "concluido");
+    assert.equal(conc.headers.get("etag"), '"v2"');
 
-    assert.equal(
-      (await req("POST", "/agendamentos", { cpf: "111.222.333-44", paciente: "Ana", codigo_lote: "L1", data: "2026-07-01" })).status,
-      201,
-    );
-    // Mesmo CPF sem pontuação em outro lote da mesma vacina -> 409
-    assert.equal(
-      (await req("POST", "/agendamentos", { cpf: "11122233344", paciente: "Ana", codigo_lote: "L2", data: "2026-07-02" })).status,
-      409,
-    );
-    // Mesmo CPF em vacina diferente -> 201
-    assert.equal(
-      (await req("POST", "/agendamentos", { cpf: "11122233344", paciente: "Ana", codigo_lote: "L3", data: "2026-07-02" })).status,
-      201,
-    );
-  });
+    // 2025 não é bissexto -> 2025-01-31 + 1 mês = 2025-02-28
+    assert.equal((await req("POST", "/agendamentos", { cpf: "99988877766", paciente: "Duda", codigo_lote: "L1", data: "2025-02-27" })).status, 422);
+    assert.equal((await req("POST", "/agendamentos", { cpf: "99988877766", paciente: "Duda", codigo_lote: "L1", data: "2025-02-28" })).status, 201);
+  } finally { await fechar(); }
 });
 
-test("cancelamento devolve dose, impede duplo cancelamento e libera reagendamento", async () => {
-  await comServidor(async (req) => {
-    await req("POST", "/lotes", { codigo: "L1", vacina: "Sarampo", doses_totais: 1, validade: "2026-12-31" });
-    const ag = await req("POST", "/agendamentos", { cpf: "99988877766", paciente: "Bia", codigo_lote: "L1", data: "2026-07-01" });
-    const id = ag.body.id;
+test("integracao: GET /resumo consolida multiplas vacinas ordenadas com taxa_utilizacao", async () => {
+  const { req, fechar } = await iniciarServidor();
+  try {
+    await req("POST", "/lotes", { codigo: "L1", vacina: "Zika", doses_totais: 3, validade: "2026-12-31" });
+    await req("POST", "/lotes", { codigo: "L2", vacina: "Alfa", doses_totais: 2, validade: "2026-12-31" });
+    const a1 = await req("POST", "/agendamentos", { cpf: "10000000001", paciente: "P1", codigo_lote: "L1", data: "2026-06-01" });
+    const a2 = await req("POST", "/agendamentos", { cpf: "10000000002", paciente: "P2", codigo_lote: "L1", data: "2026-06-01" });
+    await req("POST", `/agendamentos/${a1.body.id}/concluir`);
+    await req("DELETE", `/agendamentos/${a2.body.id}`);
 
-    const del1 = await req("DELETE", `/agendamentos/${id}`);
-    assert.equal(del1.status, 200);
-    assert.equal(del1.body.status, "cancelado");
-
-    const del2 = await req("DELETE", `/agendamentos/${id}`);
-    assert.equal(del2.status, 409);
-
-    const lotes = await req("GET", "/lotes");
-    assert.equal(lotes.body.lotes[0].doses_disponiveis, 1); // não devolveu 2 vezes!
-
-    // Agora pode agendar novamente a mesma vacina
-    const ag2 = await req("POST", "/agendamentos", { cpf: "99988877766", paciente: "Bia", codigo_lote: "L1", data: "2026-07-10" });
-    assert.equal(ag2.status, 201);
-  });
+    const res = await req("GET", "/resumo");
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body.vacinas, [
+      { vacina: "Alfa", lotes: 1, doses_totais: 2, doses_disponiveis: 2, agendados: 0, concluidos: 0, cancelados: 0, taxa_utilizacao: 0 },
+      { vacina: "Zika", lotes: 1, doses_totais: 3, doses_disponiveis: 2, agendados: 0, concluidos: 1, cancelados: 1, taxa_utilizacao: 33.33 },
+    ]);
+  } finally { await fechar(); }
 });
 
-test("DELETE agendamento inexistente retorna 404", async () => {
-  await comServidor(async (req) => {
-    const r = await req("DELETE", "/agendamentos/INEXISTENTE");
-    assert.equal(r.status, 404);
-  });
-});
-
-test("GET /agendamentos filtra por cpf e status e rejeita status invalido", async () => {
-  await comServidor(async (req) => {
-    await req("POST", "/lotes", { codigo: "L1", vacina: "V1", doses_totais: 5, validade: "2026-12-31" });
-    await req("POST", "/lotes", { codigo: "L2", vacina: "V2", doses_totais: 5, validade: "2026-12-31" });
-    const a1 = await req("POST", "/agendamentos", { cpf: "11111111111", paciente: "P1", codigo_lote: "L1", data: "2026-07-01" });
-    await req("POST", "/agendamentos", { cpf: "11111111111", paciente: "P1", codigo_lote: "L2", data: "2026-07-01" });
-    await req("POST", "/agendamentos", { cpf: "22222222222", paciente: "P2", codigo_lote: "L1", data: "2026-07-01" });
-    await req("DELETE", `/agendamentos/${a1.body.id}`);
-
-    const porCpf = await req("GET", "/agendamentos?cpf=111.111.111-11&status=agendado");
-    assert.equal(porCpf.status, 200);
-    assert.equal(porCpf.body.agendamentos.length, 1);
-    assert.equal(porCpf.body.agendamentos[0].codigo_lote, "L2");
-
-    const invalido = await req("GET", "/agendamentos?status=concluido");
-    assert.equal(invalido.status, 400);
-  });
-});
-
-test("JSON malformado, rota desconhecida e metodo nao permitido", async () => {
-  await comServidor(async (req) => {
-    assert.equal((await req("POST", "/lotes", "{quebrado")).status, 400);
-    assert.equal((await req("POST", "/agendamentos", "[]")).status, 400);
-    assert.equal((await req("GET", "/rota-que-nao-existe")).status, 404);
-    assert.equal((await req("POST", "/saude", {})).status, 405);
+test("integracao: JSON malformado retorna 400 e rotas/metodos invalidos retornam 404 e 405", async () => {
+  const { req, fechar } = await iniciarServidor();
+  try {
+    assert.equal((await req("POST", "/lotes", "{json quebrado")).status, 400);
     assert.equal((await req("DELETE", "/lotes")).status, 405);
-    assert.equal((await req("PUT", "/agendamentos")).status, 405);
-  });
+    assert.equal((await req("POST", "/resumo")).status, 405);
+    assert.equal((await req("GET", "/agendamentos")).status, 405);
+    assert.equal((await req("GET", "/agendamentos/AG-0001/concluir")).status, 405);
+    assert.equal((await req("PUT", "/agendamentos/AG-0001")).status, 405);
+    assert.equal((await req("GET", "/nao-existe")).status, 404);
+  } finally { await fechar(); }
 });
 
-test("validacao de CPF e data em POST /agendamentos", async () => {
-  await comServidor(async (req) => {
-    await req("POST", "/lotes", { codigo: "L1", vacina: "V1", doses_totais: 5, validade: "2026-12-31" });
-    assert.equal((await req("POST", "/agendamentos", { cpf: "12345", paciente: "P", codigo_lote: "L1", data: "2026-07-01" })).status, 400);
-    assert.equal((await req("POST", "/agendamentos", { cpf: "1234567890a", paciente: "P", codigo_lote: "L1", data: "2026-07-01" })).status, 400);
-    assert.equal((await req("POST", "/agendamentos", { cpf: "12345678901", paciente: "P", codigo_lote: "L1", data: "2026-04-31" })).status, 400);
-  });
+test("integracao: lote esgotado retorna 409 e lote vencido retorna 422", async () => {
+  const { req, fechar } = await iniciarServidor();
+  try {
+    await req("POST", "/lotes", { codigo: "L1", vacina: "Gripe", doses_totais: 1, validade: "2026-06-10" });
+    assert.equal((await req("POST", "/agendamentos", { cpf: "10000000001", paciente: "P1", codigo_lote: "L1", data: "2026-06-11" })).status, 422);
+    assert.equal((await req("POST", "/agendamentos", { cpf: "10000000001", paciente: "P1", codigo_lote: "L1", data: "2026-06-10" })).status, 201);
+    assert.equal((await req("POST", "/agendamentos", { cpf: "10000000002", paciente: "P2", codigo_lote: "L1", data: "2026-06-10" })).status, 409);
+  } finally { await fechar(); }
 });
 
-test("duas instancias de criarServidor mantem estado completamente isolado", async () => {
-  await comServidor(async (req1) => {
-    await req1("POST", "/lotes", { codigo: "UNICO", vacina: "V1", doses_totais: 10, validade: "2026-12-31" });
-    await comServidor(async (req2) => {
-      const lista = await req2("GET", "/lotes");
-      assert.deepEqual(lista.body.lotes, []);
-    });
-  });
+test("integracao: agendamento inexistente retorna 404 em GET, PATCH, DELETE e concluir", async () => {
+  const { req, fechar } = await iniciarServidor();
+  try {
+    assert.equal((await req("GET", "/agendamentos/AG-9999")).status, 404);
+    assert.equal((await req("PATCH", "/agendamentos/AG-9999", { data: "2026-06-01" })).status, 404);
+    assert.equal((await req("DELETE", "/agendamentos/AG-9999")).status, 404);
+    assert.equal((await req("POST", "/agendamentos/AG-9999/concluir")).status, 404);
+  } finally { await fechar(); }
 });
 
-test("lista lotes em ordem lexicografica com maiusculas, minusculas e acentos", async () => {
-  await comServidor(async (req) => {
-    for (const codigo of ["Á", "a", "Z"]) {
-      const r = await req("POST", "/lotes", { codigo, vacina: "V", doses_totais: 1, validade: "2028-02-29" });
-      assert.equal(r.status, 201);
-    }
-    const r = await req("GET", "/lotes");
-    assert.equal(r.status, 200);
-    assert.deepEqual(r.body.lotes.map((l: { codigo: string }) => l.codigo), ["Z", "a", "Á"]);
+test("integracao: servidor injeta ServicoVacinacao customizado e decodifica ID URL-encoded", async () => {
+  const svc = criarServico();
+  svc.cadastrarLote({ codigo: "L1", codigo_chave: "l1", vacina: "Febre", doses_totais: 2, validade: "2026-12-31" });
+  const { agendamento } = svc.criarAgendamento({
+    cpf: "22233344455", paciente: "Eva", codigo_lote: "L1", codigo_lote_chave: "l1", data: "2026-06-01",
   });
+  const server = criarServidor(svc);
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
+  const { port } = server.address() as AddressInfo;
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/agendamentos/${encodeURIComponent(agendamento.id)}`);
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.paciente, "Eva");
+
+    const bad = await fetch(`http://127.0.0.1:${port}/agendamentos/%E0%A4%A`);
+    assert.equal(bad.status, 400);
+  } finally {
+    await new Promise<void>((r) => server.close(() => r()));
+  }
 });

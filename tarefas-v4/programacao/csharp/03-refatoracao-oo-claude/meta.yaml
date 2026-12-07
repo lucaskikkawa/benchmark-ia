@@ -7,6 +7,12 @@ revisao: "sem mudanças"
 timeout_min: 5
 imagem: bench-v4-dotnet
 comando_teste: dotnet test testes_ocultos/Testes.csproj --nologo
-arquivos_solucao: [Pontuacao.cs, Regras.cs, CatalogoRegras.cs, Campeonato.cs]
+arquivos_solucao: [Regras.cs, CatalogoRegras.cs, Campeonato.cs, Liga.cs, Pontuacao.cs]
 inicial_deve_falhar: true
-n_testes: 11
+n_testes: 34
+endurecimento_v4b: "núcleo: desempate por vitórias (definidas pelos pontos da regra) e saldo, nomes com trim + validação depois da regra, goleada do handebol (dif. >= 10 vale 3); 11->18 testes"
+revisao_v4b: "trocado Assert.Throws por ThrowsAny<ArgumentException> em NomesNormalizadosEValidados (aceita ArgumentNullException)"
+endurecimento_v4d: "original ganhou times sem diferenciar maiúsculas (grafia da 1ª partida), desempate por placar pró, MaximoPorPartida e Aproveitamento (% inteiro meio-para-cima: 12,5->13); IRegraPontuacao.PontosMaximos e Campeonato.Aproveitamento exigidos (testados via dynamic/reflexão); 18->25 testes"
+mini_projeto: "Pontuacao monolítica (switch + relatório de liga) refatorada em Regras (Strategy) -> CatalogoRegras -> Campeonato -> LeitorPartidas/Liga/RelatorioLiga, com a fachada Pontuacao delegando"
+conversao_v4g: "refatoração de 1 classe -> fluxo regras -> catálogo -> campeonato -> liga -> relatório; 25->34 testes (11 de integração: fachada e Relatorio comparados com cópia do original em namespace Original; 23 por etapa); tipos novos testados por reflexão para não derrubar a compilação"
+revisao_v4g: "trocado Assert.Throws por ThrowsAny<ArgumentException> em AproveitamentoComRegraPropriaEErros; reforçado Modalidades em minúsculas no enunciado"

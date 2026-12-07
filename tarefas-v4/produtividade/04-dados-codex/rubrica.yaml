@@ -1,14 +1,14 @@
 itens:
-- id: legibilidade
-  criterio: 'Fluxo da leitura ao resumo'
-  0: 'Mistura campos e totais sem separação clara.'
-  1: 'O fluxo é identificável com condições dispersas.'
-  2: 'Leitura, validação, soma e ordenação têm pontos reconhecíveis.'
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: O leitor distingue os tipos de estorno e o livro concilia o saldo residual sem trocar competência ou posição.
 - id: erros_bordas
-  criterio: 'Aceitação exclusiva de linhas válidas'
-  0: 'Soma linhas inválidas.'
-  1: 'Valida parte dos campos ou registra id cedo demais.'
-  2: 'Valida largura, dados, calendário e centavos antes de registrar o id.'
+  criterio: "Validação e estorno"
+  0: "Aceita linhas inválidas ou soma cancelamentos."
+  1: "Cobre validação ou estorno com lacunas."
+  2: "Só consome IDs válidos, desfaz apenas operações ativas compatíveis e omite grupos vazios."
 - id: idiomatico
   criterio: 'Uso da biblioteca de CSV e do calendário'
   0: 'Divide linhas em vírgulas manualmente.'

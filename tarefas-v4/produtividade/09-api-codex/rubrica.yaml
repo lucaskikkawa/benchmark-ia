@@ -1,14 +1,14 @@
 itens:
-- id: legibilidade
-  criterio: Seleção de rota e método
-  0: O fluxo de roteamento é difícil de seguir.
-  1: As rotas ficam claras mas a precedência de erros é pouco legível.
-  2: Caminho, método e parâmetros são decididos na ordem do contrato.
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: O filtro fixa o retrato e a seleção reversa preserva a ordem e a precedência dos erros.
 - id: erros_bordas
-  criterio: Query e estoque vazio ou zerado
-  0: Confunde saldos zerados com SKUs ausentes.
-  1: Cobre o saldo zero ou parte da validação de minimo.
-  2: Preserva zero e rejeita valores ausentes, repetidos ou malformados quando minimo aparece.
+  criterio: "Filtros, paginação e erros"
+  0: "Erra filtros ou aceitação de parâmetros."
+  1: "Cobre parte dos parâmetros sem combinar filtro e cursor."
+  2: "Valida em ordem e combina filtros, contagem global, cursor e limite."
 - id: idiomatico
   criterio: Protocolo WSGI e JSON
   0: Não expõe uma aplicação WSGI válida.

@@ -4,9 +4,14 @@ linguagem: python
 autor: gemini
 revisor: codex
 revisao: "fixture BOM/CRLF em bytes e teste de supressão de alertas após deduplicação"
+endurecimento_v4b: "cabeçalho em qualquer ordem com validação, normalização de estacao_id e fusos ISO-8601 para UTC, estações inativas com precedência sobre deduplicação, dias_com_chuva em UTC, alerta sequencial onda_calor e Decimal ROUND_HALF_UP"
+endurecimento_v4c: "CSV RFC 4180 com aspas/vírgulas/quebras internas, coluna opcional observacao com filtro de manutenção/[teste], normalização NFC+espaços de ID/nome/região, alerta chuva_acumulada_24h em janela deslizante fechada 86400s, arredondamento half_up/half_even, validação estrita do JSON e escala O(N log N) em subprocesso"
 timeout_min: 5
 imagem: bench-v4-python
 comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
-arquivos_solucao: [clima_dados.py]
+arquivos_solucao: [ingestao.py, analise.py, clima_dados.py]
 inicial_deve_falhar: true
-n_testes: 13
+n_testes: 22
+revisao_v4e: "Média regional e fronteiras UTC explicitadas"
+mini_projeto: "ingestao.py (catálogo JSON, CSV RFC 4180, normalização NFC/UTC/Decimal, filtros e dedup) -> analise.py (validação de contrato, alertas O(N log N) e agregação) -> clima_dados.py (orquestração, ErroPipeline e exportação JSON)"
+revisao_v4g: "Contrato de ingestão condensado e escala sem medição duplicada no processo pai"

@@ -1,26 +1,26 @@
 itens:
-- id: legibilidade
-  criterio: 'Expressão da tarifa'
-  0: 'Valores e limites ficam indecifráveis.'
-  1: 'Os componentes são visíveis com alguma mistura.'
-  2: 'Base, blocos, adicional e desconto são reconhecíveis na ordem da regra.'
-- id: erros_bordas
-  criterio: 'Validação e piso'
-  0: 'Ignora peso, cupom e piso.'
-  1: 'Trata apenas parte desses casos.'
-  2: 'Rejeita peso e cupom fora do limite e aplica piso ao total final.'
-- id: idiomatico
-  criterio: 'Aritmética monetária'
-  0: 'Converte a tarifa em ponto flutuante.'
-  1: 'Usa inteiros no cálculo e conversão desnecessária na saída.'
-  2: 'Usa centavos inteiros inclusive para separar reais e centavos.'
-- id: manutenibilidade
-  criterio: 'Separação de cálculo e formato'
-  0: 'Conserva as duas responsabilidades acopladas.'
-  1: 'Extrai funções mas duplica lógica no recibo.'
-  2: 'O recibo orquestra as duas funções sem fórmulas ou formatação duplicadas.'
-- id: documentacao_instrucoes
-  criterio: 'Compatibilidade com chamadas existentes'
-  0: 'Quebra a interface de recibo.'
-  1: 'Mantém a interface mas altera parte do formato.'
-  2: 'Preserva parâmetros, padrões e texto público.'
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Cada etapa funciona isoladamente, com o contrato especificado até a saída final.
+- id: regras_tarifarias
+  criterio: Ordem dos adicionais e abatimento efetivo
+  0: Calcula apenas o preço básico.
+  1: Cobre parte dos adicionais ou dos limites.
+  2: Aplica adicionais, teto remoto, piso e retirada na ordem definida.
+- id: orcamento
+  criterio: Controle da verba entre remessas
+  0: Ignora o teto ou debita um valor que não foi concedido.
+  1: Respeita o teto em casos simples.
+  2: Mantém a ordem e concilia a verba com os abatimentos efetivos.
+- id: formatos
+  criterio: Conciliação da saída estruturada com o CSV
+  0: Produz saída incompatível ou incompleta.
+  1: A estrutura está correta mas o CSV perde campos ou escapes.
+  2: Mostra os mesmos valores e ordem e escapa IDs válidos.
+- id: compatibilidade
+  criterio: Interfaces públicas e isolamento de chamadas
+  0: Quebra chamadas anteriores ou muda a entrada.
+  1: Preserva só parte das interfaces ou validações.
+  2: Mantém as fachadas, valida parâmetros e preserva entradas.

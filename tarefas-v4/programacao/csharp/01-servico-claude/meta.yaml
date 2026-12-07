@@ -7,6 +7,12 @@ revisao: "usa ThrowsAny<ArgumentException> em ReservarEspecificosTudoOuNada para
 timeout_min: 5
 imagem: bench-v4-dotnet
 comando_teste: dotnet test testes_ocultos/Testes.csproj --nologo
-arquivos_solucao: [SalaTeatro.cs]
+arquivos_solucao: [SalaTeatro.cs, Fechamento.cs, Bilheteria.cs]
 inicial_deve_falhar: true
-n_testes: 23
+n_testes: 25
+endurecimento_v4b: "núcleo: Bloquear (quebra blocos, fora de Livres), limite MaxPorCliente=8 com precedência dos erros de argumento, Reservar(preferirCentro) com desempate à esquerda, Cancelar parcial tudo-ou-nada; 23->33 testes"
+revisao_v4b: "sem mudanças"
+endurecimento_v4d: "cliente sem espaços nas pontas e sem diferenciar maiúsculas (invariante), Transferir(de, para, assentos) tudo-ou-nada com ArgumentException antes de InvalidOperation e limite do destino, ValorDe com preço por fileira e 12,5% de desconto (6+) arredondado AwayFromZero; membros novos testados via dynamic; 33->47 testes"
+mini_projeto: "SalaTeatro (regras, Reservas() e ValorDos) -> Fechamento (por cliente, ocupação meio para cima, texto) -> Bilheteria (comandos de texto, tradução de exceções, Fechar)"
+conversao_v4g: "classe única -> 3 classes colaborando; 47->25 testes (7 de integração via Bilheteria; 18 por etapa: SalaTeatro e Fechamento com instantâneos fixos); testes novos por reflexão/dynamic para uma classe ausente não derrubar a compilação"
+revisao_v4g: "trocadas chamadas estáticas sala.Reservas()/ValorDe() por dynamic em MiniProjetoTestes.cs (evita cascata); explicitados CENTRO case-insensitive e bloco de assinaturas de Bilheteria no enunciado"

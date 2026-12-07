@@ -1,181 +1,120 @@
 namespace Solucao;
 
-public enum PoliticaCombinacao
-{
-    MaiorDesconto,
-    SomaComTeto,
-    CascataComTeto
-}
-
-public record Candidato(
-    string Nome,
-    decimal MediaAcademica,
-    decimal RendaPerCapita,
-    int IrmaosMatriculados,
-    bool MedalhistaOlimpiada);
-
-public record DescontoAplicado(string NomeRegra, decimal Percentual);
-
-public record ResultadoAvaliacao(
-    string NomeCandidato,
-    decimal MensalidadeBase,
-    decimal PercentualTotal,
-    decimal ValorFinal,
-    IReadOnlyList<DescontoAplicado> RegrasAplicadas);
-
-public interface IRegraBolsa
-{
-    string Nome { get; }
-    decimal CalcularPercentual(Candidato candidato);
-}
-
-public class RegraMeritoAcademico : IRegraBolsa
-{
-    public string Nome => "MeritoAcademico";
-
-    public decimal CalcularPercentual(Candidato candidato)
-    {
-        if (candidato.MediaAcademica >= 9.5m) return 50m;
-        if (candidato.MediaAcademica >= 8.5m) return 30m;
-        if (candidato.MediaAcademica >= 7.5m) return 15m;
-        return 0m;
-    }
-}
-
-public class RegraSocioeconomica : IRegraBolsa
-{
-    public string Nome => "Socioeconomica";
-
-    public decimal CalcularPercentual(Candidato candidato)
-    {
-        if (candidato.RendaPerCapita <= 1500m) return 60m;
-        if (candidato.RendaPerCapita <= 3000m) return 35m;
-        if (candidato.RendaPerCapita <= 4500m) return 15m;
-        return 0m;
-    }
-}
-
-public class RegraIrmaoMatriculado : IRegraBolsa
-{
-    public string Nome => "IrmaoMatriculado";
-
-    public decimal CalcularPercentual(Candidato candidato) =>
-        10m * Math.Min(candidato.IrmaosMatriculados, 3);
-}
-
-public class RegraOlimpiadaCientifica : IRegraBolsa
-{
-    public string Nome => "OlimpiadaCientifica";
-
-    public decimal CalcularPercentual(Candidato candidato) =>
-        candidato.MedalhistaOlimpiada ? 25m : 0m;
-}
-
 public class AvaliadorBolsas
 {
-    private readonly IReadOnlyList<IRegraBolsa> _regras;
-    private readonly PoliticaCombinacao _politica;
-    private readonly decimal _tetoPercentual;
+    private readonly record struct RegraRegistrada(IRegraBolsa Regra, string NomeNormalizado);
+
+    private readonly RegraRegistrada[] _regras;
+    private readonly CombinadorDescontos _combinador;
 
     public AvaliadorBolsas(
         IEnumerable<IRegraBolsa> regras,
         PoliticaCombinacao politica = PoliticaCombinacao.SomaComTeto,
-        decimal tetoPercentual = 100m)
+        decimal tetoPercentual = 100m,
+        IReadOnlyDictionary<CategoriaBolsa, decimal>? tetosPorCategoria = null,
+        decimal mensalidadeMinima = 0m,
+        IReadOnlyCollection<(CategoriaBolsa A, CategoriaBolsa B)>? categoriasIncompativeis = null)
     {
         ArgumentNullException.ThrowIfNull(regras);
-        if (tetoPercentual < 0m || tetoPercentual > 100m)
+        _combinador = new CombinadorDescontos(new(politica, tetoPercentual, tetosPorCategoria, mensalidadeMinima, categoriasIncompativeis));
+
+        List<RegraRegistrada> copia = [];
+        HashSet<string> vistos = new(StringComparer.OrdinalIgnoreCase);
+        foreach (var regra in regras)
         {
-            throw new ArgumentOutOfRangeException(nameof(tetoPercentual), "Teto percentual deve estar entre 0 e 100.");
+            if (regra is null) throw new ArgumentException("Regra não pode ser nula.", nameof(regras));
+            if (!Enum.IsDefined(regra.Categoria)) throw new ArgumentException($"Categoria inválida na regra '{regra.Nome}'.", nameof(regras));
+            string nomeNorm = NormalizadorBolsa.NormalizarNome(regra.Nome);
+            if (!vistos.Add(nomeNorm)) throw new ArgumentException($"Regra duplicada: '{nomeNorm}'.", nameof(regras));
+            copia.Add(new(regra, nomeNorm));
         }
-        _regras = regras.ToList();
-        _politica = politica;
-        _tetoPercentual = tetoPercentual;
+        _regras = copia.ToArray();
     }
 
     public static AvaliadorBolsas CriarPadrao(
         PoliticaCombinacao politica = PoliticaCombinacao.SomaComTeto,
-        decimal tetoPercentual = 80m)
-    {
-        return new AvaliadorBolsas(
-            new IRegraBolsa[]
-            {
-                new RegraMeritoAcademico(),
-                new RegraSocioeconomica(),
-                new RegraIrmaoMatriculado(),
-                new RegraOlimpiadaCientifica(),
-            },
-            politica,
-            tetoPercentual);
-    }
+        decimal tetoPercentual = 80m,
+        IReadOnlyDictionary<CategoriaBolsa, decimal>? tetosPorCategoria = null,
+        decimal mensalidadeMinima = 0m,
+        IReadOnlyCollection<(CategoriaBolsa A, CategoriaBolsa B)>? categoriasIncompativeis = null) =>
+        new(CatalogoRegrasPadrao.CriarPadrao(), politica, tetoPercentual, tetosPorCategoria, mensalidadeMinima, categoriasIncompativeis);
 
     public ResultadoAvaliacao Avaliar(Candidato candidato, decimal mensalidadeBase)
     {
-        ArgumentNullException.ThrowIfNull(candidato);
-        if (string.IsNullOrWhiteSpace(candidato.Nome))
-        {
-            throw new ArgumentException("Nome do candidato não pode ser vazio.", nameof(candidato));
-        }
-        if (candidato.MediaAcademica < 0m || candidato.MediaAcademica > 10m)
-        {
-            throw new ArgumentOutOfRangeException(nameof(candidato), "MediaAcademica deve estar entre 0 e 10.");
-        }
-        if (candidato.RendaPerCapita < 0m)
-        {
-            throw new ArgumentOutOfRangeException(nameof(candidato), "RendaPerCapita deve ser >= 0.");
-        }
-        if (candidato.IrmaosMatriculados < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(candidato), "IrmaosMatriculados deve ser >= 0.");
-        }
-        if (mensalidadeBase < 0m)
-        {
-            throw new ArgumentOutOfRangeException(nameof(mensalidadeBase), "Mensalidade base deve ser >= 0.");
-        }
+        var candNorm = NormalizadorBolsa.ValidarCandidato(candidato);
+        if (mensalidadeBase < 0m) throw new ArgumentOutOfRangeException(nameof(mensalidadeBase));
 
-        var aplicadas = new List<DescontoAplicado>();
-        foreach (var regra in _regras)
+        List<ElegibilidadeRegra> elegiveis = new(_regras.Length);
+        foreach (var item in _regras)
         {
-            var pct = regra.CalcularPercentual(candidato);
+            decimal pct = item.Regra.CalcularPercentual(candNorm);
             if (pct < 0m || pct > 100m)
-            {
-                throw new InvalidOperationException($"Regra '{regra.Nome}' retornou percentual inválido: {pct}.");
-            }
-            if (pct > 0m)
-            {
-                aplicadas.Add(new DescontoAplicado(regra.Nome, pct));
-            }
+                throw new InvalidOperationException($"Regra '{item.NomeNormalizado}' retornou percentual inválido: {pct}.");
+            if (pct > 0m) elegiveis.Add(new(item.NomeNormalizado, item.Regra.Categoria, item.Regra.Exclusiva, pct));
         }
 
-        decimal bruto = _politica switch
-        {
-            PoliticaCombinacao.MaiorDesconto => aplicadas.Count == 0 ? 0m : aplicadas.Max(r => r.Percentual),
-            PoliticaCombinacao.SomaComTeto => aplicadas.Sum(r => r.Percentual),
-            PoliticaCombinacao.CascataComTeto => CalcularCascata(aplicadas),
-            _ => throw new ArgumentOutOfRangeException(nameof(_politica))
-        };
-
-        decimal efetivo = Math.Min(bruto, _tetoPercentual);
-        decimal percentualTotal = Math.Round(efetivo, 2, MidpointRounding.AwayFromZero);
-        decimal valorFinal = Math.Round(
-            mensalidadeBase * (1m - percentualTotal / 100m),
-            2,
-            MidpointRounding.AwayFromZero);
-
-        return new ResultadoAvaliacao(
-            candidato.Nome,
-            mensalidadeBase,
-            percentualTotal,
-            valorFinal,
-            aplicadas.AsReadOnly());
+        var calculo = _combinador.Consolidar(elegiveis, mensalidadeBase);
+        return new(candNorm.Nome, mensalidadeBase, calculo.PercentualTotal, calculo.ValorFinal, calculo.RegrasAplicadas);
     }
 
-    private static decimal CalcularCascata(List<DescontoAplicado> aplicadas)
+    public IReadOnlyList<ResultadoAvaliacao> AvaliarLote(IEnumerable<Candidato> candidatos, decimal mensalidadeBase)
     {
-        decimal fatorRestante = 1m;
-        foreach (var d in aplicadas)
+        ArgumentNullException.ThrowIfNull(candidatos);
+        if (mensalidadeBase < 0m) throw new ArgumentOutOfRangeException(nameof(mensalidadeBase));
+        return candidatos
+            .Select(c => Avaliar(c, mensalidadeBase))
+            .OrderBy(r => r.ValorFinal)
+            .ThenByDescending(r => r.PercentualTotal)
+            .ThenBy(r => r.RegrasAplicadas.Count)
+            .ThenBy(r => r.NomeCandidato, StringComparer.Ordinal)
+            .ToList()
+            .AsReadOnly();
+    }
+
+    public ResultadoOrcamento AlocarComOrcamento(
+        IEnumerable<Candidato> candidatos,
+        decimal mensalidadeBase,
+        decimal orcamentoMaximo,
+        bool permitirConcessaoParcial = false)
+    {
+        ArgumentNullException.ThrowIfNull(candidatos);
+        if (mensalidadeBase < 0m) throw new ArgumentOutOfRangeException(nameof(mensalidadeBase));
+        if (orcamentoMaximo < 0m) throw new ArgumentOutOfRangeException(nameof(orcamentoMaximo));
+
+        var avaliacoes = AvaliarLote(candidatos, mensalidadeBase);
+        decimal orcamentoTotal = Math.Round(orcamentoMaximo, 2, MidpointRounding.AwayFromZero);
+        decimal baseArred = Math.Round(mensalidadeBase, 2, MidpointRounding.AwayFromZero);
+        decimal saldo = orcamentoTotal;
+        int concedidas = 0, recusadas = 0;
+        List<AlocacaoCandidato> alocacoes = new(avaliacoes.Count);
+
+        foreach (var av in avaliacoes)
         {
-            fatorRestante *= 1m - d.Percentual / 100m;
+            decimal descNec = Math.Max(0m, Math.Round(mensalidadeBase - av.ValorFinal, 2, MidpointRounding.AwayFromZero));
+            if (descNec == 0m)
+            {
+                alocacoes.Add(new(av, false, 0m, av.ValorFinal));
+                recusadas++;
+            }
+            else if (descNec <= saldo)
+            {
+                saldo -= descNec;
+                alocacoes.Add(new(av, true, descNec, av.ValorFinal));
+                concedidas++;
+            }
+            else if (permitirConcessaoParcial && saldo > 0m)
+            {
+                decimal parcial = saldo;
+                saldo = 0m;
+                alocacoes.Add(new(av, true, parcial, baseArred - parcial));
+                concedidas++;
+            }
+            else
+            {
+                alocacoes.Add(new(av, false, 0m, baseArred));
+                recusadas++;
+            }
         }
-        return (1m - fatorRestante) * 100m;
+        return new(orcamentoTotal, orcamentoTotal - saldo, saldo, concedidas, recusadas, alocacoes.AsReadOnly());
     }
 }

@@ -1,4 +1,4 @@
--- Esquema DESEJADO após a migração (referência; a tabela cartoes não muda).
+-- Esquema DESEJADO após a migração (referência; o esquema da tabela cartoes não muda).
 CREATE TABLE linhas (
     id     INTEGER PRIMARY KEY,
     codigo TEXT NOT NULL UNIQUE,
@@ -7,7 +7,7 @@ CREATE TABLE linhas (
 
 CREATE TABLE viagens (
     id              INTEGER PRIMARY KEY,
-    cartao          TEXT NOT NULL,
+    cartao          TEXT NOT NULL REFERENCES cartoes(numero),
     linha_id        INTEGER NOT NULL REFERENCES linhas(id),
     tarifa_centavos INTEGER NOT NULL CHECK (tarifa_centavos >= 0),
     momento         TEXT NOT NULL   -- 'AAAA-MM-DD HH:MM'

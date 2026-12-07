@@ -1,1 +1,0 @@
--- Adicione aqui os comandos CREATE INDEX para otimizar consulta.sql

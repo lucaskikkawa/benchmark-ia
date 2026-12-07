@@ -1,14 +1,14 @@
 itens:
-- id: legibilidade
-  criterio: Legibilidade dos predicados
-  0: Datas, centro e status são difíceis de identificar.
-  1: Os filtros existem com conversões pouco claras.
-  2: Explicita comparação de centro, os dois limites e o status.
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Preserva as duas fronteiras preparadas e concilia o recorte, a busca indexada e os excluídos no mesmo conjunto base.
 - id: erros_bordas
-  criterio: Limites de data e do resultado
-  0: Perde registros dentro do intervalo ou inclui dias vizinhos.
-  1: Funciona no caso comum e falha em uma borda.
-  2: Cobre os horários de início e término, intervalo invertido e limite zero.
+  criterio: "Cursor e plano de busca"
+  0: "Perde linhas ou faz varredura e ordenação."
+  1: "Os filtros funcionam com plano ou cursor incompleto."
+  2: "Mantém limites de data no índice e aplica todos os filtros antes do limite."
 - id: idiomatico
   criterio: Busca indexada em SQLite
   0: O plano faz varredura sem faixa.

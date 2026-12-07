@@ -7,7 +7,11 @@ revisao: "+1 teste de performance com janelas largas e seed fixa (barra soluçõ
 timeout_min: 5
 imagem: bench-v4-python
 comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
-arquivos_solucao:
-- movimentos.py
+arquivos_solucao: ["entradas.py", "indice.py", "movimentos.py", "relatorio.py"]
 inicial_deve_falhar: true
-n_testes: 11
+n_testes: 24
+endurecimento_v4b: "Consultas mistas por resíduo e valores distintos com o mesmo requisito de escala"
+endurecimento_v4e: "Janelas com resíduo, distintos e fim exclusivo, validação prévia e volume em modos combinados"
+mini_projeto: "entradas.py agrupa CSV; indice.py prepara buscas; movimentos.py executa; relatorio.py consolida e exporta"
+revisao_v4g: "integração real subiu de 4 para 8/20: 4 testes que só chamavam contar_janelas passam a percorrer relatar (CSV→índice→consolidação, oráculo com 2 canais e excluir_fim); 1 renomeado para etapa; exportar_csv movido para a regra do relatorio; n_testes 20"
+endurecimento_v4h: "Comparação logarítmica de janelas com interseção, entradas e saídas conciliadas por canal"

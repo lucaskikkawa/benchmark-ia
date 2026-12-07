@@ -1,36 +1,83 @@
-import json
-import re
-from decimal import Decimal
+"""Roteamento e serialização em WSGI para o catálogo somente leitura."""
+
+from collections.abc import Mapping
 from http import HTTPStatus
-from urllib.parse import parse_qs
+import re
+
+from respostas import Resposta as _Resposta
+
+from paginas import assinar_itens, paginar, paginar_reverso, selecionar
+from parametros import ParametroInvalido, ler_query, ler_retrato
 
 
-def criar_app(estoque):
+def _nao_encontrado() -> _Resposta:
+    return _Resposta(
+        HTTPStatus.NOT_FOUND,
+        {'erro': 'nao encontrado'},
+    )
+
+
+def _metodo_invalido() -> _Resposta:
+    return _Resposta(
+        HTTPStatus.METHOD_NOT_ALLOWED,
+        {'erro': 'metodo nao permitido'},
+        [('Allow', 'GET')],
+    )
+
+
+def _detalhe(estoque: Mapping[str, int], sku: str) -> _Resposta:
+    if sku not in estoque:
+        return _nao_encontrado()
+
+    return _Resposta(
+        HTTPStatus.OK,
+        {'sku': sku, 'saldo': estoque[sku]},
+    )
+
+
+def _colecao(estoque: Mapping[str, int], query: str) -> _Resposta:
+    try:
+        consulta = ler_query(query)
+        itens = selecionar(estoque, consulta)
+        if consulta.antes is not None:
+            pagina = paginar_reverso(itens, consulta)
+            anterior = pagina['anterior']
+        else:
+            pagina = paginar(itens, consulta)
+            anterior = pagina['itens'][0]['sku'] if consulta.depois and pagina['itens'] else None
+        fornecido = ler_retrato(query)
+    except ParametroInvalido as erro:
+        return _Resposta(HTTPStatus.BAD_REQUEST, {'erro': f'{erro.nome} invalido'})
+
+    retrato = assinar_itens(itens)
+    if fornecido is not None and fornecido != retrato:
+        return _Resposta(HTTPStatus.CONFLICT, {'erro': 'retrato divergente'})
+
+    metadados = [('X-Total-Filtrado', str(pagina['total'])), ('X-Retrato', retrato)]
+    if anterior is not None:
+        metadados.append(('X-Anterior-Cursor', anterior))
+    if pagina['proximo'] is not None:
+        metadados.append(('X-Proximo-Cursor', pagina['proximo']))
+
+    return _Resposta(HTTPStatus.OK, pagina['itens'], metadados)
+
+
+def criar_app(estoque: Mapping[str, int]):
+    """Crie uma aplicação que guarda seu próprio retrato do estoque."""
+    saldos = dict(estoque)
+
     def app(environ, start_response):
         caminho = environ['PATH_INFO']
-        item = re.fullmatch(r'/estoque/([^/]+)', caminho)
-        extras = []
-        if caminho != '/estoque' and item is None:
-            status, corpo = HTTPStatus.NOT_FOUND, {'erro': 'nao encontrado'}
+        detalhe = re.fullmatch(r'/estoque/([^/]+)', caminho)
+        if caminho != '/estoque' and detalhe is None:
+            resposta = _nao_encontrado()
         elif environ['REQUEST_METHOD'] != 'GET':
-            status, corpo = HTTPStatus.METHOD_NOT_ALLOWED, {'erro': 'metodo nao permitido'}
-            extras.append(('Allow', 'GET'))
-        elif item:
-            sku = item[1]
-            if sku in estoque:
-                status, corpo = HTTPStatus.OK, {'sku': sku, 'saldo': estoque[sku]}
-            else:
-                status, corpo = HTTPStatus.NOT_FOUND, {'erro': 'nao encontrado'}
+            resposta = _metodo_invalido()
+        elif detalhe is not None:
+            resposta = _detalhe(saldos, detalhe[1])
         else:
-            valores = parse_qs(environ.get('QUERY_STRING', ''), keep_blank_values=True).get('minimo', ['0'])
-            if len(valores) != 1 or not re.fullmatch(r'[0-9]+', valores[0]):
-                status, corpo = HTTPStatus.BAD_REQUEST, {'erro': 'minimo invalido'}
-            else:
-                minimo = Decimal(valores[0])
-                status = HTTPStatus.OK
-                corpo = [{'sku': sku, 'saldo': saldo} for sku, saldo in sorted(estoque.items()) if saldo >= minimo]
+            resposta = _colecao(saldos, environ.get('QUERY_STRING', ''))
 
-        start_response(f'{status.value} {status.phrase}', [('Content-Type', 'application/json'), *extras])
-        return [json.dumps(corpo).encode('utf-8')]
+        return resposta.emitir(start_response, environ.get("HTTP_IF_NONE_MATCH"))
 
     return app

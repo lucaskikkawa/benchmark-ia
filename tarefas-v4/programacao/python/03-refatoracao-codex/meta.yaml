@@ -7,7 +7,12 @@ revisao: "sem mudanças"
 timeout_min: 5
 imagem: bench-v4-python
 comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
-arquivos_solucao:
-- coletas.py
+arquivos_solucao: ["buscas.py", "coletas.py", "regras.py"]
 inicial_deve_falhar: true
-n_testes: 10
+n_testes: 31
+endurecimento_v4b: "Aberturas e fechamentos excepcionais, horizonte de busca e limite após filtragem"
+endurecimento_v4e: "Exceções copiadas com precedência, busca inclusiva ou exclusiva e paginação por dias disponíveis"
+mini_projeto: "regras.py configura datas; buscas.py seleciona e aloca; coletas.py preserva fachada e resume o plano"
+revisao_v4g: "teste de delegação legada aceita kwargs extras nos métodos espiões (não exige forma exata da chamada); enunciado: limite zero não consulta disponivel; n_testes 21"
+endurecimento_v4h: "Alocação respeita confirmações prévias e capacidade por data, com saldo calculado no relatório"
+endurecimento_v4i: "Remanejamento determinístico de uma coleta flexível sem mover confirmações nem encadear trocas"

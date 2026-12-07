@@ -7,6 +7,11 @@ revisao: "+1 teste de borda (empate na categoria com tempos equivalentes MM:SS e
 timeout_min: 5
 imagem: bench-v4-python
 comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
-arquivos_solucao: [corrida/__init__.py, corrida/tempos.py, corrida/atletas.py, corrida/resultados.py]
+arquivos_solucao: [corrida/__init__.py, corrida/__main__.py, corrida/modelo.py, corrida/prova.py, corrida/importacao.py, corrida/relatorio.py]
 inicial_deve_falhar: true
-n_testes: 20
+n_testes: 22
+endurecimento_v4b: "núcleo: nome normalizado em dataclass frozen, Prova(tempo_limite) inclusivo, penalizar (acumula, antes/depois da chegada), desclassificar, categoria case-insensitive na classificação; 20->29 testes"
+revisao_v4b: "explicitado no enunciado que a normalização do nome reduz espaços em branco internos (inclusive tabulações)"
+mini_projeto: "corrida/modelo.py (tempos, Atleta, categoria) -> prova.py (chegadas, penalidades, DQ, situação, classificação com empates) -> importacao.py (CSV de inscrições com ErroImportacao, log de eventos tolerante) -> relatorio.py (JSON geral/categorias/não classificados, python -m corrida 0/1/2)"
+conversao_v4g: "pacote de 4 arquivos -> pacote com 4 etapas encadeadas e CLI; 29->22 testes (10 de integração via python -m corrida, 12 por etapa com entradas fixas)"
+revisao_v4g: "removida exigência não especificada de ordem das chaves de categorias no teste; explicitados strip no cabeçalho CSV, penalizar após DQ e stderr com ErroImportacao no enunciado"

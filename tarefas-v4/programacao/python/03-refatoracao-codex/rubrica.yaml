@@ -1,14 +1,14 @@
 itens:
-- id: legibilidade
-  criterio: Regra central de disponibilidade
-  0: Repete regras conflitantes em cada busca.
-  1: Extrai configuração mas repete parte da disponibilidade.
-  2: Compartilha a mesma regra para ponto, próxima data e intervalo.
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: A busca projeta uma troca sobre ocupação pronta, e o planejador reconcilia ordem, saldo e capacidade no relatório.
 - id: erros_bordas
-  criterio: Dias, feriados e extremos
-  0: Erra limites ou permite calendário sem dias.
-  1: Trata o caso comum com lacunas em extremos.
-  2: Valida dias e cobre intervalos inclusivos, invertidos e feriados.
+  criterio: "Precedência e limites"
+  0: "Ignora exceções ou ultrapassa o calendário."
+  1: "Cobre precedência ou limites parcialmente."
+  2: "Aplica precedência única e respeita horizonte, exclusividade, salto e limite."
 - id: idiomatico
   criterio: Configuração normalizada
   0: Retém estado mutável externo.

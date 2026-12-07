@@ -1,14 +1,14 @@
 itens:
-- id: legibilidade
-  criterio: Escopo do processamento
-  0: Mistura vagas, tentativas e ordenação.
-  1: Distingue parte dos estados com fluxo difícil de seguir.
-  2: Separa limite de itens, tentativa individual e posição de saída.
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: A fila combina sinais, registra o resultado observado primeiro e divide a verba sem reservar retentativas em backoff.
 - id: erros_bordas
-  criterio: Timeout, abort e conclusão atrasada
-  0: Uma tentativa atrasada pode prender a fila ou substituir seu resultado.
-  1: Aplica timeout com limpeza ou sinal incompletos.
-  2: Cancela alarmes, aborta no prazo e ignora resultados atrasados.
+  criterio: "Despacho e repetição"
+  0: "Perde a ordem, a vaga ou a classificação da falha."
+  1: "Implementa parte das regras sem combinar espera e prazo."
+  2: "Respeita prioridade, espera, nova tentativa, erro definitivo e expiração na mesma vaga."
 - id: idiomatico
   criterio: Uso de promessas e relógio
   0: Depende de espera ativa ou relógio rígido.

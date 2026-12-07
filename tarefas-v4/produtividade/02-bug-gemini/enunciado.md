@@ -1,61 +1,27 @@
-# 02 - Correção de Bugs no Cálculo de Boletim Escolar
+# Corrija o fechamento de boletins da turma
 
-O módulo `boletim.py` já existe no diretório de trabalho, mas contém múltiplos bugs na validação de entradas, no cálculo da média ponderada, na aplicação da prova de recuperação, no arredondamento e na definição da situação final do aluno.
+Corrija os três arquivos fornecidos, mantendo as assinaturas e padrões do código inicial. `leitor.py` agrupa as linhas do CSV, `boletim.py` avalia cada aluno e `fechamento.py` usa esses resultados para gerar o relatório e o JSON da CLI. Use a biblioteca padrão.
 
-Corrija `boletim.py` mantendo a assinatura pública de `avaliar_aluno`.
+## `leitor.py` — CSV e agrupamento
 
-## Assinatura
+1. `normalizar_texto` aplica NFC e `" ".join(texto.split())`. Entrada não textual ou resultado vazio levanta `ValueError`. `carregar_turma` lê CSV UTF-8 com BOM opcional. Ignore registros sem conteúdo. Após aparar espaços de cada coluna do cabeçalho, exija esta ordem (cabeçalho ausente ou incorreto dá `ValueError`):
 
-```python
-def avaliar_aluno(
-    avaliacoes: list[dict],
-    presencas: int,
-    total_aulas: int,
-    nota_recuperacao: float | None = None,
-) -> dict:
-    ...
-```
+   ```text
+   aluno,presencas,total_aulas,faltas_abonadas,nota_recuperacao,codigo,nota,peso,obrigatoria,dias_atraso
+   ```
 
-## Especificação Correta
+2. Cada registro de dados tem dez campos. Os de presença, aulas, abonos e atraso são inteiros decimais. Abonos e atraso vazios valem zero. Nota, peso e recuperação são `float` finitos, com recuperação vazia igual a `None`. Após trim e casefold, obrigatória aceita `true/1/sim` ou `false/0/nao/não/vazio`. Formato inválido levanta `ValueError`.
+3. Agrupe pelo nome normalizado em casefold, mantendo a primeira grafia normalizada e a ordem de chegada dos alunos e avaliações. Metadados (presenças, aulas, abonos, recuperação) devem coincidir após conversão. Normalize também códigos e rejeite repetidos pelo casefold dentro de um aluno. Retorne a lista de dicionários com `aluno, presencas, total_aulas, faltas_abonadas, nota_recuperacao, avaliacoes`. Cada avaliação tem `codigo, nota, peso, obrigatoria, dias_atraso`. Só cabeçalho retorna `[]`.
 
-### Validação de entradas (levantar `ValueError` em qualquer violação)
-- `avaliacoes`: lista não vazia de dicionários, cada um com `"nota"` e `"peso"`.
-  - `"nota"` deve ser numérico (`int | float`, não `bool`) no intervalo `[0, 10]`.
-  - `"peso"` deve ser numérico (`int | float`, não `bool`) e `>= 0`.
-  - A soma dos pesos de todas as avaliações deve ser estritamente `> 0`.
-- `total_aulas`: inteiro (`int`, não `bool`) estritamente `> 0`.
-- `presencas`: inteiro (`int`, não `bool`) no intervalo `[0, total_aulas]`.
-- `nota_recuperacao`: `None` ou número (`int | float`, não `bool`) no intervalo `[0, 10]`.
+## `boletim.py` — avaliação individual
 
-### Cálculos e arredondamento
-Use aritmética decimal exata (`Decimal`) com arredondamento **metade para cima (`ROUND_HALF_UP`)**, evitando o arredondamento bancário padrão do Python e imprecisões binárias de `float`:
-1. **`frequencia`**: `(presencas / total_aulas) * 100`, arredondada para **2 casas decimais** (`ROUND_HALF_UP`).
-2. **`media_inicial`**: média ponderada `sum(nota * peso) / sum(peso)`, arredondada para **1 casa decimal** (`ROUND_HALF_UP`). Exemplo: `6.95 -> 7.0`, `5.95 -> 6.0`.
-3. **Regra da recuperação (`media_final`)**:
-   - Se `nota_recuperacao is None`, ou se `frequencia < 75.0`, ou se `media_inicial >= 7.0` (aluno já aprovado diretamente), a recuperação não é aplicada e `media_final = media_inicial`.
-   - Caso contrário (`frequencia >= 75.0` e `media_inicial < 7.0` e `nota_recuperacao is not None`):
-     - Considere apenas avaliações com `peso > 0`.
-     - Escolha a avaliação de **menor `nota`**. Em caso de empate na menor nota, escolha a de **maior `peso`** (mais benéfica ao aluno).
-     - Substitua essa única avaliação por `nota_recuperacao` **somente se** `nota_recuperacao > menor_nota` (a recuperação nunca pode diminuir a nota do aluno).
-     - Recalcule a média ponderada e arredonde para **1 casa decimal** (`ROUND_HALF_UP`) para obter `media_final`.
-4. **Imutabilidade**: não modifique a lista `avaliacoes` nem os dicionários internos.
+4. `avaliar_aluno` mantém as entradas intactas e tem custo linear nas avaliações. Exija uma lista não vazia de dicionários com nota em [0,10], peso não negativo e soma de pesos positiva. Violações levantam `ValueError`. Exija números finitos (`int` ou `float`, exceto `bool`), `total_aulas` inteiro positivo, `presencas` entre zero e total e `faltas_abonadas` entre zero e as faltas, ambos inteiros. Recuperação e teto são `None` ou notas válidas. Exija flags booleanas. Cada avaliação pode ter `obrigatoria=False`, `recuperavel=True`, `dias_atraso=0` (inteiro não negativo), `penalidade_atraso_dia=0.5` (não negativa) e `codigo=None` (se informado, normalizado e único em casefold).
+5. Use `Decimal(str(valor))` e o modo `half_up` ou `half_even`, com `ValueError` para outro modo. A nota efetiva é `max(0, nota - dias_atraso * penalidade)`, sem arredondamento. Calcule frequência real com presenças e frequência final com presenças mais abonos. Divida pelo total de aulas, multiplique por 100 e arredonde a duas casas **antes** de comparar.
+6. Se houver descarte, retire uma avaliação não obrigatória com peso positivo sem zerar a soma dos pesos. Escolha por menor nota efetiva, maior peso e menor índice. A média ponderada, antes ou após recuperação, é arredondada a uma casa e então recebe bônus de 0,5 (teto 10) se ele foi solicitado, a frequência real atingiu 95% e nenhuma avaliação restante tem atraso. Há pendência se alguma obrigatória restante tem nota efetiva abaixo de 3.
+7. Frequência abaixo de 75% dá `reprovado_falta`. Caso contrário, média inicial de pelo menos 7 sem pendência dá `aprovado`. Sem nota de recuperação, os demais ficam em `recuperacao` se a média inicial atingir 5 e em `reprovado_nota` se não atingir.
+8. Nos demais casos com nota de recuperação, escolha uma pendência obrigatória recuperável (mesmo peso zero) ou, **sem pendências**, uma avaliação recuperável com peso positivo. Use a ordem do descarte. Substitua somente se a nova nota superar a efetiva, sem reaplicar atraso. Aplique o teto à média recalculada (arredonde o teto a uma casa), sem reduzir abaixo da inicial. Sem substituição, mantenha a média inicial. Média final de pelo menos 6 sem pendência final dá `aprovado_recuperacao`, senão `reprovado_nota`. Retorne `media_inicial, media_final, frequencia` (floats), `situacao` e os booleanos `bonus_aplicado, recuperacao_aplicada` (este indica substituição).
 
-### Situação final (`"situacao"`) — ordem de precedência
-1. Se `frequencia < 75.0`: `"reprovado_falta"` (mesmo que a nota seja alta ou haja nota de recuperação). Note que `frequencia == 75.0` **não** reprova por falta.
-2. Senão, se `media_inicial >= 7.0`: `"aprovado"`.
-3. Senão, se `nota_recuperacao is None`:
-   - Se `media_inicial >= 5.0`: `"recuperacao"`.
-   - Caso contrário (`media_inicial < 5.0`): `"reprovado_nota"`.
-4. Senão (`nota_recuperacao` informada e aluno não aprovado direto nem reprovado por falta):
-   - Se `media_final >= 6.0`: `"aprovado_recuperacao"`.
-   - Caso contrário: `"reprovado_nota"`.
+## `fechamento.py` — relatório e CLI
 
-### Retorno
-Dicionário com as chaves:
-- `"media_inicial"`: `float`
-- `"media_final"`: `float`
-- `"frequencia"`: `float`
-- `"situacao"`: `str`
-
-## Arquivo a entregar
-- `boletim.py` corrigido na raiz do diretório de trabalho.
+9. `fechar_turma` valida o modo mesmo sem alunos e passa as opções ao motor. Retorne `{"alunos": [...], "resumo": {...}}`. Junte `aluno` a cada resultado e ordene por média final e frequência decrescentes, depois por `(aluno.casefold(), aluno)` crescente. No resumo, inclua `total_alunos`, `contagem_situacoes` com as cinco chaves, `media_turma` (média das finais) e `taxa_aprovacao` (percentual de aprovados diretos ou por recuperação), ambas a duas casas no modo escolhido ou `None` se vazio. `destaque` é o primeiro aprovado com o mesmo ranking, mas inserindo bônus verdadeiro antes do desempate por nome. Sem eleito, use `None`.
+10. `python fechamento.py arquivo.csv [--descartar-menor] [--bonus] [--teto-recuperacao FLOAT] [--arredondamento half_up|half_even] [--saida ARQUIVO.json]`. A CLI retorna 0 e imprime JSON UTF-8 com caracteres não ASCII preservados ou grava em `--saida` com stdout vazio. `ValueError` ou `OSError` produz diagnóstico em stderr e saída 1.

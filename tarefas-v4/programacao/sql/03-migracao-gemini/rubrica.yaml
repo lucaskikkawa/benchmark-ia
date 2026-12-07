@@ -1,26 +1,26 @@
 itens:
+- id: separacao_responsabilidades
+  criterio: separacao_responsabilidades
+  0: "Mistura DDL, carga de dados, triggers e views no mesmo arquivo ou exige ordem diferente da especificada."
+  1: "Separa os 4 arquivos, mas vaza responsabilidades entre camadas (ex.: cria tabelas/views fora da etapa ou quebra idempotência)."
+  2: "Separação limpa e contratos respeitados entre 01_esquema_v2, 02_migrar_dados, 03_triggers_integridade e 04_views_relatorio."
 - id: legibilidade
   criterio: legibilidade
-  0: "Script confuso, sem indentação ou difícil de acompanhar na sequência de DDL e DML."
-  1: "Script legível na maior parte, mas com expressões de conversão repetitivas e pouco claras."
-  2: "Script bem estruturado, indentado e claro em cada fase da migração."
+  0: "Scripts confusos, sem indentação ou difíceis de acompanhar nas transformações, constraints e triggers."
+  1: "Scripts legíveis na maior parte, mas com expressões de normalização/validação repetitivas ou pouco claras."
+  2: "Scripts bem estruturados, indentados e claros em cada etapa (DDL, staging/carga, triggers e views)."
 - id: erros_bordas
   criterio: erros_bordas
-  0: "Perde dados, falha em NULL vs string vazia no telefone, arredondamento de centavos ou tabela vazia."
-  1: "Migra o caso comum, mas falha em bordas como unicidade de NULL, preço mais recente ou ON DELETE CASCADE."
-  2: "Trata com precisão todas as conversões monetárias, deduplicação de NULL, status legados, FKs e CHECKs."
+  0: "Perde dados, usa REAL para centavos, aceita preços negativos/datas inválidas ou ignora DDI +55 e regras de conflito."
+  1: "Migra o caso comum, mas falha em bordas como DDD 55 vs DDI +55, bissexto/24h, atomicidade, transições ou exclusão de cancelados."
+  2: "Trata com rigor centavos 64-bit, preços/datas inválidos, DDI +55, desempate de cliente, triggers, half-up e clientes sem pedidos."
 - id: idiomatico
   criterio: idiomatico
-  0: "Não usa transação, ignora constraints CHECK/UNIQUE/FK ou usa sintaxe incompatível com SQLite."
-  1: "Usa SQLite corretamente, mas com restrições incompletas ou DML redundante."
-  2: "Uso idiomático de transação, CTE/window function, índice único com COALESCE e constraints do SQLite."
-- id: manutenibilidade
-  criterio: manutenibilidade
-  0: "Ordem frágil de DDL/DML que viola FKs ou dificulta auditoria dos dados migrados."
-  1: "Migração funcional, mas com alguma duplicação nas transformações."
-  2: "Etapas claramente ordenadas, íntegras sob foreign_keys=ON e com view de compatibilidade limpa."
+  0: "Não usa transação em 02_migrar_dados, ignora CHECK/UNIQUE/FK/triggers ou faz UPDATE correlacionado O(N²) sem índice."
+  1: "Usa SQLite corretamente, mas com restrições, idempotência, triggers ou indexação incompletos."
+  2: "Uso idiomático de SQLite 3.46: transação atômica, CTE/window functions, CHECK com datetime IS, índices, CASCADE/RESTRICT e RAISE(ABORT)."
 - id: documentacao_instrucoes
   criterio: documentacao_instrucoes
-  0: "Mantém pedidos_v1, altera nomes de tabelas/colunas ou omite vw_resumo_pedidos."
-  1: "Cumpre quase todo o esquema v2, mas diverge em nomes de colunas ou IDs preservados."
-  2: "Cumpre integralmente o esquema v2, preservação de IDs, remoção do legado e view especificados."
+  0: "Mantém pedidos_v1 após migração, altera nomes de arquivos/tabelas/colunas ou omite triggers ou alguma view."
+  1: "Cumpre quase todo o contrato v2, mas diverge nas colunas das views, na máquina de estados, na imutabilidade ou nos IDs preservados."
+  2: "Cumpre integralmente os 4 arquivos, esquema v2, validações atômicas, triggers e ambas as views com colunas e regras exatas."

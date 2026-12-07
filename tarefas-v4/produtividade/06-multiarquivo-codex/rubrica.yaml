@@ -1,14 +1,14 @@
 itens:
-- id: legibilidade
-  criterio: Divisão entre os módulos
-  0: Concentra toda a operação em um arquivo.
-  1: Respeita os arquivos com lógica repetida.
-  2: Cada módulo implementa o contrato próprio e planejar os compõe.
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Libera provisoriamente todas as retenções, aplica os pedidos em ordem e publica os dois retratos apenas juntos.
 - id: erros_bordas
-  criterio: Pedido recusado preserva o índice
-  0: Falta de saldo consome estoque.
-  1: Evita mutação em um dos casos de recusa.
-  2: SKU ausente ou saldo insuficiente preserva o índice integralmente.
+  criterio: "Elegibilidade e atomicidade"
+  0: "Consome lotes inelegíveis ou altera saldo na recusa."
+  1: "Cobre filtros ou indivisibilidade com lacunas."
+  2: "Aplica filtros e consumo indivisível em ambos os modos e preserva o índice em recusas."
 - id: idiomatico
   criterio: Representação e ordenação dos lotes
   0: Perde lotes ou usa uma ordem incorreta.

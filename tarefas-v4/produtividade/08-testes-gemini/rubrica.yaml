@@ -1,26 +1,26 @@
 itens:
+- id: separacao_modular_juncoes
+  criterio: separacao_responsabilidades_e_juncoes
+  0: "Concentra tudo num único arquivo ou ignora os contratos intermediários entre validacao, classificador e fila."
+  1: "Separa os testes nos 3 arquivos, mas cobre apenas comportamento isolado ou deixa de validar contratos de junção (Decimal exato, propagação/conversão de erros, chaves internas vs públicas)."
+  2: "Separa claramente testes por etapa (com entradas fixas) e testes de integração/junção nos 3 arquivos, verificando formato intermediário Decimal, propagação/conversão de exceções e interação entre camadas."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Testa apenas caminhos felizes, deixando fronteiras numéricas, datas, arredondamento e validações sem cobertura."
+  1: "Cobre parte das fronteiras, mas deixa escapar ROUND_HALF_UP, choque exato vs arredondado, bissexto 29/02, ID NFC/casefold ou interação espera/modificadores."
+  2: "Cobre rigorosamente todas as fronteiras exatas, precedências, ROUND_HALF_UP, choque exato, bissexto 29/02, NFC/casefold, escalonamento pós-modificadores, imutabilidade e validações."
 - id: legibilidade
   criterio: legibilidade
   0: "Testes desorganizados, nomes genéricos e difíceis de entender o que verificam."
   1: "Testes legíveis, mas com alguma repetição excessiva ou nomes pouco descritivos."
-  2: "Suíte bem organizada, helpers/fixtures claros e nomes de teste expressivos."
-- id: erros_bordas
-  criterio: erros_bordas
-  0: "Testa apenas caminhos felizes, deixando fronteiras numéricas e validações sem cobertura."
-  1: "Cobre parte das fronteiras e exceções, mas deixa passar off-by-one ou modificador de idade."
-  2: "Cobre rigorosamente todas as fronteiras exatas, precedências, flags, imutabilidade e validações."
+  2: "Suíte bem organizada nos 3 módulos de teste, helpers/fixtures claros e nomes expressivos."
 - id: idiomatico
   criterio: idiomatico
   0: "Não usa recursos do pytest adequadamente ou escreve asserts frágeis."
-  1: "Uso básico correto de pytest, com oportunidades de parametrização ou limpeza."
-  2: "Uso idiomático de pytest (raises, parametrize ou helpers limpos) e asserts diretos e precisos."
-- id: manutenibilidade
-  criterio: manutenibilidade
-  0: "Testes fortemente acoplados entre si, com estado compartilhado ou difíceis de estender."
-  1: "Testes independentes, mas com duplicação significativa na construção dos dados."
-  2: "Testes isolados, fábrica/fixture limpa para dados de paciente e fácil manutenção."
+  1: "Uso básico correto de pytest, com oportunidades de limpeza ou verificação mais precisa das exceções."
+  2: "Uso idiomático de pytest (raises com tipo exato de exceção, helpers limpos, seed fixa) e asserts diretos e determinísticos."
 - id: documentacao_instrucoes
   criterio: documentacao_instrucoes
-  0: "Coloca testes fora de tests/, altera triagem.py ou descumpre regras do enunciado."
-  1: "Segue a estrutura solicitada, mas omite cobertura de alguns requisitos explícitos."
-  2: "Entrega a suíte em tests/ sem alterar triagem.py, cobrindo todo o contrato especificado."
+  0: "Coloca testes fora de tests/, altera módulos originais ou descumpre regras do enunciado."
+  1: "Segue a estrutura em tests/, mas omite algum arquivo esperado ou deixa testes falhando no código original."
+  2: "Entrega tests/test_validacao.py, tests/test_classificador.py e tests/test_fila.py sem alterar os módulos originais, passando 100% no original e matando todos os mutantes."

@@ -4,9 +4,14 @@ linguagem: python
 autor: gemini
 revisor: codex
 revisao: "retirado mínimo de caracteres e núcleo validado para orçamento curto e referência sem arredondamento por disciplina"
+endurecimento_v4b: "validações de entrada e nomes duplicados casefold, restrições horas_min/horas_max com redistribuição e horas_nao_alocadas, campo congelada com conflitos explícitos, ordenação determinística (-horas, nome)"
+endurecimento_v4c: "quantização Decimal exata (casas_decimais 0..4, ROUND_HALF_UP no orçamento) com conservação zero-deriva e maiores restos com desempate multi-chave, normalização Unicode NFC/espaços, precedência estrita TypeError antes de ValueError, imutabilidade em erro e teste de escala em subprocesso"
+mini_projeto: "validacao.py (validação 2 fases/NFC/Decimal) -> alocador.py (water-filling + maiores restos) -> planejador.py (prioridade/ordenação/orquestração) + SUPOSICOES.md"
 timeout_min: 5
 imagem: bench-v4-python
 comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
-arquivos_solucao: [planejador.py, SUPOSICOES.md]
+arquivos_solucao: [validacao.py, alocador.py, planejador.py, SUPOSICOES.md]
 inicial_deve_falhar: true
-n_testes: 11
+n_testes: 22
+revisao_v4e: "Revisão parcial — cotas simétricas pendentes"
+revisao_v4g: "Enunciado condensado, preservação da liberdade sobre campos extras e folga na escala"

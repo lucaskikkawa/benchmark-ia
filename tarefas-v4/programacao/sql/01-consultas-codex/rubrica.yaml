@@ -1,14 +1,14 @@
 itens:
-- id: legibilidade
-  criterio: Etapas e granularidade da consulta
-  0: Mistura receita por item com totais mensais.
-  1: A granularidade fica clara em parte da consulta.
-  2: Separa receita por pedido, agregação mensal e classificação.
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Cada etapa funciona isoladamente, com o contrato especificado até a saída final.
 - id: erros_bordas
-  criterio: Pedidos sem itens e status
-  0: Conta pedidos indevidos ou perde pedidos sem itens.
-  1: Cobre apenas um dos casos.
-  2: Filtra status pago e conta pedidos sem itens com receita zero.
+  criterio: "Receita líquida e classificação"
+  0: "Duplica itens ou mistura ajustes entre pedidos."
+  1: "Calcula a receita mas perde uma das condições."
+  2: "Agrega separadamente, aplica os dois pisos e classifica pela receita líquida sem duplicar pedidos."
 - id: idiomatico
   criterio: Agregação e classificação SQL
   0: Não resolve agregação ou empates.

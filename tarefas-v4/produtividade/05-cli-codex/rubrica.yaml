@@ -1,14 +1,14 @@
 itens:
-- id: legibilidade
-  criterio: 'Clareza da CLI'
-  0: 'Parsing e regras ficam entrelaçados.'
-  1: 'Há alguma separação com responsabilidades duplicadas.'
-  2: 'Parsing, leitura e emissão têm responsabilidades distintas.'
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Cada etapa funciona isoladamente, com o contrato especificado até a saída final.
 - id: erros_bordas
-  criterio: 'Erros sem saída parcial'
-  0: 'Erros retornam sucesso ou deixam saída parcial.'
-  1: 'Trata alguns erros no fluxo.'
-  2: 'Valida a entrada inteira antes de emitir e relata falhas com status 2.'
+  criterio: "CSV, validação e alocação"
+  0: "Emite CSV inválido, antes de validar ou acima do orçamento."
+  1: "Valida entrada ou compra com lacunas."
+  2: "Valida todas as linhas e aloca múltiplos apenas a SKUs elegíveis, com CSV correto."
 - id: idiomatico
   criterio: 'Uso dos recursos padrão de CLI e CSV'
   0: 'Trata argumentos e aspas com cortes manuais frágeis.'

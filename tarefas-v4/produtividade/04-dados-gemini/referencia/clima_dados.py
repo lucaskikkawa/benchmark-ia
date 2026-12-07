@@ -1,160 +1,63 @@
-import csv
-from datetime import datetime
 import json
-import math
-import re
 
-_TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z?$")
+from analise import agregar_metricas, detectar_alertas
+from ingestao import carregar_estacoes, ingerir_leituras
+
+_MODOS = frozenset({"half_up", "half_even"})
+_CHAVES_REL = frozenset({
+    "total_validas", "descartados", "ignorados_inativa",
+    "duplicados_substituidos", "estacoes", "por_regiao", "alertas",
+})
 
 
-def _parse_float_finito(texto: str) -> float | None:
-    if not texto:
-        return None
+class ErroPipeline(Exception):
+    """Erro estruturado indicando a etapa do pipeline onde a falha ocorreu."""
+
+    def __init__(self, etapa: str, mensagem: str) -> None:
+        super().__init__(f"[{etapa}] {mensagem}")
+        self.etapa = etapa
+
+
+def exportar_relatorio(relatorio: dict, caminho_saida_json: str) -> None:
+    """Valida as 7 chaves do relatório final e grava JSON UTF-8 formatado."""
+    if not isinstance(relatorio, dict) or set(relatorio.keys()) != _CHAVES_REL:
+        raise ErroPipeline("exportacao", "Relatório deve conter exatamente as 7 chaves esperadas")
+    if not isinstance(caminho_saida_json, str) or not caminho_saida_json.strip():
+        raise ErroPipeline("exportacao", "Caminho de saída inválido")
     try:
-        v = float(texto)
-    except ValueError:
-        return None
-    if not math.isfinite(v) or v == -999.0:
-        return None
-    return v
+        conteudo = json.dumps(relatorio, ensure_ascii=False, indent=2, sort_keys=True)
+        with open(caminho_saida_json, "w", encoding="utf-8") as arq:
+            arq.write(conteudo)
+    except (OSError, TypeError, ValueError) as exc:
+        raise ErroPipeline("exportacao", str(exc)) from exc
 
 
-def _parse_timestamp(texto: str) -> tuple[datetime, str] | None:
-    if not _TS_RE.match(texto):
-        return None
-    base = texto[:-1] if texto.endswith("Z") else texto
+def processar_leituras(
+    caminho_csv: str,
+    caminho_estacoes_json: str,
+    arredondamento: str = "half_up",
+    caminho_saida_json: str | None = None,
+) -> dict:
+    """Orquestra ingestão, agregação, detecção de alertas e exportação opcional."""
+    if not isinstance(arredondamento, str) or arredondamento not in _MODOS:
+        raise ErroPipeline("parametros", "arredondamento deve ser 'half_up' ou 'half_even'")
     try:
-        dt = datetime.strptime(base, "%Y-%m-%dT%H:%M:%S")
-    except ValueError:
-        return None
-    return dt, base + "Z"
+        estacoes = carregar_estacoes(caminho_estacoes_json)
+        ingerido = ingerir_leituras(caminho_csv, estacoes)
+    except (ValueError, OSError) as exc:
+        raise ErroPipeline("ingestao", str(exc)) from exc
 
+    leituras, estat = ingerido["leituras"], ingerido["estatisticas"]
+    try:
+        metricas = agregar_metricas(leituras, estacoes, arredondamento=arredondamento)
+    except (ValueError, OSError) as exc:
+        raise ErroPipeline("agregacao", str(exc)) from exc
+    try:
+        alertas = detectar_alertas(leituras, arredondamento=arredondamento)
+    except (ValueError, OSError) as exc:
+        raise ErroPipeline("alertas", str(exc)) from exc
 
-def processar_leituras(caminho_csv: str, caminho_estacoes_json: str) -> dict:
-    with open(caminho_estacoes_json, "r", encoding="utf-8") as f:
-        meta_lista = json.load(f)
-    meta_por_id = {
-        str(e["id"]): {"nome": str(e["nome"]), "regiao": str(e["regiao"])}
-        for e in meta_lista
-    }
-
-    descartados = 0
-    duplicados_substituidos = 0
-    registros: dict[tuple[str, str], tuple[datetime, float, float, float]] = {}
-
-    with open(caminho_csv, "r", encoding="utf-8-sig", newline="") as f:
-        leitor = csv.reader(f)
-        cabecalho = next(leitor, None)
-        if cabecalho is None:
-            return {
-                "total_validas": 0,
-                "descartados": 0,
-                "duplicados_substituidos": 0,
-                "estacoes": {},
-                "por_regiao": {},
-                "alertas": [],
-            }
-        for linha in leitor:
-            if len(linha) != 5:
-                descartados += 1
-                continue
-            est_id, ts_raw, temp_raw, chuva_raw, umid_raw = (c.strip() for c in linha)
-            if not est_id:
-                descartados += 1
-                continue
-            parsed_ts = _parse_timestamp(ts_raw)
-            if parsed_ts is None:
-                descartados += 1
-                continue
-            temp = _parse_float_finito(temp_raw)
-            chuva = _parse_float_finito(chuva_raw)
-            umid = _parse_float_finito(umid_raw)
-            if temp is None or chuva is None or umid is None:
-                descartados += 1
-                continue
-            if not (-90.0 <= temp <= 65.0) or chuva < 0.0 or not (0.0 <= umid <= 100.0):
-                descartados += 1
-                continue
-
-            dt, ts_norm = parsed_ts
-            chave = (est_id, ts_norm)
-            if chave in registros:
-                duplicados_substituidos += 1
-            registros[chave] = (dt, temp, chuva, umid)
-
-    por_estacao: dict[str, list[tuple[datetime, str, float, float, float]]] = {}
-    for (est_id, ts_norm), (dt, temp, chuva, umid) in registros.items():
-        por_estacao.setdefault(est_id, []).append((dt, ts_norm, temp, chuva, umid))
-
-    estacoes_out: dict[str, dict] = {}
-    regioes_acum: dict[str, dict] = {}
-    alertas: list[dict] = []
-
-    for est_id, leituras in por_estacao.items():
-        leituras.sort(key=lambda r: r[0])
-        info = meta_por_id.get(est_id, {"nome": est_id, "regiao": "desconhecida"})
-        regiao = info["regiao"]
-        n = len(leituras)
-        temps = [r[2] for r in leituras]
-        chuvas = [r[3] for r in leituras]
-        umids = [r[4] for r in leituras]
-
-        estacoes_out[est_id] = {
-            "nome": info["nome"],
-            "regiao": regiao,
-            "leituras_validas": n,
-            "temp_min": round(min(temps), 2),
-            "temp_max": round(max(temps), 2),
-            "temp_media": round(sum(temps) / n, 2),
-            "chuva_total_mm": round(sum(chuvas), 2),
-            "umidade_media": round(sum(umids) / n, 2),
-        }
-
-        reg = regioes_acum.setdefault(
-            regiao, {"estacoes": 0, "leituras": 0, "soma_temp": 0.0, "soma_chuva": 0.0}
-        )
-        reg["estacoes"] += 1
-        reg["leituras"] += n
-        reg["soma_temp"] += sum(temps)
-        reg["soma_chuva"] += sum(chuvas)
-
-        for idx, (dt, ts_norm, temp, chuva, _umid) in enumerate(leituras):
-            if chuva >= 50.0:
-                alertas.append({
-                    "estacao_id": est_id,
-                    "timestamp": ts_norm,
-                    "tipo": "chuva_intensa",
-                    "valor": round(chuva, 2),
-                })
-            if idx > 0:
-                dt_ant, _, temp_ant, _, _ = leituras[idx - 1]
-                delta_seg = (dt - dt_ant).total_seconds()
-                diff = abs(temp - temp_ant)
-                if 0 < delta_seg <= 7200 and diff > 12.0:
-                    alertas.append({
-                        "estacao_id": est_id,
-                        "timestamp": ts_norm,
-                        "tipo": "salto_termico",
-                        "valor": round(diff, 2),
-                    })
-
-    por_regiao_out = {
-        regiao: {
-            "estacoes_ativas": acc["estacoes"],
-            "leituras_validas": acc["leituras"],
-            "temp_media": round(acc["soma_temp"] / acc["leituras"], 2),
-            "chuva_total_mm": round(acc["soma_chuva"], 2),
-        }
-        for regiao, acc in regioes_acum.items()
-    }
-
-    alertas.sort(key=lambda a: (a["timestamp"], a["estacao_id"], a["tipo"]))
-
-    return {
-        "total_validas": len(registros),
-        "descartados": descartados,
-        "duplicados_substituidos": duplicados_substituidos,
-        "estacoes": estacoes_out,
-        "por_regiao": por_regiao_out,
-        "alertas": alertas,
-    }
+    relatorio = {**estat, **metricas, "alertas": alertas}
+    if caminho_saida_json is not None:
+        exportar_relatorio(relatorio, caminho_saida_json)
+    return relatorio

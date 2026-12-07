@@ -1,53 +1,90 @@
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { idValido, interpretarAlteracao, interpretarPedido, lerJson } from './entrada.ts';
+import { lerConsulta, paginar } from './estoque.ts';
+import { Registro } from './registro.ts';
+import type { Conflito, Resultado } from './registro.ts';
 
-type Pedido = { id: string; sku: string; quantidade: number };
+interface Erro {
+    status: number;
+    mensagem: string;
+}
 
-function responder(resposta: ServerResponse, status: number, corpo: object, allow?: string) {
+const erros: Record<Conflito, Erro> = {
+    ausente: { status: 404, mensagem: 'nao encontrado' },
+    duplicado: { status: 409, mensagem: 'id duplicado' },
+    divergente: { status: 409, mensagem: 'quantidade divergente' },
+    limite: { status: 422, mensagem: 'quantidade fora do limite' },
+};
+
+function responder(resposta: ServerResponse, status: number, corpo: object, allow?: string): void {
     resposta.statusCode = status;
     resposta.setHeader('Content-Type', 'application/json; charset=utf-8');
     if (allow) resposta.setHeader('Allow', allow);
     resposta.end(JSON.stringify(corpo));
 }
 
-async function lerPedido(requisicao: IncomingMessage): Promise<Pedido | undefined> {
-    const partes: Buffer[] = [];
-    for await (const parte of requisicao) partes.push(parte);
+function responderErro(resposta: ServerResponse, erro: Erro): void {
+    responder(resposta, erro.status, { erro: erro.mensagem });
+}
 
-    const dados: unknown = JSON.parse(Buffer.concat(partes).toString('utf8'));
-    if (!dados || typeof dados !== 'object' || Array.isArray(dados)) return;
-    const { id, sku, quantidade } = dados as Record<string, unknown>;
-    if (typeof id !== 'string' || !/^[A-Za-z0-9_-]+$/.test(id)) return;
-    if (typeof sku !== 'string' || !sku.trim()) return;
-    if (typeof quantidade !== 'number' || !Number.isSafeInteger(quantidade) || quantidade <= 0) return;
-    return { id, sku, quantidade };
+function responderResultado(resposta: ServerResponse, resultado: Resultado, status = 200): void {
+    if (resultado.sucesso) {
+        responder(resposta, status, resultado.pedido);
+    } else {
+        responderErro(resposta, erros[resultado.motivo]);
+    }
+}
+
+function negarMetodo(resposta: ServerResponse, allow: string): void {
+    responder(resposta, 405, { erro: 'metodo nao permitido' }, allow);
+}
+
+async function criar(requisicao: IncomingMessage, resposta: ServerResponse, registro: Registro) {
+    if (requisicao.method !== 'POST') return negarMetodo(resposta, 'POST');
+
+    const pedido = interpretarPedido(await lerJson(requisicao));
+    if (!pedido) return responder(resposta, 400, { erro: 'pedido invalido' });
+
+    responderResultado(resposta, registro.criar(pedido), 201);
+}
+
+async function item(requisicao: IncomingMessage, resposta: ServerResponse, registro: Registro, id: string) {
+    switch (requisicao.method) {
+        case 'GET':
+            return responderResultado(resposta, registro.buscar(id));
+        case 'PATCH': {
+            const alteracao = interpretarAlteracao(await lerJson(requisicao));
+            if (!alteracao) return responder(resposta, 400, { erro: 'alteracao invalida' });
+            return responderResultado(resposta, registro.alterar(id, alteracao));
+        }
+        default:
+            return negarMetodo(resposta, 'GET, PATCH');
+    }
 }
 
 export function criarServidor() {
-    const pedidos = new Map<string, Pedido>();
+    const registro = new Registro();
 
     return createServer(async (requisicao, resposta) => {
-        const caminho = requisicao.url?.split('?', 1)[0];
-        const item = /^\/pedidos\/([A-Za-z0-9_-]+)$/.exec(caminho ?? '');
-        if (caminho !== '/pedidos' && !item) {
-            return responder(resposta, 404, { erro: 'nao encontrado' });
+        const alvo = requisicao.url ?? '';
+        const separador = alvo.indexOf('?');
+        const caminho = separador < 0 ? alvo : alvo.slice(0, separador);
+
+        if (caminho === '/estoque') {
+            if (requisicao.method !== 'GET') return negarMetodo(resposta, 'GET');
+            const query = separador < 0 ? '' : alvo.slice(separador + 1);
+            const consulta = lerConsulta(new URLSearchParams(query));
+            if (!consulta) return responder(resposta, 400, { erro: 'consulta invalida' });
+            return responder(resposta, 200, paginar(registro.ativos(), consulta));
         }
 
-        const permitido = item ? 'GET' : 'POST';
-        if (requisicao.method !== permitido) {
-            return responder(resposta, 405, { erro: 'metodo nao permitido' }, permitido);
-        }
-        if (item) {
-            const pedido = pedidos.get(item[1]);
-            return pedido
-                ? responder(resposta, 200, pedido)
-                : responder(resposta, 404, { erro: 'nao encontrado' });
+        if (caminho === '/pedidos') return criar(requisicao, resposta, registro);
+        if (caminho.startsWith('/pedidos/')) {
+            const id = caminho.slice('/pedidos/'.length);
+            if (idValido(id)) return item(requisicao, resposta, registro, id);
         }
 
-        const pedido = await lerPedido(requisicao).catch(() => undefined);
-        if (!pedido) return responder(resposta, 400, { erro: 'pedido invalido' });
-        if (pedidos.has(pedido.id)) return responder(resposta, 409, { erro: 'id duplicado' });
-        pedidos.set(pedido.id, pedido);
-        return responder(resposta, 201, pedido);
+        responderErro(resposta, erros.ausente);
     });
 }

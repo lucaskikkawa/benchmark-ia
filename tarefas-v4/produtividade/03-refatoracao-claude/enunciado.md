@@ -1,56 +1,30 @@
-# Tarefa: refatorar o cálculo de tarifas do bilhete único
+# Tarefa: refatorar o bilhete único em módulos (mini-projeto Python)
 
-O arquivo `tarifas.py` (no diretório de trabalho) tem a função `gerar_relatorio(viagens)`, que
-calcula quanto cada cartão de transporte pagou num dia e devolve um relatório em texto. Ela
-funciona, mas é difícil de ler (listas com índices mágicos, valores repetidos, if/elif longos).
+`bilhete.py` (no diretório de trabalho) é um script monolítico que lê um CSV de viagens do dia, calcula as
+tarifas e imprime um relatório. Funciona, mas é ilegível (listas com índices mágicos, valores
+repetidos). **Refatore em 4 módulos**, mantendo exatamente o comportamento observável da linha de
+comando (stdout caractere a caractere e código de saída) para qualquer entrada:
+`viagens.py` (leitura) → `tarifacao.py` (regras) → `relatorio.py` (saída) → `bilhete.py` (só orquestra:
+`main(argv) -> int`, sem regra de negócio). Só biblioteca padrão. Os testes comparam a sua CLI com a
+original em muitas entradas e testam cada módulo isoladamente com os contratos abaixo.
 
-**Refatore `tarifas.py`** mantendo exatamente o mesmo comportamento observável de
-`gerar_relatorio` para qualquer entrada: mesma string retornada (caractere a caractere) e, nas
-entradas inválidas, o mesmo tipo de exceção. A lista `viagens` e os dicts não devem ser
-modificados. Os testes comparam a sua versão com a original em muitas entradas.
+## Comportamento atual (preservar)
+`python bilhete.py VIAGENS.csv [--cartao C] [--formato texto|csv] [--bloqueados ARQ] [--acumulado ARQ] [--saida-acumulado ARQ]`
+- CSV UTF-8 (BOM opcional), `;`, cabeçalho com `cartao`, `tipo`, `modo`, `horario` em qualquer ordem (sem diferenciar maiúsculas; extras ignoradas). Linhas em branco são puladas.
+- Linha **rejeitada** (guarda o número 1-based; cabeçalho = 1): campo faltando, cartão vazio, horário fora de `HH:MM` (00:00–23:59, dígitos ASCII), modo fora de `onibus/metro/trem`, tipo fora de `comum/estudante/idoso`, cartão bloqueado ou **duplicata** (mesmos cartão, modo e minuto de uma viagem já aceita). Cartão sem espaços nas pontas e em maiúsculas; tipo/modo em minúsculas. `--bloqueados`: um cartão por linha (normalizado).
+- **Preço base**: ônibus 500, metrô 550, trem 550 (centavos); no **pico** (06:00–08:59 e 17:00–19:59) +10% com acréscimo arredondado para cima; na **madrugada** (00:00–04:59) −20% com desconto arredondado para baixo.
+- **Integração**, na ordem do arquivo, por cartão: se há viagem cheia anterior, a atual ocorre até 120 min depois dela (diferença `<= 120`, pode ser negativa), houve menos de 2 integrações desde ela e o modo é diferente do da última viagem do cartão → paga `max(0, base atual − base da cheia)`. Senão vira a nova cheia.
+- Depois, **tipo**: estudante paga metade (divisão inteira), idoso 0. Depois, **teto diário** de 2000 por cartão: paga só o que falta (as seguintes pagam 0), mas a viagem conta e atualiza a integração.
+- `--acumulado ARQ` (o que cada cartão já pagou em processamentos anteriores do dia): 1ª linha é cabeçalho (ignorada), linhas em branco puladas, demais `cartao;pago` (exatamente 2 campos; cartão normalizado e não vazio; pago inteiro ≥ 0 só com dígitos ASCII, espaços nas pontas ignorados; cartão repetido **soma**); linha inválida → código 2. Esse valor entra no acumulado do **teto** do cartão (com 1800 antes, só 200 cabem hoje), mas não no total do relatório nem na economia.
+- `--saida-acumulado ARQ`: grava `cartao;pago` + uma linha por cartão presente no acumulado de entrada **ou** com viagem aceita (ordem crescente), com acumulado anterior + total pago neste processamento, **sem** aplicar `--cartao`; cada linha termina em `\n`. Grava também com código 1; com código 2 não grava. Assim a saída de um processamento serve de `--acumulado` para o seguinte.
+- `cheio` de uma viagem = preço base com o tipo aplicado (sem integração nem teto); **economia** do cartão = soma dos `cheio` − total pago.
+- `--cartao C` filtra a saída a um cartão (normalizado) **depois** de calcular tudo.
+- Texto: por cartão em ordem crescente `"<cartao>: R$ <r>,<cc> (<n> viagens, <k> integrações, economia R$ <r>,<cc>)"` (`isento` no lugar do valor se o total for 0); `"TOTAL: R$ <r>,<cc>"`; se houver cobranças, `"MODOS: <modo> R$ <r>,<cc>; ..."` (modos em ordem crescente); se houver rejeitadas, `"REJEITADAS: linhas 3, 7"`.
+- CSV: `cartao;total;viagens;integracoes;economia` + uma linha por cartão (centavos inteiros).
+- Código de saída: 0; **1** se houve rejeitadas (o relatório sai igual); **2** com arquivo que não abre ou cabeçalho sem coluna obrigatória (mensagem no stderr, nada no stdout).
 
-## Entrada
-
-`viagens` é uma lista de dicts, na ordem em que as viagens aconteceram:
-
-```python
-{"cartao": "A1", "tipo": "estudante", "modo": "metro", "minuto": 455}
-```
-
-(`minuto` = minutos desde 0h; `tipo` ∈ comum/estudante/idoso; `modo` ∈ onibus/metro/trem.)
-
-## Regras atuais (preservar)
-
-- Preço base: ônibus 500 centavos, metrô 550, trem 550. Modo desconhecido → `ValueError`.
-- Integração: se o cartão já pagou uma viagem "cheia" e a viagem atual acontece até
-  120 minutos depois dela (diferença `<= 120`), e ainda não houve 2 integrações desde essa viagem
-  cheia, a viagem atual é uma integração e paga só a diferença `preço base atual − preço base da
-  viagem cheia` (nunca negativa). Caso contrário, a viagem atual passa a ser a nova viagem cheia.
-- Depois disso aplica-se o tipo: estudante paga metade (divisão inteira), idoso paga 0, comum
-  paga o valor; tipo desconhecido → `ValueError`.
-- Relatório: uma linha por cartão em ordem crescente, `"<cartao>: R$ <reais>,<centavos> (<n> viagens)"`,
-  e uma linha final `"TOTAL: R$ <reais>,<centavos>"`, unidas por `"\n"`.
-
-## Estrutura exigida
-
-Além de `gerar_relatorio(viagens: list[dict]) -> str`, o módulo deve expor:
-
-```python
-TARIFAS: dict[str, int]      # {"onibus": 500, "metro": 550, "trem": 550}
-JANELA_INTEGRACAO = 120      # minutos
-MAX_INTEGRACOES = 2
-
-def preco_base(modo: str) -> int:
-    """Preço do modo em centavos, lido de TARIFAS. ValueError se o modo não existe."""
-
-def aplicar_tipo(valor: int, tipo: str) -> int:
-    """Valor a pagar pelo tipo de cartão (comum, estudante, idoso). ValueError se desconhecido."""
-
-def formatar_reais(centavos: int) -> str:
-    """Ex.: 1205 -> 'R$ 12,05'; 0 -> 'R$ 0,00' (centavos >= 0)."""
-```
-
-`gerar_relatorio` deve usar essas funções (buscando-as no escopo do módulo, sem duplicar a
-lógica) e as constantes devem ser consultadas no momento da chamada: alterar
-`tarifas.TARIFAS`, `tarifas.JANELA_INTEGRACAO` ou `tarifas.MAX_INTEGRACOES` muda o resultado.
-Use apenas a biblioteca padrão.
+## Contratos exigidos
+- `viagens.py`: `normalizar_cartao(s) -> str`; `horario_para_minuto("07:35") -> 455` (espaços nas pontas ignorados; `ValueError` se inválido); `ler_bloqueados(linhas) -> set[str]`; `ler_acumulado(linhas) -> dict[str, int]` (`ValueError` se alguma linha for inválida); `ler_viagens(linhas, modos_validos, tipos_validos, bloqueados=frozenset()) -> (viagens, rejeitadas)`, com `viagens` = lista de `{"cartao", "tipo", "modo", "minuto"}` já normalizados e `rejeitadas` = lista de números de linha; cabeçalho inválido → `ValueError`.
+- `tarifacao.py`: constantes `TARIFAS = {"onibus": 500, "metro": 550, "trem": 550}`, `FATOR_TIPO = {"comum": (1, 1), "estudante": (1, 2), "idoso": (0, 1)}` (valor × num // den), `JANELA_INTEGRACAO = 120`, `MAX_INTEGRACOES = 2`, `TETO_DIARIO = 2000`; `preco_base(modo, minuto) -> int` (`ValueError` se modo desconhecido); `aplicar_tipo(valor, tipo) -> int` (`ValueError` se desconhecido); `aplicar_teto(acumulado, valor) -> int` (nunca negativo); `tarifar(viagens, pago_antes=None) -> list[dict]`: uma cobrança por viagem, mesma ordem, `{"cartao", "minuto", "modo", "valor", "cheio", "integracao": bool}`, sem modificar as entradas; `pago_antes` = `{cartao normalizado: centavos}` do acumulado (ausente = 0). As constantes são consultadas **no momento da chamada** (alterar `tarifacao.TETO_DIARIO` etc. muda o resultado).
+- `relatorio.py`: `formatar_reais(1205) -> "R$ 12,05"` (sem separador de milhar); `resumir(cobrancas) -> {cartao: {"total", "viagens", "integracoes", "economia"}}`; `totais_por_modo(cobrancas) -> {modo: soma}`; `gerar_relatorio(cobrancas, rejeitadas) -> str` (as linhas do texto unidas por `"\n"`, sem `"\n"` final; usa `formatar_reais` do módulo); `gerar_csv(cobrancas) -> str` (cada linha terminada em `"\n"`); `gerar_acumulado(pago_antes, cobrancas) -> str` (o conteúdo de `--saida-acumulado`).
+- `bilhete.py` usa `viagens.ler_viagens` com `tarifacao.TARIFAS`/`tarifacao.FATOR_TIPO` como válidos, `tarifacao.tarifar` e `relatorio` (acessando-os pelo módulo, p.ex. `import tarifacao`).

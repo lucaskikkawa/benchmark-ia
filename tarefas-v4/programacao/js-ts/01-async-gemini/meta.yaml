@@ -4,9 +4,14 @@ linguagem: js-ts
 autor: gemini
 revisor: codex
 revisao: "relógio falso estabilizado por turnos do event loop e contrato do pool explicitado"
+endurecimento_v4b: "prioridade FIFO, limite por grupo sem HoL blocking, backoffMaxMs, prazoGlobalMs e sinal por tentativa"
+endurecimento_v4c: "normalizacao NFC/casefold, desempate 4 chaves, coalescencia chaveIdempotencia, metricas aoFinalizar, deveRetentar seguro e escala O(N log N)"
 timeout_min: 5
 imagem: bench-v4-node
 comando_teste: node --test "testes_ocultos/**/*.test.ts"
-arquivos_solucao: [coletor.ts]
+arquivos_solucao: [normalizador.ts, executor.ts, agregador.ts, coletor.ts]
 inicial_deve_falhar: true
-n_testes: 12
+n_testes: 22
+revisao_v4e: "Pendente de escopo — preservação explícita de Error"
+mini_projeto: "normalizador.ts (validação/ordenação/coalescência) -> executor.ts (retry/timeout/backoff/abort) -> agregador.ts (consolidação/métricas) -> coletor.ts (pool por grupo e prazo global)"
+revisao_v4g: "Enunciado condensado, com contratos de relógio e plano preservados"

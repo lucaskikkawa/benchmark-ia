@@ -1,26 +1,26 @@
 itens:
+- id: separacao_modulos
+  criterio: separacao_modulos
+  0: "Código concentrado em um único arquivo ou camadas fortemente acopladas (I/O em estoque.py ou regras de domínio na CLI)."
+  1: "Divide os 4 arquivos pedidos, mas mistura formatação/arredondamento com domínio ou omite validação nos contratos de junção."
+  2: "Separação limpa entre repositorio.py (normalização/persistência/CSV), estoque.py (domínio puro com checagem de junção), relatorio.py (alertas/agregação/formatação) e estoque_cli.py (orquestração e exit codes)."
 - id: legibilidade
   criterio: legibilidade
-  0: "CLI monolítica com parsing manual confuso e handlers misturados."
-  1: "Estrutura razoável, mas com funções longas misturando I/O, validação e regra de negócio."
-  2: "Separação limpa entre parser CLI, persistência, conversão de unidades e cada subcomando."
+  0: "Funções confusas, nomes obscuros ou lógica de parsing/ordenação difícil de acompanhar."
+  1: "Código legível no geral, com alguma repetição entre subcomandos individuais e processamento de lote."
+  2: "Funções coesas, nomes claros, reutilização das regras de estoque entre subcomandos e lote CSV, e fluxo direto na CLI."
 - id: erros_bordas
   criterio: erros_bordas
-  0: "Não trata códigos de saída, corrompe estoque em falhas parciais ou aceita unidades incompatíveis."
-  1: "Trata os casos comuns, mas falha em atomicidade do --baixar, ingredientes repetidos ou precedência --db/ESTOQUE_DB."
-  2: "Garante atomicidade, códigos de saída exatos (0/1/2), mensagens em stderr e validação completa."
+  0: "Não diferencia exit codes 1 e 2, corrompe estoque em falhas parciais ou falha em datas bissextas/NFC/un inteiro."
+  1: "Trata casos principais, mas falha em atomicidade do lote, idempotência, precedência uso→domínio ou validação na junção."
+  2: "Garante precedência estrita (ErroUso/2 antes de ErroDominio/1), gravação atômica, rollback em lote, idempotência por lote-id, NFC, datas civis e ROUND_HALF_UP."
 - id: idiomatico
   criterio: idiomatico
-  0: "Parsing manual frágil de sys.argv ou aritmética float com erro em conversões."
-  1: "Usa argparse e json corretamente, com pequenas oportunidades de melhoria na precisão."
-  2: "Uso idiomático de argparse com subparsers, Decimal, pathlib e encoding UTF-8 explícito."
-- id: manutenibilidade
-  criterio: manutenibilidade
-  0: "Lógica de subcomandos acoplada e difícil de estender com novas unidades ou comandos."
-  1: "Tabela de unidades e handlers parcialmente isolados."
-  2: "Conversões declarativas, exceções de domínio/uso distintas e handlers coesos."
+  0: "Parsing manual frágil de argv/CSV ou uso de float para saldos e déficits."
+  1: "Usa stdlib adequada (argparse, csv, Decimal, date), com pequenas imprecisões em BOM, gravação atômica ou escala."
+  2: "Uso idiomático de argparse, csv.DictReader (utf-8-sig/RFC 4180), unicodedata NFC, datetime.date, Decimal exato e gravação atômica única por lote."
 - id: documentacao_instrucoes
   criterio: documentacao_instrucoes
-  0: "Descumpre nomes de subcomandos, flags ou formato JSON especificado."
-  1: "Segue a maioria dos comandos, mas diverge em chaves JSON ou códigos de saída."
-  2: "Cumpre integralmente subcomandos, opções globais, formatos de saída e códigos de retorno."
+  0: "Descumpre nomes dos módulos, assinaturas públicas, subcomandos, flags ou estrutura JSON/intermediária."
+  1: "Atende a maioria da especificação, mas diverge em chaves de resumo/relatório, ordenação multi-chave ou formato intermediário."
+  2: "Cumpre integralmente todas as assinaturas, contratos intermediários, subcomandos, filtros, ordenações, resumo e códigos de saída."

@@ -26,6 +26,10 @@ public sealed class PoliticaVale : IPoliticaEstorno
 {
     public string Meio => "vale";
 
-    public long Calcular(long valorProduto, long frete, bool falhaDaLoja) =>
-        valorProduto + valorProduto / 20 + (falhaDaLoja ? frete : 0);
+    public long Calcular(long valorProduto, long frete, bool falhaDaLoja)
+    {
+        var bonus = valorProduto / 20;
+        var reembolsoDoFrete = falhaDaLoja ? frete : 0;
+        return valorProduto + bonus + reembolsoDoFrete;
+    }
 }

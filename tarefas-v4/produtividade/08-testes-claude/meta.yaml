@@ -9,4 +9,10 @@ imagem: bench-v4-python
 comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
 arquivos_solucao: [tests/test_ingressos.py]
 inicial_deve_falhar: true
-n_testes: 15
+n_testes: 24
+endurecimento_v4b: "núcleo do módulo: limite de 2 meias somado entre itens, taxa por ingresso pagante após cupom e fora do mínimo AMIGO10, cupom vazio = sem cupom, preferencia centro com desempate; 14->22 mutantes (15->23 testes)"
+revisao_v4b: "sem mudanças"
+endurecimento_v4d: "pontuação proporcional (REGRA v4d): suíte roda 1x no original com coleta por nodeid; testes que falham no original são desconsiderados e contam 1 erro (test_suite_passa_no_original); mutante morto se algum teste válido falhar; mutantes e regras inalterados; 23 testes"
+mini_projeto: "suíte para projeto de 4 módulos: precos.py -> pedidos.py (ler_itens, total_pedido) -> assentos.py (bloco livre, ocupar) -> bilheteria.py (vender: pedidos em sequência, filas, mapa novo); 23 mutantes (3 precos, 7 pedidos, 4 assentos, 9 bilheteria/junções)"
+conversao_v4g: "módulo único -> projeto de 4 módulos; mutantes por módulo (mNN__modulo__bug.py) trocados no projeto copiado; 23->24 testes (1 suíte no original + 23 mutantes; 9 de integração em bilheteria + 2 na leitura de itens que alimenta a bilheteria); pontuação proporcional da REGRA v4d mantida"
+revisao_v4g: "sem mudanças"

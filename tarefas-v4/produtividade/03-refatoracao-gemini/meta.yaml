@@ -4,9 +4,14 @@ linguagem: python
 autor: gemini
 revisor: codex
 revisao: "regra de arredondamento do total em centavos e teste do rateio"
+endurecimento_v4b: "isento_taxa com rateio proporcional do cupom pelos maiores restos, cupom com valor_minimo/teto_desconto/nao_cumulativo e categoria normalizada, couvert_por_pessoa condicional a itens ativos e pesos integrados"
+endurecimento_v4c: "normalização NFC+espaços de categorias, cupom com categorias múltiplas (mutuamente exclusivo com categoria) e min_quantidade_elegivel, pessoas_isentas_couvert, taxa_servico_sobre_couvert, criterio_desempate indice/maior_peso, arredondamento half_up/half_even e escala O(N log N) em subprocesso"
 timeout_min: 5
 imagem: bench-v4-python
 comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
-arquivos_solucao: [comanda.py]
+arquivos_solucao: [normalizacao.py, rateio.py, precificacao.py, comanda.py]
 inicial_deve_falhar: true
-n_testes: 12
+n_testes: 22
+revisao_v4e: "sem mudanças"
+mini_projeto: "normalizacao.py -> rateio.py -> precificacao.py -> comanda.py (fachada)"
+revisao_v4g: "Enunciado condensado e medição de escala limitada ao subprocesso"

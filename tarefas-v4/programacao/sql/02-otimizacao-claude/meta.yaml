@@ -7,6 +7,12 @@ revisao: "adicionado conftest.py; incluído 29/02 bissexto em test_relatorio_bor
 timeout_min: 5
 imagem: bench-v4-python
 comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
-arquivos_solucao: [indices.sql, relatorio_mensal.sql, ultimos_do_leitor.sql]
+arquivos_solucao: [indices.sql, views.sql, relatorio_mensal.sql, ultimos_do_leitor.sql, atrasados_abertos.sql, livros_populares.sql, painel.sql]
 inicial_deve_falhar: true
-n_testes: 9
+n_testes: 24
+endurecimento_v4b: "núcleo: 3ª consulta atrasados_abertos (julianday não sargável -> intervalo, índice parcial/ordem sem temp b-tree), relatório exige COVERING INDEX, no máximo 3 índices; 9->15 testes"
+revisao_v4b: "sem mudanças"
+endurecimento_v4d: "atrasados com :min_dias (atraso estritamente maior, vira intervalo date(:hoje,'-N days')), 4ª consulta livros_populares (date() na coluna, BETWEEN inclusivo, COUNT DISTINCT, COVERING INDEX dividido com o relatório no limite de 3 índices); 15->22 testes"
+mini_projeto: "indices.sql (<=3) -> views.sql (v_emprestimos, v_abertos com filtro indexável) -> 4 consultas sobre as tabelas -> painel.sql (CTEs sobre as views, filtros sargáveis que atravessam as views até os índices)"
+conversao_v4g: "4 consultas -> índices + views + 5 consultas encadeadas; 22->24 testes (6 de integração: painel sobre as views, plano/instruções/equivalência e tudo junto; 18 por etapa: índices, views e cada consulta com dados próprios)"
+revisao_v4g: "separada fixture banco_indices de banco (contém cascata de views.sql/indices.sql); _scans_proibidos aceita CTE com lista de colunas; checado uso das views por painel.sql"

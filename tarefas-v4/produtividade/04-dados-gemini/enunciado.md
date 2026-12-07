@@ -1,67 +1,57 @@
-# 04 - Processamento e Agregação de Leituras Meteorológicas
+# 04 - Pipeline de Processamento e Análise de Leituras Meteorológicas
 
-Implemente a função `processar_leituras` no arquivo `clima_dados.py` na raiz do diretório de trabalho.
+Implemente um pipeline modular de dados climáticos em **3 módulos Python** na raiz do diretório de trabalho (`ingestao.py`, `analise.py` e `clima_dados.py`), utilizando **apenas a biblioteca padrão do Python 3.13**.
 
-## Assinatura
+## Dados entre módulos
+
+Normalize nome, regiao e observacao em NFC com espaços colapsados. IDs seguem a mesma regra e upper(), sem vazio. O mapa estacoes usa ID canônico e objetos {nome: str|None, regiao: str|None, ativa: bool=True}, com campos opcionais em chamadas diretas. Leituras têm estacao_id, timestamp UTC ASCII AAAA-MM-DDTHH:MM:SSZ válido (anos 0001–9999), temp_c, chuva_mm e umidade_pct. Os três valores são Decimal finitos com temp_c em [-90,65], chuva_mm >=0 e umidade_pct em [0,100]. O par (ID,timestamp) é único. Arredonde métricas e alertas a duas casas em Decimal, devolvendo float, nos modos half_up ou half_even.
+
+## Módulo 1 — `ingestao.py`
 
 ```python
-def processar_leituras(caminho_csv: str, caminho_estacoes_json: str) -> dict:
-    ...
+def carregar_estacoes(caminho_estacoes_json: str) -> dict[str, dict]: ...
+def ingerir_leituras(caminho_csv: str, estacoes: dict[str, dict]) -> dict: ...
 ```
 
-## Especificação
+- carregar_estacoes lê lista JSON UTF-8 de objetos com id obrigatório e normalizável, ativa booleana (padrão True), nome e regiao opcionais string ou None. Nome ausente ou vazio assume ID e região assume "desconhecida". Último ID canônico vence. Estrutura ou tipo inválido gera ValueError.
+- ingerir_leituras exige mapa com IDs canônicos, objetos dict e ativa booleana quando presente (ValueError). Preserve entradas. Lê CSV RFC 4180, UTF-8 com BOM opcional, com cinco colunas da leitura mais observacao opcional, em qualquer ordem e com cabeçalho aparado. Rejeite colunas ausentes, desconhecidas ou duplicadas. Arquivo vazio devolve lista vazia e contadores zero.
+- Por linha, em ordem: descarte largura incorreta, ID vazio, timestamp inválido, campo numérico vazio, com sublinhado, vírgula, não finito, sentinela -999 ou fora da faixa, e observação após normalização e casefold igual a manutencao/manutenção ou começando por [teste]. Aceite hora estrita com dígitos ASCII e segundos, sem fuso (UTC), com Z ou ±HH:MM até ±14:00. Converta para UTC representável. Depois descarte estação inativa. Só então conte e substitua duplicata pela última válida. Retorne {leituras, estatisticas}, leituras por (estacao_id,timestamp) e contadores total_validas, descartados, ignorados_inativa, duplicados_substituidos.
 
-### 1. Arquivos de entrada
-- **`caminho_csv`**: arquivo CSV em UTF-8 (podendo conter BOM UTF-8 `\ufeff` e quebras de linha `\r\n` ou `\n`), com cabeçalho:
-  `estacao_id,timestamp,temp_c,chuva_mm,umidade_pct`
-- **`caminho_estacoes_json`**: arquivo JSON (UTF-8) contendo uma lista de metadados de estações no formato:
-  `[{"id": "EST-01", "nome": "Serra Azul", "regiao": "Sul"}, ...]`
-  Se uma leitura válida referenciar um `estacao_id` ausente do JSON, utilize `"nome": estacao_id` e `"regiao": "desconhecida"`.
+## Módulo 2 — `analise.py`
 
-### 2. Limpeza, validação e deduplicação
-Para cada linha de dados do CSV:
-1. Remova espaços extras nas extremidades dos campos (`strip()`).
-2. **Descarte a linha** (incrementando `"descartados"`) se ocorrer qualquer uma das condições:
-   - Número de colunas diferente de 5 (campos faltando ou sobrando).
-   - `estacao_id` vazio ou `timestamp` vazio/inválido. Os formatos de timestamp aceitos são `YYYY-MM-DDTHH:MM:SSZ` ou `YYYY-MM-DDTHH:MM:SS` (ambos interpretados em UTC e normalizados na saída para `YYYY-MM-DDTHH:MM:SSZ`).
-   - Qualquer campo numérico (`temp_c`, `chuva_mm`, `umidade_pct`) não conversível para `float` finito (ex.: `""`, `"NA"`, `"null"`, `"NaN"`, `"inf"`).
-   - Valor sentinela `-999` / `-999.0` em qualquer um dos três campos numéricos.
-   - Valores fisicamente inválidos: `temp_c < -90.0` ou `temp_c > 65.0`; `chuva_mm < 0.0`; `umidade_pct < 0.0` ou `umidade_pct > 100.0`.
-3. **Deduplicação**: se houver múltiplas linhas **válidas** com a mesma chave `(estacao_id, timestamp_normalizado)`, mantenha **a última linha válida** na ordem do arquivo e incremente `"duplicados_substituidos"` para cada substituição. Linhas inválidas nunca substituem uma leitura válida anterior.
-
-### 3. Agregações e alertas
-Todos os cálculos abaixo são feitos sobre o conjunto final de leituras válidas após a deduplicação:
-1. **`"estacoes"`**: dicionário indexado por `estacao_id` contendo apenas estações com pelo menos 1 leitura válida:
-   - `"nome"` (`str`)
-   - `"regiao"` (`str`)
-   - `"leituras_validas"` (`int`)
-   - `"temp_min"` (`float`, arredondado para 2 casas decimais)
-   - `"temp_max"` (`float`, arredondado para 2 casas decimais)
-   - `"temp_media"` (`float`, arredondado para 2 casas decimais)
-   - `"chuva_total_mm"` (`float`, arredondado para 2 casas decimais)
-   - `"umidade_media"` (`float`, arredondado para 2 casas decimais)
-2. **`"por_regiao"`**: dicionário indexado por `regiao` (apenas regiões com ao menos 1 leitura válida):
-   - `"estacoes_ativas"` (`int`): quantidade de estações distintas com leituras válidas naquela região.
-   - `"leituras_validas"` (`int`): total de leituras válidas na região.
-   - `"temp_media"` (`float`): média de `temp_c` sobre todas as leituras válidas da região (arredondada para 2 casas decimais).
-   - `"chuva_total_mm"` (`float`): soma de `chuva_mm` de todas as leituras válidas da região (arredondada para 2 casas decimais).
-3. **`"alertas"`**: lista de dicionários ordenada por `(timestamp, estacao_id, tipo)`:
-   - **`"chuva_intensa"`**: para cada leitura válida com `chuva_mm >= 50.0`:
-     `{"estacao_id": str, "timestamp": str, "tipo": "chuva_intensa", "valor": round(chuva_mm, 2)}`
-   - **`"salto_termico"`**: ordene cronologicamente as leituras válidas de cada estação. Para cada par consecutivo `(anterior, atual)`, se o intervalo entre elas for `<= 7200` segundos (2 horas, inclusive) e `abs(atual.temp_c - anterior.temp_c) > 12.0`:
-     `{"estacao_id": str, "timestamp": atual.timestamp, "tipo": "salto_termico", "valor": round(abs(atual.temp_c - anterior.temp_c), 2)}`
-
-### 4. Retorno
 ```python
-{
-    "total_validas": int,
-    "descartados": int,
-    "duplicados_substituidos": int,
-    "estacoes": { ... },
-    "por_regiao": { ... },
-    "alertas": [ ... ],
-}
+def detectar_alertas(leituras: list[dict], arredondamento: str = "half_up") -> list[dict]: ...
+def agregar_metricas(leituras: list[dict], estacoes: dict[str, dict], arredondamento: str = "half_up") -> dict: ...
 ```
 
-## Arquivo a entregar
-- `clima_dados.py` na raiz do diretório de trabalho.
+Ambas as funções validam `arredondamento` e todas as 4 invariantes do contrato intermediário de `leituras`, levantando `ValueError` em qualquer violação, e **não modificam** as estruturas recebidas.
+
+1. **`detectar_alertas`**: aceita `leituras` mesmo fora de ordem cronológica e opera em **`O(N log N)`** (use janela deslizante incremental para 24h). Retorna lista de `{"estacao_id", "timestamp", "tipo", "valor"}` ordenada por `(timestamp, estacao_id, tipo)` com 4 tipos (comparações exatas em `Decimal`, `"valor"` `float` com 2 casas):
+   - **`"chuva_intensa"`**: `chuva_mm >= 50.0`, `"valor"` = `arredondar(chuva_mm, 2)`.
+   - **`"chuva_acumulada_24h"`**: na série cronológica UTC de cada estação, soma `chuva_mm` na janela fechada `[dt[i] - 86400s, dt[i]]` (`0 <= dt[i] - dt[j] <= 86400` s). Se `soma_24h >= 100.0`, emite alerta em `ts[i]` com `"valor"` = `arredondar(soma_24h, 2)`.
+   - **`"salto_termico"`**: para par consecutivo `(i-1, i)` com `0 < dt[i] - dt[i-1] <= 7200` s e `abs(temp[i] - temp[i-1]) > 12.0`: `ts[i]`, `"valor"` = `arredondar(abs(diff), 2)`.
+   - **`"onda_calor"`**: para `i >= 2` com `temp_c >= 35.0` em `(i-2, i-1, i)` e ambos intervalos adjacentes `0 < d <= 7200` s: `ts[i]`, `"valor"` = `arredondar((t[i-2]+t[i-1]+t[i])/3, 2)`.
+2. **`agregar_metricas`**: valida também `estacoes` (`dict`, chaves normalizadas, `"ativa"` `bool` se presente, `"nome"`/`"regiao"` `str | None`) e levanta `ValueError` se alguma leitura referenciar estação com `"ativa": False` em `estacoes`. Estação ausente de `estacoes` (ou com `"nome"`/`"regiao"` vazios) usa `nome = estacao_id` e `regiao = "desconhecida"`. Retorna `{"estacoes": {...}, "por_regiao": {...}}` (apenas estações/regiões com >= 1 leitura):
+   - **`"estacoes"[id]`**: `"nome"`, `"regiao"`, `"leituras_validas"` (`int`), `"temp_min"`, `"temp_max"`, `"temp_media"`, `"chuva_total_mm"`, `"umidade_media"` (`float`, 2 casas), `"dias_com_chuva"` (`int`: datas UTC `YYYY-MM-DD` distintas com `chuva_mm > 0.0`).
+   - **`"por_regiao"[reg]`**: `"estacoes_ativas"` (`int`), `"leituras_validas"` (`int`), `"temp_media"` (`float`, média de todas as leituras da região com peso igual por leitura), `"chuva_total_mm"` (`float`).
+
+## Módulo 3 — `clima_dados.py`
+
+```python
+class ErroPipeline(Exception):
+    def __init__(self, etapa: str, mensagem: str) -> None: ...  # expõe self.etapa
+
+def exportar_relatorio(relatorio: dict, caminho_saida_json: str) -> None: ...
+def processar_leituras(
+    caminho_csv: str,
+    caminho_estacoes_json: str,
+    arredondamento: str = "half_up",
+    caminho_saida_json: str | None = None,
+) -> dict: ...
+```
+
+1. **`exportar_relatorio`**: valida que `relatorio` é `dict` com exatamente as 7 chaves finais (`total_validas`, `descartados`, `ignorados_inativa`, `duplicados_substituidos`, `estacoes`, `por_regiao`, `alertas`) e `caminho_saida_json` é `str` não vazia; grava JSON UTF-8 (`ensure_ascii=False`, `indent=2`, `sort_keys=True`). Qualquer falha (`ValueError`, `TypeError`, `OSError`) levanta `ErroPipeline("exportacao", ...)` encadeando a causa (`from exc`) quando houver exceção original.
+2. **`processar_leituras`**: orquestra o pipeline ponta a ponta, sem modificar os arquivos de entrada e de forma idempotente:
+   - Valida `arredondamento` antes de ler arquivos; se inválido, levanta `ErroPipeline("parametros", ...)`.
+   - Executa `ingestao` (`carregar_estacoes` e `ingerir_leituras`), `analise.agregar_metricas` e `analise.detectar_alertas`, convertendo `ValueError`/`OSError` de cada subcamada em `ErroPipeline` com `etapa` igual a `"ingestao"`, `"agregacao"` ou `"alertas"` e causa encadeada (`from exc`).
+   - Monta o dicionário final com exatamente as 7 chaves acima; se `caminho_saida_json` não for `None`, chama `exportar_relatorio` (`etapa="exportacao"`).

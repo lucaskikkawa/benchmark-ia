@@ -1,41 +1,92 @@
+"""Interface de linha de comando do planejador de reposição."""
+
 import argparse
 import csv
+from decimal import Decimal
+from io import StringIO
+import json
+import sys
+
+from compras import Plano, planejar
+from estoque_csv import inteiro, ler_estoque
 
 
-def ler_faltas(caminho):
-    with open(caminho, encoding='utf-8', newline='') as arquivo:
-        leitor = csv.reader(arquivo, strict=True)
-        if next(leitor, None) != ['sku', 'saldo', 'minimo']:
-            raise ValueError('cabeçalho inválido')
-        faltas = []
-        vistos = set()
-        for linha in leitor:
-            if len(linha) != 3:
-                raise ValueError('linha com largura inválida')
-            sku, saldo, minimo = linha
-            saldo, minimo = int(saldo), int(minimo)
-            if not sku or sku in vistos or min(saldo, minimo) < 0:
-                raise ValueError('linha de estoque inválida')
-            vistos.add(sku)
-            if saldo < minimo:
-                faltas.append((sku, minimo - saldo))
-    return sorted(faltas, key=lambda item: (-item[1], item[0]))
+class _OpcaoUnica(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest) is not None:
+            parser.error(f'opção repetida: {option_string}')
+        setattr(namespace, self.dest, values)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('estoque')
-    parser.add_argument('--limite', type=int)
+def _argumentos() -> tuple[argparse.ArgumentParser, argparse.Namespace]:
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument('estoque', help='arquivo de inventário em CSV')
+    parser.add_argument('--limite', action=_OpcaoUnica, type=inteiro)
+    parser.add_argument('--multiplo', action=_OpcaoUnica, type=inteiro)
+    parser.add_argument('--orcamento', action=_OpcaoUnica, type=inteiro)
+    parser.add_argument('--prefixo', action=_OpcaoUnica)
+    parser.add_argument('--formato', action=_OpcaoUnica, choices=('csv', 'json'))
     args = parser.parse_args()
-    if args.limite is not None and args.limite < 0:
-        parser.error('--limite deve ser não negativo')
+
+    if args.multiplo == 0:
+        parser.error('--multiplo deve ser positivo')
+    if args.prefixo == '':
+        parser.error('--prefixo deve ser não vazio')
+
+    return parser, args
+
+
+def _saida_csv(plano: Plano) -> str:
+    buffer = StringIO(newline='')
+    escritor = csv.writer(buffer, lineterminator='\n')
+    for item in plano['itens']:
+        quantidade = Decimal(item['quantidade'])
+        escritor.writerow((item['sku'], quantidade))
+
+    return buffer.getvalue()
+
+
+def _json_compra(item):
+    sku = json.dumps(item['sku'], ensure_ascii=False)
+    falta = format(Decimal(item['falta']), 'f')
+    quantidade = format(Decimal(item['quantidade']), 'f')
+    return f'{{"sku":{sku},"falta":{falta},"quantidade":{quantidade}}}'
+
+
+def _saida_json(plano: Plano) -> str:
+    # Produza numerais inteiros sem depender do limite de conversão de int em str.
+    itens = ','.join(_json_compra(item) for item in plano['itens'])
+    comprado = format(Decimal(plano['comprado']), 'f')
+    saldo = plano['saldo_orcamento']
+    saldo_json = 'null' if saldo is None else format(Decimal(saldo), 'f')
+    return f'{{"itens":[{itens}],"comprado":{comprado},"saldo_orcamento":{saldo_json}}}\n'
+
+
+def _formato(plano: Plano, formato: str | None) -> str:
+    if formato == 'json':
+        return _saida_json(plano)
+
+    return _saida_csv(plano)
+
+
+def main() -> None:
+    parser, args = _argumentos()
     try:
-        faltas = ler_faltas(args.estoque)
-    except (OSError, ValueError, csv.Error) as erro:
+        estoque = ler_estoque(args.estoque)
+        plano = planejar(
+            estoque,
+            limite=args.limite,
+            multiplo=args.multiplo if args.multiplo is not None else 1,
+            orcamento=args.orcamento,
+            prefixo=args.prefixo,
+        )
+        saida = _formato(plano, args.formato)
+    except (OSError, ValueError) as erro:
         parser.error(str(erro))
-    for sku, falta in faltas[:args.limite]:
-        print(f'{sku},{falta}')
+
+    sys.stdout.write(saida)
 
 
 if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8')
     main()

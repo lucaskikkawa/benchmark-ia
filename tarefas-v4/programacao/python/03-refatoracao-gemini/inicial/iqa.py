@@ -4,7 +4,7 @@ CACHE_SUBINDICES = {}
 
 
 def calcular_subindice(poluente: str, concentracao: float) -> int:
-    # BUG: não normaliza caixa, arredonda em vez de truncar, usa cache global perigoso
+    # BUG: não normaliza aliases/caixa, não converte unidades, arredonda em vez de truncar, usa cache global
     if poluente == "PM25":
         c = round(concentracao, 1)
         if c <= 12.0:
@@ -43,8 +43,8 @@ def classificar_iqa(indice: int) -> dict:
     return {"categoria": "pessima", "risco": "emergencia"}
 
 
-def avaliar_qualidade_ar(medicoes: dict) -> dict:
-    # BUG: usa CACHE_SUBINDICES global, não ignora None, muta medicoes
+def avaliar_qualidade_ar(medicoes: dict, min_poluentes: int = 1) -> dict:
+    # BUG: usa CACHE_SUBINDICES global, não ignora None, não valida min_poluentes, muta medicoes
     for k, v in list(medicoes.items()):
         calcular_subindice(k, v)
     dom = max(CACHE_SUBINDICES, key=lambda k: CACHE_SUBINDICES[k])
@@ -60,10 +60,27 @@ def avaliar_qualidade_ar(medicoes: dict) -> dict:
     }
 
 
-def avaliar_lote(registros: list[dict]) -> list[dict]:
+def avaliar_lote(
+    registros: list[dict],
+    min_poluentes: int = 1,
+    ordenar_por_gravidade: bool = False,
+) -> list[dict]:
     saida = []
     for r in registros:
-        res = avaliar_qualidade_ar(r["medicoes"])
+        res = avaliar_qualidade_ar(r["medicoes"], min_poluentes=min_poluentes)
         res["estacao"] = r["estacao"]
         saida.append(res)
     return saida
+
+
+def resumir_lote(registros: list[dict], min_poluentes: int = 1) -> dict:
+    # BUG: usa média float simples, não valida lista vazia nem desempates
+    avaliacoes = avaliar_lote(registros, min_poluentes=min_poluentes)
+    return {
+        "total_estacoes": len(avaliacoes),
+        "iqa_maximo": max(a["iqa"] for a in avaliacoes),
+        "iqa_medio": round(sum(a["iqa"] for a in avaliacoes) / len(avaliacoes), 2),
+        "estacao_critica": avaliacoes[0]["estacao"],
+        "contagem_categorias": {},
+        "poluente_mais_frequente": avaliacoes[0]["poluente_dominante"],
+    }

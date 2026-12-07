@@ -1,13 +1,17 @@
-BEGIN;
-
 CREATE TABLE clientes (
     id INTEGER PRIMARY KEY,
     email TEXT NOT NULL UNIQUE
 );
 
-INSERT INTO clientes (email)
-SELECT DISTINCT lower(trim(email))
-FROM pedidos;
+INSERT INTO clientes (
+    id,
+    email
+)
+SELECT
+    MIN(id),
+    canonico
+FROM temp.emails_migracao
+GROUP BY canonico;
 
 CREATE TABLE pedidos_novos (
     id INTEGER PRIMARY KEY,
@@ -15,12 +19,21 @@ CREATE TABLE pedidos_novos (
     total_centavos INTEGER NOT NULL
 );
 
-INSERT INTO pedidos_novos (id, cliente_id, total_centavos)
-SELECT p.id, c.id, p.total_centavos
-FROM pedidos AS p
-JOIN clientes AS c ON c.email = lower(trim(p.email));
+INSERT INTO pedidos_novos (
+    id,
+    cliente_id,
+    total_centavos
+)
+SELECT
+    origem.id,
+    cliente.id,
+    origem.total_centavos
+FROM temp.emails_migracao AS origem
+JOIN clientes AS cliente ON cliente.email = origem.canonico;
 
 DROP TABLE pedidos;
+
 ALTER TABLE pedidos_novos RENAME TO pedidos;
 
-COMMIT;
+CREATE INDEX idx_pedidos_cliente
+ON pedidos (cliente_id);

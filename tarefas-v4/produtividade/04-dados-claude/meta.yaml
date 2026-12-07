@@ -7,6 +7,14 @@ revisao: "explicitado 10.5 como preço inválido no enunciado; +1 teste de borda
 timeout_min: 5
 imagem: bench-v4-python
 comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
-arquivos_solucao: [vendas.py]
+arquivos_solucao: [catalogo.py, vendas.py, relatorio.py, cli.py]
 inicial_deve_falhar: true
-n_testes: 11
+n_testes: 29
+endurecimento_v4b: "núcleo: cabeçalho case-insensitive + ValueError se faltar coluna, status cancelado (precede validação) e linhas_canceladas, desconto 10% p/ qtd>=10 arred. metade p/ cima, ticket_medio; 11->21 testes"
+revisao_v4b: "explicitado no enunciado que status cancelado precede inclusive campos faltando"
+mini_projeto: "catalogo.py (JSON validado + cupons normalizados) -> vendas.py (CSV em ordem: capacidade/esgotada, cancelamento libera vaga, meia, desconto de quantidade e depois cupom) -> relatorio.py (todos os eventos, por setor, ocupação, descontos, CSV) -> cli.py (JSON/CSV, --cupons, --saida, código 2 sem saída)"
+conversao_v4f: "função única resumo_vendas -> mini-projeto de 4 módulos; 21->19 testes (15 de integração via CLI em subprocesso, 4 de contrato)"
+revisao_v4f: "enunciado explicitou JSON/setores inválidos, linha sem colunas e menos colunas que o cabeçalho"
+refeito_v4g: "piloto da FASE 1 refeito no tamanho novo: +cupons (normalizados no catálogo, exigidos nas vendas, aplicados depois da meia e do desconto), +por_setor/descontos_cupom no relatório, +para_csv/--formato; referência 210->280 linhas; 19->24 testes (16 de integração via CLI, 8 por etapa com entradas fixas)"
+revisao_v4g: "removido ';' do nome no teste de CSV (compatível com csv.writer); isolado test_contrato_processar_vendas com catálogo fixo; explicitado arredondamento do desconto de 10% no enunciado"
+endurecimento_v4h: "cupom vale uma vez por evento em venda ativa (cancelamento libera; esgotada/inválida não ocupa; checado antes da capacidade) + venda ganha campo cupom normalizado exigido pelo relatório em por_cupom (desconto desc, código asc); testes antigos ajustados ao novo contrato; 24->29 testes (3 por etapa, 2 de integração)"

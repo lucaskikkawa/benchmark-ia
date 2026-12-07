@@ -4,6 +4,7 @@ namespace Solucao;
 public interface IRegraPontuacao
 {
     string Modalidade { get; }
+    int PontosMaximos { get; }   // máximo que um time ganha numa partida
     (int Mandante, int Visitante) Pontos(int placarMandante, int placarVisitante);
 }
 
@@ -11,6 +12,7 @@ public interface IRegraPontuacao
 public abstract class RegraBase : IRegraPontuacao
 {
     public abstract string Modalidade { get; }
+    public abstract int PontosMaximos { get; }
 
     public (int Mandante, int Visitante) Pontos(int placarMandante, int placarVisitante)
     {
@@ -34,18 +36,26 @@ public abstract class RegraBase : IRegraPontuacao
 public sealed class RegraFutebol : RegraBase
 {
     public override string Modalidade => "futebol";
+    public override int PontosMaximos => 3;
     protected override (int Mandante, int Visitante) Calcular(int m, int v) => PorResultado(m, v, 3, 1, 0);
 }
 
 public sealed class RegraHandebol : RegraBase
 {
+    public const int DiferencaGoleada = 10;
+
     public override string Modalidade => "handebol";
-    protected override (int Mandante, int Visitante) Calcular(int m, int v) => PorResultado(m, v, 2, 1, 0);
+    public override int PontosMaximos => 3;
+
+    // Vitória por DiferencaGoleada ou mais vale 3; demais vitórias 2, empate 1.
+    protected override (int Mandante, int Visitante) Calcular(int m, int v) =>
+        Math.Abs(m - v) >= DiferencaGoleada ? PorResultado(m, v, 3, 1, 0) : PorResultado(m, v, 2, 1, 0);
 }
 
 public sealed class RegraBasquete : RegraBase
 {
     public override string Modalidade => "basquete";
+    public override int PontosMaximos => 2;
 
     protected override (int Mandante, int Visitante) Calcular(int m, int v)
     {
@@ -57,6 +67,7 @@ public sealed class RegraBasquete : RegraBase
 public sealed class RegraVolei : RegraBase
 {
     public override string Modalidade => "volei";
+    public override int PontosMaximos => 3;
 
     // Placar em sets: vencedor com 3; 3x0/3x1 -> 3 a 0 pontos; 3x2 -> 2 a 1.
     protected override (int Mandante, int Visitante) Calcular(int m, int v)

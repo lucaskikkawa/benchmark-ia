@@ -17,7 +17,7 @@ public class EstornoTestes
     }
 
     [Fact]
-    public void PixMantemFreteCondicional()
+    public void IntegraPixMantemFreteCondicional()
     {
         var calculadora = new CalculadoraEstorno();
         Assert.Equal(900L, calculadora.Calcular("pix", 900, 80));
@@ -25,7 +25,7 @@ public class EstornoTestes
     }
 
     [Fact]
-    public void CartaoDescontaTaxaSoSemFalhaDaLoja()
+    public void IntegraCartaoDescontaTaxaSoSemFalhaDaLoja()
     {
         var calculadora = new CalculadoraEstorno();
         Assert.Equal(750L, calculadora.Calcular("cartao", 900, 80));
@@ -33,15 +33,7 @@ public class EstornoTestes
     }
 
     [Fact]
-    public void TaxaDeCartaoNaoProduzEstornoNegativo()
-    {
-        var calculadora = new CalculadoraEstorno();
-        Assert.Equal(0L, calculadora.Calcular("cartao", 149, 900));
-        Assert.Equal(0L, calculadora.Calcular("cartao", 150, 900));
-    }
-
-    [Fact]
-    public void ValeTruncaBonusECalculaEmLong()
+    public void IntegraValeTruncaBonusECalculaEmLong()
     {
         var calculadora = new CalculadoraEstorno();
         Assert.Equal(19L, calculadora.Calcular("vale", 19, 10));
@@ -50,15 +42,7 @@ public class EstornoTestes
     }
 
     [Fact]
-    public void PoliticasPadraoPodemSerUsadasSeparadamente()
-    {
-        IPoliticaEstorno[] politicas = [new PoliticaPix(), new PoliticaCartao(), new PoliticaVale()];
-        Assert.Equal(new[] { "pix", "cartao", "vale" }, politicas.Select(p => p.Meio));
-        Assert.Equal(new long[] { 200, 50, 210 }, politicas.Select(p => p.Calcular(200, 30, false)));
-    }
-
-    [Fact]
-    public void DelegaUmaVezComArgumentosOriginais()
+    public void IntegraDelegaUmaVezComArgumentosOriginais()
     {
         var espia = new PoliticaEspia("carteira", 61);
         var calculadora = new CalculadoraEstorno(new[] { espia });
@@ -67,42 +51,55 @@ public class EstornoTestes
     }
 
     [Fact]
-    public void PoliticaAdicionalPodeSobrescreverPadrao()
+    public void IntegraNormalizaChaveRegistradaEChamadaSemIgnorarCaixa()
     {
-        var espia = new PoliticaEspia("pix", 7);
-        var calculadora = new CalculadoraEstorno(new[] { espia });
-        Assert.Equal(7L, calculadora.Calcular("pix", 120, 23));
-        Assert.Equal((120L, 23L, false), Assert.Single(espia.Chamadas));
-        Assert.Equal(850L, calculadora.Calcular("cartao", 1000, 0));
-    }
-
-    [Fact]
-    public void DuplicatasUsamUltimaPolitica()
-    {
-        var primeira = new PoliticaEspia("vale", 2);
-        var ultima = new PoliticaEspia("vale", 5);
-        var calculadora = new CalculadoraEstorno(new[] { primeira, ultima });
-        Assert.Equal(5L, calculadora.Calcular("vale", 100, 0));
+        var primeira = new PoliticaEspia(" Café ", 1);
+        var ultima = new PoliticaEspia("Cafe\u0301", 2);
+        var calculadora = new CalculadoraEstorno([primeira, ultima]);
+        Assert.Equal(2L, calculadora.Calcular("\u2003Café ", 30, 0));
         Assert.Empty(primeira.Chamadas);
-        Assert.Single(ultima.Chamadas);
+        Assert.Throws<ArgumentException>(() => calculadora.Calcular("café", 30, 0));
     }
 
     [Fact]
-    public void MeiosComparamCaixaExatamente()
+    public void IntegraCicloEDestinoAusenteSaoErrosDeCalculoETetoTemPrecedencia()
     {
-        var calculadora = new CalculadoraEstorno(new[] { new PoliticaEspia("PIX", 7) });
-        Assert.Equal(7L, calculadora.Calcular("PIX", 300, 0));
-        Assert.Equal(300L, calculadora.Calcular("pix", 300, 0));
-        Assert.Throws<ArgumentException>(() => calculadora.Calcular("Pix", 0, 0));
+        var calculadora = new CalculadoraEstorno([], new Dictionary<string, string>
+            { ["a"] = "b", ["b"] = "a", ["c"] = "ausente" });
+        Assert.Throws<ArgumentException>(() => calculadora.Calcular("a", 0, 0));
+        Assert.Throws<ArgumentException>(() => calculadora.Calcular("c", 0, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => calculadora.Calcular("a", 0, 0, false, -1));
     }
 
     [Fact]
-    public void ValorInvalidoNaoChegaAPolitica()
+    public void IntegraTetoPosteriorADelegacaoEValorNegativoNaoSaoMascarados()
     {
-        var espia = new PoliticaEspia("pix", 62);
-        var calculadora = new CalculadoraEstorno(new[] { espia });
-        Assert.Throws<ArgumentOutOfRangeException>(() => calculadora.Calcular("pix", -1, 0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => calculadora.Calcular("pix", 1, -1));
-        Assert.Empty(espia.Chamadas);
+        var espia = new PoliticaEspia("a", long.MaxValue);
+        var invalida = new PoliticaEspia("b", -1);
+        var calculadora = new CalculadoraEstorno([espia, invalida]);
+        Assert.Equal(0L, calculadora.Calcular("a", 94, 7, true, 0));
+        Assert.Equal((94L, 7L, true), Assert.Single(espia.Chamadas));
+        Assert.Throws<InvalidOperationException>(() => calculadora.Calcular("b", 1, 0, false, 0));
+    }
+
+    [Fact]
+    public void IntegraAliasETetoComSeedConferemComFormulasInteiras()
+    {
+        var calculadora = new CalculadoraEstorno([], new Dictionary<string, string>
+            { ["v"] = "vale", ["c"] = "cartao", ["p"] = "pix", ["outro"] = " v " });
+        var rng = new Random(503);
+        for (int i = 0; i < 500; i++)
+        {
+            long produto = rng.NextInt64(1L << 60);
+            long frete = rng.NextInt64(1L << 59);
+            bool falha = rng.Next(2) == 0;
+            long? teto = rng.Next(3) == 0 ? null : rng.NextInt64(1L << 60);
+            foreach (var (mei, valor) in new[] {
+                ("p", produto + (falha ? frete : 0)),
+                ("outro", produto + produto / 20 + (falha ? frete : 0)),
+                ("c", falha ? produto + frete : Math.Max(0, produto - 150)) })
+                Assert.Equal(Math.Min(valor, teto ?? long.MaxValue),
+                    calculadora.Calcular(mei, produto, frete, falha, teto));
+        }
     }
 }

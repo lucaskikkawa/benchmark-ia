@@ -7,7 +7,11 @@ revisao: "adicionado testes_ocultos/conftest.py (exigido pela SPEC)"
 timeout_min: 5
 imagem: bench-v4-python
 comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
-arquivos_solucao:
-- migracao.sql
+arquivos_solucao: ["conferir.sql", "migracao.sql", "normalizar.sql", "resumo.sql"]
 inicial_deve_falhar: true
-n_testes: 10
+n_testes: 29
+endurecimento_v4e: "Canonização de domínio e aliases, IDs mínimos determinísticos e índice de FK na mesma transação"
+mini_projeto: "normalizar.sql materializa canônicos; migracao.sql reconstrói; conferir.sql concilia e grava fotografia; resumo.sql agrega domínios"
+revisao_v4g: "enunciado explicita como conferir.sql deve falhar (DatabaseError, ex. CHECK) e que auditoria_migracao é tabela permanente; testes sem mudanças"
+endurecimento_v4h: "Auditoria por variante sem duplicar e-mails, conferência de domínio e visão persistente de repetições"
+endurecimento_v4i: "Conferência independente da origem e fotografia de cada pedido ligada à variante correta"

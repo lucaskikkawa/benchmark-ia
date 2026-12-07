@@ -1,14 +1,14 @@
 itens:
-- id: legibilidade
-  criterio: Distinção das janelas
-  0: O código mistura dia atual e anterior sem indicar a origem.
-  1: Distingue abertura e fechamento com condições difíceis de seguir.
-  2: Deixa claras as duas partes da janela noturna e a janela diurna.
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Cada etapa funciona isoladamente, com o contrato especificado até a saída final.
 - id: erros_bordas
-  criterio: Meia-noite e limites
-  0: Perde horários noturnos ou inclui o fechamento.
-  1: Cobre parte das bordas noturnas.
-  2: Inclui abertura, exclui fechamento e usa o dia anterior de madrugada.
+  criterio: "Exceções e continuidade"
+  0: "Decide apenas pela janela semanal."
+  1: "Trata exceção mas erra início, continuação ou limite."
+  2: "Aplica bloqueios e exceções às duas datas sem perder ticks nem ultrapassar o calendário."
 - id: idiomatico
   criterio: Representação de data e hora
   0: Converte fuso ou depende de texto localizado.

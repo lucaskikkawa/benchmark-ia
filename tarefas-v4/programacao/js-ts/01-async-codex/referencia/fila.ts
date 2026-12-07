@@ -1,57 +1,93 @@
-type Relogio = { agendar(fn: () => void, ms: number): () => void };
-type Executar = (item: string, sinal: AbortSignal) => Promise<string>;
-type Opcoes = { concorrencia: number; tentativas: number; timeoutMs: number; relogio?: Relogio };
-type Resultado = { estado: 'ok'; valor: string } | { estado: 'erro'; motivo: 'falha' | 'timeout' };
+import { planejar, VerbaRetentativas } from './opcoes.ts';
+import type { Opcoes, Plano, Relogio } from './opcoes.ts';
+import { pausar, relogioPadrao, tentar } from './tentativa.ts';
+import type { Executar, Resultado } from './tentativa.ts';
+import { resumir } from './relatorio.ts';
+import type { Registro, Resumo } from './relatorio.ts';
 
-const relogioPadrao: Relogio = {
-    agendar(fn, ms) {
-        const id = setTimeout(fn, ms);
-        return () => clearTimeout(id);
-    },
-};
-
-const PRAZO_VENCIDO = Symbol('prazo vencido');
-
-async function tentar(item: string, executar: Executar, relogio: Relogio, timeoutMs: number) {
-    const controlador = new AbortController();
-    let cancelar!: () => void;
-    const prazo = new Promise<never>((_, rejeitar) => {
-        cancelar = relogio.agendar(() => {
-            rejeitar(PRAZO_VENCIDO);
-            controlador.abort();
-        }, timeoutMs);
-    });
-
-    try {
-        const tarefa = Promise.resolve().then(() => executar(item, controlador.signal));
-        return await Promise.race([prazo, tarefa]);
-    } finally {
-        cancelar();
-    }
+export interface Execucao {
+    registros: Registro[];
+    resumo: Resumo;
 }
 
-export async function executarFila(itens: readonly string[], executar: Executar, opcoes: Opcoes): Promise<Resultado[]> {
-    const resultados: Resultado[] = new Array(itens.length);
+async function executarPosicao(
+    indice: number,
+    item: string,
+    executar: Executar,
+    relogio: Relogio,
+    plano: Plano,
+    verba: VerbaRetentativas,
+    cancelamento?: AbortSignal,
+): Promise<Registro> {
+    const limite = plano.limites[indice];
+    let ultimaFalha: Registro | undefined;
+    for (let numero = 1; numero <= limite; numero++) {
+        if (cancelamento?.aborted) {
+            return { indice, item, tentativas: numero - 1, resultado: { estado: 'erro', motivo: 'cancelado' } };
+        }
+
+        if (numero > 1 && !verba.consumir()) return ultimaFalha!;
+        const tentativa = await tentar(item, executar, relogio, plano.timeoutMs, numero, cancelamento);
+        if (tentativa.estado === 'ok') {
+            return {
+                indice,
+                item,
+                tentativas: numero,
+                resultado: tentativa,
+            };
+        }
+
+        ultimaFalha = {
+            indice, item, tentativas: numero,
+            resultado: { estado: 'erro', motivo: tentativa.motivo },
+        };
+        if (tentativa.definitiva || numero === limite || (!cancelamento?.aborted && !verba.disponivel())) {
+            return ultimaFalha;
+        }
+
+        await pausar(relogio, numero * plano.esperaMs, cancelamento);
+    }
+
+    // A validação garante ao menos uma tentativa para toda posição.
+    throw new Error('posição sem tentativa');
+}
+
+export async function executarDetalhado(
+    itens: readonly string[],
+    executar: Executar,
+    opcoes: Opcoes,
+): Promise<Execucao> {
+    const plano = planejar(itens, opcoes);
     const relogio = opcoes.relogio ?? relogioPadrao;
+    const registros = new Array<Registro>(itens.length);
+    const verba = new VerbaRetentativas(plano.limiteRetentativas);
     let proximo = 0;
 
-    async function consumir() {
-        while (proximo < itens.length) {
-            const indice = proximo++;
-            for (let tentativa = 1; tentativa <= opcoes.tentativas; tentativa++) {
-                try {
-                    const valor = await tentar(itens[indice], executar, relogio, opcoes.timeoutMs);
-                    resultados[indice] = { estado: 'ok', valor };
-                    break;
-                } catch (erro) {
-                    if (tentativa === opcoes.tentativas) {
-                        resultados[indice] = { estado: 'erro', motivo: erro === PRAZO_VENCIDO ? 'timeout' : 'falha' };
-                    }
-                }
-            }
+    async function trabalhador(): Promise<void> {
+        while (proximo < plano.ordem.length) {
+            const indice = plano.ordem[proximo++];
+            const item = itens[indice];
+            const local = plano.cancelamentos?.[indice];
+            const global = opcoes.cancelamento;
+            const sinal = local && global ? AbortSignal.any([local, global]) : local ?? global;
+            registros[indice] = await executarPosicao(indice, item, executar, relogio, plano, verba, sinal);
         }
     }
 
-    await Promise.all(Array.from({ length: Math.min(opcoes.concorrencia, itens.length) }, consumir));
-    return resultados;
+    const quantidade = Math.min(itens.length, plano.concorrencia);
+    await Promise.all(Array.from({ length: quantidade }, trabalhador));
+
+    return {
+        registros,
+        resumo: resumir(registros),
+    };
+}
+
+export async function executarFila(
+    itens: readonly string[],
+    executar: Executar,
+    opcoes: Opcoes,
+): Promise<Resultado[]> {
+    const execucao = await executarDetalhado(itens, executar, opcoes);
+    return execucao.registros.map(registro => registro.resultado);
 }

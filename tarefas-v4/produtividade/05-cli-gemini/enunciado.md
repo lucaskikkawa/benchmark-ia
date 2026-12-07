@@ -1,84 +1,47 @@
-# 05 - CLI de Gestão de Estoque e Ficha Técnica de Cozinha
+# 05 - Mini-Projeto CLI de Gestão de Estoque de Cozinha
 
-Implemente uma ferramenta de linha de comando em `estoque_cli.py` (na raiz do diretório de trabalho) para gerenciar o estoque de ingredientes de um restaurante e validar/baixar fichas técnicas de pratos.
+Implemente repositorio.py, estoque.py, relatorio.py e estoque_cli.py na raiz. Use apenas a biblioteca padrão do Python 3.13.
 
-## Invocação
+### 1. `repositorio.py` — Normalização, persistência JSON atômica e leitura CSV
+- ErroUso(Exception) para entrada ou contrato inválidos. ErroDominio(Exception) para regras de negócio. normalizar_nome(nome) aplica NFC, trim, colapso de espaços e casefold. normalizar_lote_id(lote_id) preserva None e aplica NFC+trim nos demais. Ambos rejeitam não string ou vazio. validar_data(valor) exige YYYY-MM-DD gregoriano após trim e retorna date.
+- converter_quantidade(qtd_raw,unidade,*,permitir_zero=False) retorna (Decimal,unidade-base). g/kg → g (g×1, kg×1000), ml/l → ml (ml×1, l×1000), un → un inteira. Rejeite bool, não finitos, unidade desconhecida e quantidade <=0, ou <0 se permitir_zero.
+- Estado: {itens: {nome_canônico: {quantidade: Decimal, unidade: "g"|"ml"|"un", minimo: Decimal, validade: date|None}}, lotes_importados: set[str]}. carregar_estado(caminho) devolve estado vazio se ausente, senão valida JSON UTF-8 e tipos. salvar_estado(caminho,estado) grava temporário no mesmo diretório e usa replace, ordenando chaves de itens e lotes, com Decimal como string exata e validade ISO ou None.
+- carregar_csv(caminho) exige CSV UTF-8 RFC 4180 com BOM opcional, colunas operacao, item, quantidade, unidade e validade opcional. Valide todas as linhas: arquivo e conteúdo presentes, largura correta, operação entrada/saida/definir-minimo, validade só em entrada e campos válidos. Retorne dicts com operacao, item canônico, quantidade Decimal, unidade-base e validade date|None.
 
+### 2. `estoque.py` — Regras de domínio em memória (sem I/O nem arredondamento)
+- **Contrato de junção obrigatório**: toda função exige dados já normalizados e tipados: `item` `str` já normalizado (`item == normalizar_nome(item)`), `unidade` em `{"g", "ml", "un"}`, quantidade `Decimal` finito (`> 0`, ou `>= 0` para mínimo; inteiro se `"un"`), `validade` `datetime.date | None` (não `datetime`) e `lote_id` já normalizado. Violações levantam `ErroUso` sem alterar `estado`.
+- `aplicar_entrada(estado, item, quantidade, unidade, validade=None) -> dict`: cria item (com `minimo=Decimal("0")`) ou soma ao saldo exato. Família incompatível → `ErroDominio`. Se `validade` informada, mantém `min(atual, nova)` (ou registra se era `None`); se `None`, preserva a existente. Retorna `{"item": item, "quantidade": Decimal, "unidade": unidade}`.
+- `aplicar_saida(estado, item, quantidade, unidade) -> dict`: item ausente, família incompatível ou saldo insuficiente → `ErroDominio` (sem mutar `estado`). Subtrai e retorna `{"item": item, "quantidade": Decimal, "unidade": unidade}`.
+- `aplicar_definir_minimo(estado, item, minimo, unidade) -> dict`: `minimo >= 0` (`0` desativa alerta). Item ausente ou família incompatível → `ErroDominio`. Atualiza mínimo e retorna `{"item": item, "minimo": Decimal, "unidade": unidade}`.
+- `aplicar_lote(estado, operacoes, lote_id=None) -> tuple[dict, dict]`:
+  - **Precedência**: valida `lote_id` e o contrato de junção de **todas** as operações (`ErroUso`) **antes** de verificar idempotência ou regras de domínio.
+  - **Idempotência**: se `lote_id` já estiver em `estado["lotes_importados"]`, retorna `(estado, {"lote_id": lote_id, "processadas": 0, "ja_importado": True})` sem alterar `estado`.
+  - **Atomicidade**: aplica todas as operações em uma cópia do estado; qualquer `ErroDominio` aborta sem mutar `estado` original e sem registrar `lote_id`. Em sucesso, adiciona `lote_id` (se informado) e retorna `(novo_estado, {"lote_id": lote_id, "processadas": len(operacoes), "ja_importado": False})`.
+
+### 3. `relatorio.py` — Alertas, filtros, ordenação multi-chave, agregação e formatação
+- `arredondar_exibicao(valor: Decimal) -> float`: arredonda para 4 casas decimais com `ROUND_HALF_UP` e converte para `float`.
+- `gerar_relatorio(estado, *, apenas_abaixo_minimo=False, data_ref=None, apenas_vencendo_em=None) -> dict`:
+  - `apenas_vencendo_em`: inteiro `>= 0` (não `bool`) e exige `data_ref` (senão `ErroUso`). `data_ref` inválido → `ErroUso`.
+  - Cada item tem `item`, `quantidade` (`float`), `unidade`, `minimo` (`float`), `abaixo_minimo` (`minimo > 0 and quantidade < minimo` em `Decimal` exato) e `validade` (`"YYYY-MM-DD" | None`).
+  - Se `data_ref` informado, inclui `dias_para_vencer` (`(validade - data_ref).days` ou `None`) e `vencido` (`True` somente se `validade < data_ref`; se `validade == data_ref`, `dias_para_vencer=0` e `vencido=False`).
+  - **Filtros**: `apenas_abaixo_minimo` filtra `abaixo_minimo == True`; `apenas_vencendo_em=N` filtra itens com validade definida e `dias_para_vencer <= N` (inclui vencidos). Ambos juntos aplicam interseção.
+  - **Ordenação determinística** (déficit `max(0, minimo - quantidade)` em `Decimal` exato):
+    1. Se `apenas_abaixo_minimo`: maior déficit (desc), se `data_ref` informado menor `dias_para_vencer` (asc, `None` por último), `item` (asc).
+    2. Senão se `apenas_vencendo_em is not None`: menor `dias_para_vencer` (asc), maior déficit (desc), `item` (asc).
+    3. Sem filtros: `item` (asc).
+  - Retorna `{"itens": [...], "resumo": {"total_itens": int, "abaixo_minimo": int, "vencidos": int}}` com totais calculados sobre a lista `"itens"` resultante (`vencidos` é `0` sem `data_ref`).
+- `formatar_resultado(comando: str, dados: dict, formato: str) -> str`: converte `Decimal` via `arredondar_exibicao`. Para `"json"`, serializa JSON UTF-8; para `"texto"`, formata saída legível contendo nome, saldo/mínimo e unidade (ou `"Estoque vazio."` em relatório vazio). Formato/comando desconhecido → `ErroUso`.
+
+### 4. `estoque_cli.py` — Interface CLI e conversão de erros
 ```bash
 python estoque_cli.py [--db CAMINHO] [--formato texto|json] <subcomando> [opções]
 ```
-
-### Opções globais (antes do subcomando)
-- `--db CAMINHO`: caminho do arquivo JSON de persistência do estoque. Se omitido, utiliza a variável de ambiente `ESTOQUE_DB`; se ela também não estiver definida, usa `estoque.json` no diretório atual. `--db` sempre tem precedência sobre `ESTOQUE_DB`.
-- `--formato texto|json`: formato de saída em `stdout` (padrão: `texto`).
-
-## Unidades e Conversões
-- Famílias suportadas e respectivas unidades-base armazenadas no banco:
-  - Massa: `"g"` (base) e `"kg"` (`1 kg = 1000 g`)
-  - Volume: `"ml"` (base) e `"l"` (`1 l = 1000 ml`)
-  - Contagem: `"un"` (base)
-- Converta as quantidades para a unidade-base com aritmética decimal exata (`Decimal`). Preserve a precisão dos saldos persistidos e arredonde as quantidades exibidas em `stdout` para até 4 casas decimais.
-- Nomes de ingredientes suportam UTF-8 (acentos, cedilha etc.) e não podem ser vazios/só espaços.
-- Misturar famílias incompatíveis para o mesmo ingrediente (ex.: `"ml"` para um ingrediente já registrado em `"g"`) é erro de domínio (código de saída `1`, mensagem em `stderr`, sem alterar o banco).
-
-## Códigos de Saída
-- `0`: operação concluída com sucesso (em `verificar-prato`, apenas quando todos os ingredientes estão disponíveis).
-- `1`: erro de domínio (estoque insuficiente, ingrediente inexistente na saída, família de unidade incompatível, prato sem ingredientes suficientes).
-- `2`: erro de uso/argumentos/entrada inválida (unidade desconhecida, quantidade `<= 0`, `porcoes < 1`, arquivo de receita ausente ou JSON malformado).
-
-Em qualquer erro (`1` ou `2`), escreva uma mensagem descritiva em `stderr` e **nunca** corrompa nem modifique o arquivo de estoque.
-
-## Subcomandos
-
-### 1. `entrada --item NOME --quantidade QTD --unidade U`
-- `QTD` deve ser `> 0`. Se o arquivo de estoque ainda não existir, cria-o automaticamente.
-- Soma a quantidade convertida ao saldo do ingrediente e persiste no arquivo JSON.
-- Em `--formato json`, imprime em `stdout`:
-  `{"item": str, "quantidade": float, "unidade": str}` (saldo atualizado na unidade-base).
-
-### 2. `saida --item NOME --quantidade QTD --unidade U`
-- `QTD` deve ser `> 0`.
-- Se o ingrediente não existir, tiver família incompatível ou saldo insuficiente, retorna código `1` sem alterar o banco.
-- Caso contrário, subtrai a quantidade, persiste no banco e, em `--formato json`, imprime:
-  `{"item": str, "quantidade": float, "unidade": str}` (saldo atualizado na unidade-base).
-
-### 3. `relatorio`
-- Se o arquivo de estoque não existir, considera o estoque vazio.
-- Lista os ingredientes ordenados alfabeticamente por `"item"`.
-- Em `--formato json`, imprime em `stdout`:
-  `{"itens": [{"item": str, "quantidade": float, "unidade": str}, ...]}`.
-- Em `--formato texto`, imprime um resumo legível contendo nome, saldo e unidade de cada item (ou uma indicação de estoque vazio).
-
-### 4. `verificar-prato --receita CAMINHO_JSON [--porcoes N] [--baixar]`
-- `--porcoes N`: inteiro `>= 1` (padrão `1`).
-- Arquivo de receita JSON:
-  ```json
-  {
-    "prato": "Risoto de Cogumelos",
-    "ingredientes": [
-      {"item": "arroz", "quantidade": 100, "unidade": "g"},
-      {"item": "caldo", "quantidade": 0.25, "unidade": "l"}
-    ]
-  }
-  ```
-- Multiplica as quantidades necessárias por `N`. Se o mesmo `"item"` aparecer mais de uma vez em `"ingredientes"`, soma o total necessário (verificando compatibilidade de unidades).
-- Verifica se há estoque suficiente para **todos** os ingredientes:
-  - `"faltantes"`: lista ordenada por `"item"` contendo apenas os itens em falta:
-    `{"item": str, "faltando": float, "unidade": str}` (na unidade-base daquele ingrediente).
-  - Se `--baixar` for informado:
-    - Se `disponivel` for `True`: dá baixa **atômica** em todos os ingredientes, salva o banco, `"baixado": true`, código de saída `0`.
-    - Se `disponivel` for `False`: **não altera o banco** (tudo-ou-nada), `"baixado": false`, código de saída `1`.
-  - Se `--baixar` não for informado: não altera o banco, `"baixado": false`, código de saída `0` se `disponivel` ou `1` caso contrário.
-- Em `--formato json`, imprime em `stdout` (mesmo quando `disponivel` for `false`):
-  ```json
-  {
-    "prato": "...",
-    "porcoes": 2,
-    "disponivel": false,
-    "baixado": false,
-    "faltantes": [{"item": "...", "faltando": 50.0, "unidade": "g"}]
-  }
-  ```
-
-## Arquivo a entregar
-- `estoque_cli.py` na raiz do diretório de trabalho.
+- `resolver_caminho_db(db_arg: str | None) -> Path`: precedência `--db` > variável de ambiente `ESTOQUE_DB` (se não vazia) > `estoque.json` no diretório atual.
+- `build_parser() -> argparse.ArgumentParser` e `main(argv: list[str] | None = None) -> int`.
+- Subcomandos:
+  1. `entrada --item NOME --quantidade QTD --unidade U [--validade YYYY-MM-DD]`
+  2. `saida --item NOME --quantidade QTD --unidade U`
+  3. `definir-minimo --item NOME --quantidade QTD --unidade U`
+  4. `relatorio [--apenas-abaixo-minimo] [--data-ref YYYY-MM-DD] [--apenas-vencendo-em N]`
+  5. `importar-csv --arquivo CAMINHO_CSV [--lote-id ID]` (grava o banco **uma única vez** por lote; não grava se `ja_importado` for `True`; desempenho linear para milhares de linhas).
+- **Códigos de saída e integridade**: `0` sucesso; `1` `ErroDominio`; `2` `ErroUso` ou erro de sintaxe CLI. Em qualquer erro (`1` ou `2`), escreve mensagem em `stderr` e **nunca** cria, altera ou corrompe o arquivo de estoque. Precedência estrita: todos os erros de uso (`2`) são detectados antes de qualquer erro de domínio (`1`).

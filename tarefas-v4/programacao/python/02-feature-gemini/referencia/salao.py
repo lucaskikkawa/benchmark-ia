@@ -1,163 +1,66 @@
+from fila import FilaEspera
+from layout import LayoutSalao, _exigir, _int_min
+from metricas import calcular_relatorio, diagnosticar_salao
+
+
 class GerenciadorSalao:
-    """Gerenciador de salão com mesas combináveis e fila com anti-starvation."""
+    """Orquestrador integrando layout de mesas, fila em 2 fases e diagnóstico."""
 
-    def __init__(self, max_preferenciais_consecutivos: int = 2) -> None:
-        if (
-            isinstance(max_preferenciais_consecutivos, bool)
-            or not isinstance(max_preferenciais_consecutivos, int)
-            or max_preferenciais_consecutivos < 1
-        ):
-            raise ValueError("max_preferenciais_consecutivos deve ser inteiro >= 1")
-        self._max_pref = max_preferenciais_consecutivos
-        self._mesas: dict[str, dict] = {}
-        self._adjacencias: dict[str, set[str]] = {}
-        self._grupos_alocados: dict[str, tuple[str, ...]] = {}
-        self._fila: list[dict] = []
-        self._seq_ticket = 0
-        self._pref_consecutivos = 0
+    def __init__(self, max_preferenciais_consecutivos: int = 2, max_desperdicio: int | None = None, max_pulos_promocao: int | None = None) -> None:
+        self._fila = FilaEspera(max_preferenciais_consecutivos=max_preferenciais_consecutivos, max_pulos_promocao=max_pulos_promocao)
+        self._layout = LayoutSalao(max_desperdicio=max_desperdicio)
 
-    def adicionar_mesa(self, mesa_id: str, capacidade: int, combinavel: bool = False) -> None:
-        if not isinstance(mesa_id, str) or not mesa_id.strip():
-            raise ValueError("mesa_id deve ser string não vazia")
-        if mesa_id in self._mesas:
-            raise ValueError(f"Mesa já cadastrada: {mesa_id}")
-        if isinstance(capacidade, bool) or not isinstance(capacidade, int) or capacidade < 1:
-            raise ValueError("capacidade deve ser inteiro >= 1")
-        if not isinstance(combinavel, bool):
-            raise ValueError("combinavel deve ser bool")
-        self._mesas[mesa_id] = {
-            "capacidade": capacidade,
-            "combinavel": combinavel,
-            "ocupada": False,
-            "cliente": None,
-        }
-        self._adjacencias[mesa_id] = set()
+    def adicionar_mesa(self, mesa_id: str, capacidade: int, combinavel: bool = False, area: str = "salao") -> None:
+        self._layout.adicionar_mesa(mesa_id, capacidade, combinavel=combinavel, area=area)
 
-    def conectar_mesas(self, mesa_a: str, mesa_b: str) -> None:
-        if mesa_a not in self._mesas:
-            raise KeyError(f"Mesa inexistente: {mesa_a}")
-        if mesa_b not in self._mesas:
-            raise KeyError(f"Mesa inexistente: {mesa_b}")
-        if mesa_a == mesa_b:
-            raise ValueError("Não é possível conectar uma mesa a ela mesma")
-        self._adjacencias[mesa_a].add(mesa_b)
-        self._adjacencias[mesa_b].add(mesa_a)
+    def conectar_mesas(self, mesa_a: str, mesa_b: str) -> None: self._layout.conectar_mesas(mesa_a, mesa_b)
+    def alocar_grupo(self, cliente: str, pessoas: int, area: str | None = None) -> list[str] | None: return self._layout.alocar_grupo(cliente, pessoas, area=area)
+    def alocar_lote(self, pedidos: list[dict]) -> list[list[str]] | None: return self._layout.alocar_lote(pedidos)
+    def transferir_alocacao(self, mesa_id: str, nova_area: str | None = None, novas_pessoas: int | None = None) -> list[str] | None: return self._layout.transferir_alocacao(mesa_id, nova_area=nova_area, novas_pessoas=novas_pessoas)
+    def mesclar_alocacoes(self, mesa_a: str, mesa_b: str, cliente_final: str | None = None) -> list[str]: return self._layout.mesclar_alocacoes(mesa_a, mesa_b, cliente_final=cliente_final)
+    def liberar_mesa(self, mesa_id: str, idempotente: bool = False) -> list[str]: return self._layout.liberar_mesa(mesa_id, idempotente=idempotente)
+    def status_mesas(self) -> dict[str, dict]: return self._layout.status_mesas()
+    def relatorio_ocupacao(self) -> dict: return calcular_relatorio(self._layout.exportar_snapshot())
+    def diagnostico(self) -> dict: return diagnosticar_salao(self._layout.exportar_snapshot(), self._fila.listar(), self._fila.listar_pendentes())
+    def entrar_fila(self, cliente: str, pessoas: int, preferencial: bool = False, area: str | None = None, chave_idempotencia: str | None = None) -> str: return self._fila.entrar(cliente, pessoas, preferencial=preferencial, area=area, chave_idempotencia=chave_idempotencia)
+    def desistir_fila(self, ticket_id: str) -> None: self._fila.desistir(ticket_id)
+    def listar_fila(self) -> list[dict]: return self._fila.listar()
+    def listar_pendentes(self) -> list[dict]: return self._fila.listar_pendentes()
+    def confirmar_convocacao(self, ticket_id: str) -> dict: return self._fila.confirmar_convocacao(ticket_id)
 
-    def _buscar_alocacao(self, pessoas: int) -> list[str] | None:
-        unicas = [
-            (m["capacidade"], mid)
-            for mid, m in self._mesas.items()
-            if not m["ocupada"] and m["capacidade"] >= pessoas
-        ]
-        if unicas:
-            unicas.sort()
-            return [unicas[0][1]]
-
-        pares: list[tuple[int, str, str]] = []
-        for m1, vizinhos in self._adjacencias.items():
-            info1 = self._mesas[m1]
-            if info1["ocupada"] or not info1["combinavel"]:
-                continue
-            for m2 in vizinhos:
-                if m1 >= m2:
-                    continue
-                info2 = self._mesas[m2]
-                if info2["ocupada"] or not info2["combinavel"]:
-                    continue
-                cap_total = info1["capacidade"] + info2["capacidade"]
-                if cap_total >= pessoas:
-                    pares.append((cap_total, m1, m2))
-        if pares:
-            pares.sort()
-            return [pares[0][1], pares[0][2]]
-        return None
-
-    def _ocupar(self, mesas: list[str], cliente: str) -> list[str]:
-        ordenadas = sorted(mesas)
-        tupla = tuple(ordenadas)
-        for mid in ordenadas:
-            self._mesas[mid]["ocupada"] = True
-            self._mesas[mid]["cliente"] = cliente
-            self._grupos_alocados[mid] = tupla
-        return ordenadas
-
-    def alocar_grupo(self, cliente: str, pessoas: int) -> list[str] | None:
-        if not isinstance(cliente, str) or not cliente.strip():
-            raise ValueError("cliente deve ser string não vazia")
-        if isinstance(pessoas, bool) or not isinstance(pessoas, int) or pessoas < 1:
-            raise ValueError("pessoas deve ser inteiro >= 1")
-        escolha = self._buscar_alocacao(pessoas)
-        if escolha is None:
+    def _ocupar_com_rollback(self, metodo_fila) -> dict | None:
+        estado_ant = self._fila.exportar_estado()
+        chamado = metodo_fila(self._layout.buscar_melhor)
+        if chamado is None:
             return None
-        return self._ocupar(escolha, cliente)
+        try:
+            chamado["mesas"] = self._layout.ocupar_mesas(chamado["mesas"], chamado["cliente"], chamado["pessoas"])
+        except Exception:
+            self._fila.restaurar_estado(estado_ant)
+            raise
+        return chamado
 
-    def liberar_mesa(self, mesa_id: str) -> list[str]:
-        if mesa_id not in self._mesas:
-            raise KeyError(f"Mesa inexistente: {mesa_id}")
-        if not self._mesas[mesa_id]["ocupada"]:
-            raise ValueError(f"Mesa já está livre: {mesa_id}")
-        grupo = self._grupos_alocados.get(mesa_id, (mesa_id,))
-        liberadas = sorted(grupo)
-        for mid in liberadas:
-            self._mesas[mid]["ocupada"] = False
-            self._mesas[mid]["cliente"] = None
-            self._grupos_alocados.pop(mid, None)
-        return liberadas
+    def chamar_proximo(self) -> dict | None: return self._ocupar_com_rollback(self._fila.selecionar_proximo)
+    def convocar_proximo(self) -> dict | None: return self._ocupar_com_rollback(self._fila.convocar_proximo)
 
-    def status_mesas(self) -> dict[str, dict]:
-        return {mid: dict(info) for mid, info in self._mesas.items()}
+    def cancelar_convocacao(self, ticket_id: str, reinserir: bool = False) -> dict:
+        res = self._fila.cancelar_convocacao(ticket_id, reinserir=reinserir)
+        self._layout.liberar_mesa(res["mesas"][0], idempotente=True)
+        return res
 
-    def entrar_fila(self, cliente: str, pessoas: int, preferencial: bool = False) -> str:
-        if not isinstance(cliente, str) or not cliente.strip():
-            raise ValueError("cliente deve ser string não vazia")
-        if isinstance(pessoas, bool) or not isinstance(pessoas, int) or pessoas < 1:
-            raise ValueError("pessoas deve ser inteiro >= 1")
-        if not isinstance(preferencial, bool):
-            raise ValueError("preferencial deve ser bool")
-        self._seq_ticket += 1
-        tid = f"T{self._seq_ticket:04d}"
-        self._fila.append({
-            "ticket_id": tid,
-            "cliente": cliente,
-            "pessoas": pessoas,
-            "preferencial": preferencial,
-        })
-        return tid
-
-    def desistir_fila(self, ticket_id: str) -> None:
-        for i, item in enumerate(self._fila):
-            if item["ticket_id"] == ticket_id:
-                del self._fila[i]
-                return
-        raise KeyError(f"Ticket não encontrado na fila: {ticket_id}")
-
-    def listar_fila(self) -> list[dict]:
-        return [dict(item) for item in self._fila]
-
-    def _primeiro_elegivel(self, preferencial: bool) -> tuple[int, list[str]] | None:
-        for idx, item in enumerate(self._fila):
-            if item["preferencial"] != preferencial:
-                continue
-            escolha = self._buscar_alocacao(item["pessoas"])
-            if escolha is not None:
-                return idx, escolha
-        return None
-
-    def chamar_proximo(self) -> dict | None:
-        if self._pref_consecutivos >= self._max_pref:
-            ordem_busca = (False, True)
-        else:
-            ordem_busca = (True, False)
-
-        for flag_pref in ordem_busca:
-            achado = self._primeiro_elegivel(flag_pref)
-            if achado is not None:
-                idx, escolha = achado
-                item = self._fila.pop(idx)
-                mesas = self._ocupar(escolha, item["cliente"])
-                if item["preferencial"]:
-                    self._pref_consecutivos += 1
-                else:
-                    self._pref_consecutivos = 0
-                return {**item, "mesas": mesas}
-        return None
+    def chamar_lote(self, limite: int, atomico: bool = False) -> list[dict] | None:
+        _int_min(limite, "limite", 1)
+        _exigir(isinstance(atomico, bool), "atomico deve ser bool")
+        estado_fila = self._fila.exportar_estado() if atomico else None
+        chamados: list[dict] = []
+        for _ in range(limite):
+            res = self.chamar_proximo()
+            if res is None:
+                if atomico:
+                    for item in reversed(chamados):
+                        self._layout.liberar_mesa(item["mesas"][0])
+                    self._fila.restaurar_estado(estado_fila)
+                    return None
+                break
+            chamados.append(res)
+        return chamados

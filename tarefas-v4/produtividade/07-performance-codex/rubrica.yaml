@@ -1,14 +1,14 @@
 itens:
-- id: legibilidade
-  criterio: Clareza dos limites inclusivos
-  0: Os pontos de corte são difíceis de interpretar.
-  1: Um limite é tratado de modo pouco legível.
-  2: Os limites esquerdo e direito estão claros no código.
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Calcula a interseção no mesmo índice e consolida métricas sem reler os eventos.
 - id: erros_bordas
-  criterio: Extremos e duplicatas
-  0: Perde duplicatas ou produz contagem negativa.
-  1: Cobre parte das janelas especiais.
-  2: Conta duplicatas e lida com janelas invertidas, vazias ou fora do domínio.
+  criterio: "Filtros, limites e validação"
+  0: "Ignora modos ou trata entrada inválida como contagem."
+  1: "Cobre modos isolados, com erro ao combinar."
+  2: "Combina filtros e limites exatos, validando formato e resto mesmo em faixas vazias."
 - id: idiomatico
   criterio: Custo assintótico
   0: Percorre os instantes a cada janela.

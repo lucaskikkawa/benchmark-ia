@@ -1,14 +1,14 @@
 itens:
-- id: legibilidade
-  criterio: Responsabilidades dos objetos de política
-  0: Mantém fórmulas no seletor da calculadora.
-  1: Extrai parte das fórmulas mantendo regras duplicadas.
-  2: Cada política encapsula a própria fórmula e a calculadora só seleciona e delega.
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: A calculadora resolve limites e prepara cada pedido uma vez, enquanto o lote ordena só a alocação.
 - id: erros_bordas
-  criterio: Valores, desconhecidos e taxa mínima
-  0: Admite valores negativos ou estorno de cartão abaixo de zero.
-  1: Cobre apenas parte das bordas.
-  2: Valida valores, rejeita meio desconhecido e trata taxa e bônus nos limites.
+  criterio: "Resolução e limites"
+  0: "Ignora registro normalizado, aliases ou teto."
+  1: "Resolve casos simples com lacunas de precedência."
+  2: "Resolve política ou cadeia com segurança e valida e limita o valor na ordem prescrita."
 - id: idiomatico
   criterio: Polimorfismo e registro
   0: Adicionar um meio exige modificar o seletor de fórmulas.

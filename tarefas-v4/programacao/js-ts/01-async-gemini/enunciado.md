@@ -1,79 +1,54 @@
-# 01 - Coletor Assíncrono de Estações Meteorológicas (TypeScript / Node 24)
+# 01 - Coletor Assíncrono de Estações com Concorrência, Retry e Coalescência (TypeScript / Node 24)
 
-Implemente o módulo `coletor.ts` na raiz do diretório de trabalho utilizando **Node 24 com type stripping nativo** (zero dependências npm; use apenas sintaxe TypeScript apagável — sem `enum`, `namespace` ou *parameter properties* — e imports com extensão `.ts`).
+Entregue normalizador.ts, executor.ts, agregador.ts e coletor.ts. Use módulos nativos do Node 24, imports .ts e TypeScript apagável, sem npm.
 
-## Tipos e Assinaturas Exportadas (`coletor.ts`)
+### 1. `normalizador.ts`
+Exporte:
+- Interfaces/tipos:
+  - `Relogio { agora(): number; agendar(ms: number, fn: () => void): () => void; }`
+  - `TarefaEstacao<T> { id: string; executar: (tentativa: number, sinal?: AbortSignal) => Promise<T>; prioridade?: number; grupo?: string; chaveIdempotencia?: string; }`
+  - `MetricasColeta { totalTarefas: number; executadas: number; reutilizadas: number; sucessos: number; falhas: number; tentativasTotais: number; picoConcorrencia: number; }`
+  - `OpcoesColeta { concorrencia: number; timeoutMs: number; maxTentativas: number; backoffBaseMs: number; backoffMaxMs?: number; prazoGlobalMs?: number; concorrenciaPorGrupo?: number; relogio?: Relogio; deveRetentar?: (erro: unknown) => boolean; sinal?: AbortSignal; aoFinalizar?: (metricas: MetricasColeta) => void; }`
+  - `PoliticaExecucao`: `OpcoesColeta` sem `sinal`/`aoFinalizar`, com `relogio: Relogio` e `deveRetentar: (erro: unknown) => boolean` obrigatórios.
+  - `TarefaNormalizada<T> { indice: number; id: string; executar: ...; prioridade: number; grupoNorm?: string; chaveNorm?: string; seguidores: Array<{ indice: number; id: string }>; }`
+  - `PlanoExecucao<T> { totalTarefas: number; politica: PoliticaExecucao; lideres: TarefaNormalizada<T>[]; }`
+- Classes de erro (subclasses de `Error` com `this.name` igual ao nome da classe): `ErroValidacao`, `ErroTimeout` (mensagem padrão `"Tempo limite excedido"`), `ErroAbortado` (mensagem padrão `"Operação abortada"`).
+- Funções e constante:
+  - `RELOGIO_PADRAO: Relogio` (usa `Date.now` e `setTimeout`/`clearTimeout`).
+  - `normalizarChave(texto: string): string`: aplica `.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase()`.
+  - `normalizarErro(erro: unknown): Error`: retorna o próprio `erro` se `instanceof Error`, senão `new Error(String(erro))`.
+  - `prepararPlano<T>(tarefas: readonly TarefaEstacao<T>[], op: OpcoesColeta): PlanoExecucao<T>`:
+    - Valida com `ErroValidacao`: `concorrencia` e `maxTentativas` inteiros `>= 1`; `timeoutMs` finito `> 0`; `backoffBaseMs` finito `>= 0`; `backoffMaxMs` se definido finito `>= 0`; `prazoGlobalMs` se definido finito `> 0`; `concorrenciaPorGrupo` se definido inteiro `>= 1`; cada tarefa com `id` string não vazia, `executar` função, `prioridade` finita (padrão `0`), `grupo` e `chaveIdempotencia` (se definidos) strings não vazias após `normalizarChave`.
+    - Ordena todas as tarefas por: `prioridade` decrescente, `id` crescente lexicográfico (`a.id < b.id ? -1 : a.id > b.id ? 1 : 0`), `indice` original crescente.
+    - **Coalescência**: tarefas com a mesma `chaveNorm` elegem como **líder** a primeira na ordem acima; as demais viram `seguidores` (`{ indice, id }`) desse líder e não entram em `lideres`.
 
-```ts
-export interface Relogio {
-  agora(): number;
-  agendar(ms: number, fn: () => void): () => void;
-}
+### 2. `executor.ts`
+Exporte:
+- `MotivoEncerramento = null | "abort" | "prazo"`
+- `ContextoExecucao { inicioMs: number; sinalGlobal: AbortSignal; motivoEncerramento: () => MotivoEncerramento; }`
+- `DesfechoExecucao<T>`: união discriminada por `ok`:
+  - `{ indice: number; id: string; ok: true; valor: T; tentativas: number; encerramentoGlobal: null }`
+  - `{ indice: number; id: string; ok: false; erro: Error; tentativas: number; encerramentoGlobal: MotivoEncerramento }`
+- `calcularBackoffMs(tentativa: number, baseMs: number, maxMs?: number): number`: `baseMs * 2^(tentativa - 1)` limitado superiormente por `maxMs` se definido.
+- `executarTarefa<T>(tarefa: TarefaNormalizada<T>, pol: PoliticaExecucao, ctx: ContextoExecucao): Promise<DesfechoExecucao<T>>`:
+  - Antes de cada tentativa, verifica encerramento global (`"abort"` prevalece sobre `"prazo"`, e `relogio.agora() >= inicioMs + prazoGlobalMs` dispara `"prazo"`).
+  - Cada tentativa recebe `(tentativa, sinalTentativa)` (1-based) com `AbortController` próprio, abortado em timeout da tentativa (`ErroTimeout`) ou encerramento global; timers sempre limpos ao concluir/falhar; exceção síncrona ou rejeição tardia não deve vazar.
+  - Em erro: se houve encerramento global ativo, prevalece o erro global (`ErroAbortado` ou `ErroTimeout`) com `encerramentoGlobal` correspondente; se o erro da tentativa for `ErroAbortado`, não retenta (`encerramentoGlobal: null`); se `tentativa >= maxTentativas` ou `deveRetentar(erro)` retornar falsy ou lançar exceção, preserva o erro original sem retentar.
+  - Antes de aguardar backoff `delay = calcularBackoffMs(...)`, se `prazoGlobalMs !== undefined && relogio.agora() + delay >= inicioMs + prazoGlobalMs`, retorna imediatamente falha com `ErroTimeout` e `encerramentoGlobal: "prazo"` sem agendar o timer.
 
-export interface TarefaEstacao<T> {
-  id: string;
-  executar: (tentativa: number, sinal?: AbortSignal) => Promise<T>;
-}
+### 3. `agregador.ts`
+Exporte:
+- `ResultadoEstacao<T>`: `{ id: string; ok: true; valor: T; tentativas: number; reutilizado: boolean } | { id: string; ok: false; erro: Error; tentativas: number; reutilizado: boolean }`
+- `RelatorioColeta<T> { resultados: ResultadoEstacao<T>[]; metricas: MetricasColeta; }`
+- `consolidarResultados<T>(totalTarefas: number, lideres: readonly TarefaNormalizada<T>[], desfechos: readonly DesfechoExecucao<T>[], picoConcorrencia: number, aoFinalizar?: (metricas: MetricasColeta) => void): RelatorioColeta<T>`:
+  - Valida integridade da junção (lança `ErroValidacao`): `totalTarefas` inteiro `>= 0`, `desfechos.length === lideres.length`, sem índices duplicados/inválidos/ausentes cobrindo exatamente `0..totalTarefas-1`.
+  - Líder recebe `reutilizado: false`. Seguidores recebem `tentativas: 0`: se `desfecho.encerramentoGlobal !== null`, recebem `ok: false`, erro correspondente (`ErroAbortado` ou `ErroTimeout`) e `reutilizado: false`; caso contrário, herdam `ok` e `valor`/`erro` do líder com `reutilizado: true`.
+  - Calcula `metricas` (`executadas` = itens com `tentativas > 0`, `reutilizadas` = itens com `reutilizado === true`, `picoConcorrencia = 0` se `totalTarefas === 0`) e chama `aoFinalizar` com uma **cópia isolada** das métricas, ignorando eventual exceção lançada pelo callback.
 
-export interface OpcoesColeta {
-  concorrencia: number;
-  timeoutMs: number;
-  maxTentativas: number;
-  backoffBaseMs: number;
-  relogio?: Relogio;
-  deveRetentar?: (erro: unknown) => boolean;
-  sinal?: AbortSignal;
-}
-
-export type ResultadoEstacao<T> =
-  | { id: string; ok: true; valor: T; tentativas: number }
-  | { id: string; ok: false; erro: Error; tentativas: number };
-
-export class ErroTimeout extends Error { ... }
-export class ErroAbortado extends Error { ... }
-
-export async function coletarEstacoes<T>(
-  tarefas: TarefaEstacao<T>[],
-  opcoes: OpcoesColeta,
-): Promise<ResultadoEstacao<T>[]>
-```
-
-## Especificação
-
-### 1. Validação de opções
-Rejeite a promise (levante `Error`) se:
-- `concorrencia` não for inteiro `>= 1`
-- `timeoutMs` não for número finito `> 0`
-- `maxTentativas` não for inteiro `>= 1`
-- `backoffBaseMs` não for número finito `>= 0`
-
-### 2. Relógio injetável
-- Se `opcoes.relogio` for fornecido, **todos** os timeouts e pausas de backoff devem usar exclusivamente `relogio.agendar(ms, fn)` (que retorna uma função `cancelar()` para cancelar o timer).
-- Se `opcoes.relogio` for omitido, use um relógio padrão baseado em `Date.now` e `setTimeout`/`clearTimeout`.
-- **Sem vazamento de timers**: quando uma tentativa termina (resolve ou rejeita) antes do timeout, ou quando ocorre cancelamento via `AbortSignal`, a função `cancelar()` do timer pendente **deve** ser chamada.
-
-### 3. Pool de concorrência limitada e ordem dos resultados
-- Execute no máximo `concorrencia` tarefas simultaneamente. Enquanto houver tarefas na fila e vagas no pool, inicie tarefas até preencher as vagas.
-- O array retornado deve preservar exatamente a **ordem de entrada** de `tarefas`, independentemente da ordem em que cada tarefa terminar.
-- Se `tarefas` for vazio (`[]`), retorne `[]`.
-
-### 4. Timeout por tentativa, retentativas e backoff exponencial
-- `tarefa.executar(tentativa, opcoes.sinal)` é chamado com `tentativa` começando em `1` (`1, 2, ..., maxTentativas`).
-- Se a promise de `executar` não liquidar dentro de `timeoutMs`, a tentativa falha com uma instância de `ErroTimeout`.
-  - Uma resolução ou rejeição tardia da promise que deu timeout **não** pode sobrescrever tentativas futuras nem gerar *unhandled promise rejection*.
-- Se a tentativa falhar (por exceção/rejeição ou `ErroTimeout`):
-  - Normalize erros não-`Error` para `new Error(String(erro))`.
-  - Verifique `deveRetentar` (padrão: `() => true`). `ErroAbortado` nunca é retentado.
-  - Se for retentável, `tentativa < maxTentativas` e `sinal?.aborted` for falso:
-    - Calcule `delay = backoffBaseMs * (2 ** (tentativa - 1))`.
-    - Se `delay > 0`, aguarde `delay` ms usando `relogio.agendar(delay, ...)`.
-    - Prossiga para a próxima tentativa.
-  - Caso contrário, finalize a tarefa com `{ id, ok: false, erro, tentativas: tentativa }`.
-- Em caso de sucesso, finalize com `{ id, ok: true, valor, tentativas: tentativa }`.
-
-### 5. Cancelamento via `AbortSignal` (`opcoes.sinal`)
-- Se `sinal.aborted` já for `true` antes de uma tarefa iniciar, **não** invoque `executar`; registre `{ id, ok: false, erro: new ErroAbortado(...), tentativas: 0 }`.
-- Se `sinal` for abortado durante uma tentativa ou durante a espera de backoff, cancele imediatamente os timers ativos daquela tarefa e registre `{ id, ok: false, erro: new ErroAbortado(...), tentativas }` (com o número de tentativas efetivamente iniciadas), sem iniciar tarefas restantes na fila (`tentativas: 0`).
-
-## Arquivo a entregar
-- `coletor.ts` na raiz do diretório de trabalho.
+### 4. `coletor.ts`
+- Reexporta `ErroAbortado`, `ErroTimeout`, `ErroValidacao` e os tipos `MetricasColeta`, `OpcoesColeta`, `Relogio`, `ResultadoEstacao`, `TarefaEstacao`.
+- Exporta `async function coletarEstacoes<T>(tarefas: readonly TarefaEstacao<T>[], opcoes: OpcoesColeta): Promise<ResultadoEstacao<T>[]>`:
+  - Valida via `prepararPlano` (rejeitando com `ErroValidacao` sem executar tarefas nem chamar `aoFinalizar`).
+  - Se lista vazia ou `opcoes.sinal?.aborted`, consolida imediatamente (`ErroAbortado` com `tentativas: 0` e `reutilizado: false` para todas se pré-abortado).
+  - Despacha líderes respeitando `concorrencia` e `concorrenciaPorGrupo` (pulando grupos saturados para evitar *head-of-line blocking*; tarefas sem grupo não têm limite por grupo; backoff mantém a vaga ocupada).
+  - Gerencia `prazoGlobalMs` e `opcoes.sinal` (com precedência de `sinal` sobre `prazoGlobalMs`), cancelando timers globais ao finalizar, e retorna `consolidarResultados(...).resultados`.

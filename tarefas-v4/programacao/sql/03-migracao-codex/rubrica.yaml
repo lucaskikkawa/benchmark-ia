@@ -1,14 +1,14 @@
 itens:
-- id: legibilidade
-  criterio: Sequência da transformação
-  0: Remove dados de origem antes de copiar.
-  1: A cópia existe com dependências pouco claras.
-  2: Cria clientes, copia pedidos com vínculos e substitui a tabela de forma explícita.
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: A evidência da entrada detecta deriva autoconsistente entre etapas e a trilha preserva IDs e valores na transação.
 - id: erros_bordas
-  criterio: Preservação e normalização dos dados
-  0: Perde IDs, totais ou e-mails.
-  1: Preserva pedidos com normalização incompleta.
-  2: Mantém todos os pedidos e associa e-mails normalizados e deduplicados.
+  criterio: "Canonização e integridade"
+  0: "Perde pedidos ou agrupa aliases incorretamente."
+  1: "Canonicaliza mas erra a associação ou o rollback."
+  2: "Aplica a canonização completa, preserva linhas e cria o índice dentro da transação."
 - id: idiomatico
   criterio: Integridade declarada no esquema
   0: Deixa referências e e-mails sem restrições.

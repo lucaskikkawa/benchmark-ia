@@ -1,14 +1,14 @@
 itens:
-- id: legibilidade
-  criterio: Cotas e sobras reconhecíveis
-  0: Oculta as etapas do rateio.
-  1: Distingue total e cotas com alguma ambiguidade.
-  2: Distingue cota inteira, resto e distribuição do saldo.
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Prepara capacidade e fixos agregados, depois devolve as cotas nas posições originais.
 - id: erros_bordas
-  criterio: Total zerado e desconto limitado
-  0: Divide por zero ou desconta além do pedido.
-  1: Resolve apenas um limite.
-  2: Resolve pedido vazio, valores zerados e desconto acima da soma.
+  criterio: "Saturação, mínimos e rateio"
+  0: "Perde centavos ou supera capacidades."
+  1: "Aplica limites sem redistribuir ou erra desempates."
+  2: "Reserva fixos antes de redistribuir e arredondar, mantendo capacidades, prioridades e soma exata."
 - id: idiomatico
   criterio: Precisão do cálculo
   0: Usa ponto flutuante para decidir sobras.

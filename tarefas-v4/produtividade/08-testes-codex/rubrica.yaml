@@ -1,14 +1,14 @@
 itens:
-- id: legibilidade
-  criterio: Intenção de cada teste
-  0: As chamadas e resultados esperados ficam ocultos.
-  1: Há testes com nomes genéricos ou muitos casos misturados.
-  2: Casos e asserções deixam explícito o comportamento avaliado.
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Cada etapa funciona isoladamente, com o contrato especificado até a saída final.
 - id: erros_bordas
-  criterio: Cobertura dos limites e da sobra
-  0: Cobre apenas um caso comum.
-  1: Cobre alguns limites, com lacunas na ordem ou nos zeros.
-  2: Cobre divisão com sobra, ordenação, zeros e argumentos inválidos.
+  criterio: "Cobertura dos modos e limites"
+  0: "Cobre só um parcelamento comum."
+  1: "Cobre regras isoladas com lacunas nos limites."
+  2: "Testa a interação entre teto, entrada, múltiplo, direção e inteiros grandes."
 - id: idiomatico
   criterio: Uso de pytest
   0: Depende de execução manual ou lógica de inspeção.

@@ -1,26 +1,26 @@
 itens:
-- id: legibilidade
-  criterio: legibilidade
-  0: "Extensão remendada sobre o código inicial, difícil de ler e acompanhar."
-  1: "Código legível, mas com lógica de busca de pares e fila misturada em métodos extensos."
-  2: "Código limpo e bem estruturado, integrando-se naturalmente ao estilo da classe existente."
+- id: separacao_responsabilidades
+  criterio: separação de responsabilidades entre módulos
+  0: "Mistura lógica de grafo, fila e cálculo Decimal num único arquivo ou acopla os módulos quebrando testes isolados por etapa."
+  1: "Separa os 4 arquivos esperados, mas vaza responsabilidades entre camadas (ex.: normalização incompleta antes de buscar_melhor ou snapshot inconsistente)."
+  2: "Respeita estritamente os limites entre layout.py, fila.py, metricas.py e salao.py, cumprindo todos os contratos intermediários e de junção."
 - id: erros_bordas
-  criterio: erros_bordas
-  0: "Falha em liberação conjunta de mesas, anti-starvation ou validação de adjacências."
-  1: "Implementa o fluxo principal, mas falha em bordas como fallback do anti-starvation ou desempate lexicográfico."
-  2: "Trata com precisão combinação, liberação conjunta, anti-starvation com fallback, pulos na fila e validações."
+  criterio: tratamento de erros e casos de borda
+  0: "Falha em liberação combinada, trincas conexas, rollback de lote, arredondamento Decimal ou anti-starvation."
+  1: "Cobre o fluxo principal, mas falha em bordas como NFC, triângulo vs caminho, precedência de erros, rollback de transferência/chamar_lote, restauração de estado ou validação de snapshot/fila."
+  2: "Trata com precisão NFC, áreas, desperdício, desempate de 5 chaves, lote atômico, transferência cross-area, mesclagem conexa, convocação em 2 fases com reinserção por ordem, exportar/restaurar estado da fila, idempotência, conciliação de pendentes no diagnóstico e promoção por pulos."
 - id: idiomatico
-  criterio: idiomatico
-  0: "Estruturas de dados confusas ou mutação exposta ao chamador em listar_fila/status_mesas."
-  1: "Uso adequado de Python, com pequenas duplicações na seleção de mesas."
-  2: "Uso idiomático de conjuntos de adjacência, ordenação de tuplas e cópias defensivas."
+  criterio: qualidade idiomática e desempenho
+  0: "Enumeração O(N^3) de combinações, aritmética float imprecisa ou mutação exposta em retornos."
+  1: "Código Python adequado, mas sem cache por chamada em selecionar_proximo ou com duplicação excessiva de validações."
+  2: "Uso idiomático de grafos de adjacência, cache por (pessoas, area) na fila, Decimal HALF_UP/HALF_EVEN, NFC e cópias defensivas em todas as fronteiras."
 - id: manutenibilidade
-  criterio: manutenibilidade
-  0: "Duplica a lógica de escolha de mesa entre alocar_grupo e chamar_proximo."
-  1: "Reutiliza parte da lógica, mas com estado de alocação combinada frágil."
-  2: "Centraliza busca e ocupação de mesas, mantendo invariantes consistentes em todas as operações."
+  criterio: legibilidade e manutenibilidade
+  0: "Extensão remendada sobre o código inicial, difícil de ler e com invariantes de alocação quebrados."
+  1: "Código legível, mas com estado de alocações combinadas, rollback ou atualização de pulos acoplados e frágeis."
+  2: "Código conciso, limpo e coeso, mantendo invariantes consistentes entre ocupação, liberação, fila e snapshot."
 - id: documentacao_instrucoes
-  criterio: documentacao_instrucoes
-  0: "Quebra métodos existentes ou diverge de assinaturas e formatos de retorno."
-  1: "Mantém compatibilidade e cumpre a maior parte das novas assinaturas, com lacunas de documentação."
-  2: "Preserva 100% da interface existente e entrega toda a nova funcionalidade fiel ao enunciado."
+  criterio: aderência ao enunciado e contratos
+  0: "Quebra compatibilidade com o fluxo básico ou diverge de nomes de módulos, assinaturas, campos ou exceções."
+  1: "Cumpre a maior parte das especificações, com desvios menores em contratos de junção, campos de retorno ou precedência de erros."
+  2: "Preserva 100% da compatibilidade básica e entrega fielmente todas as assinaturas, contratos intermediários e regras do enunciado."

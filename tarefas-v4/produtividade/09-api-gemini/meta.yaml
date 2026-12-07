@@ -4,9 +4,14 @@ linguagem: python
 autor: gemini
 revisor: codex
 revisao: "validação de identificador em branco explicitada e fixture de paginação limitada a três respostas"
+endurecimento_v4b: "max_backoff e Retry-After em 429/503, normalização/validação de estacao_id, paginação com desde/ate/deduplicar/max_paginas e limite único de renovação 401 por chamada, cache ETag com TTL+LRU+invalidação+limpar_cache, coletar_resumos_em_lote e obter_metricas"
+endurecimento_v4c: "normalização Unicode NFC/espaços/casefold de IDs, janela UTC estrita [desde, ate) com bissexto, deduplicação composta e estrategia_dedup mais_recente multi-chave, resumir_leituras Decimal (ROUND_HALF_UP vs mediana ROUND_HALF_EVEN), atomicidade de cache e lote transacional, e teste de complexidade linear em subprocesso"
 timeout_min: 5
 imagem: bench-v4-python
 comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
-arquivos_solucao: [coletor_sensores.py]
+arquivos_solucao: [cliente_http.py, normalizador.py, agregador.py, coletor_sensores.py]
 inicial_deve_falhar: true
-n_testes: 12
+n_testes: 22
+revisao_v4e: "Pendente de escopo — verificação da ordem de requisições"
+mini_projeto: "cliente_http.py -> normalizador.py -> agregador.py -> coletor_sensores.py (transporte HTTP/auth/retry/paginação -> NFC/UTC/dedup -> agregação Decimal -> orquestrador/cache ETag/lote transacional)"
+revisao_v4g: "Enunciado de transporte, normalização, agregação e cache condensado, com prazo de escala ampliado"

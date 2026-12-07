@@ -1,0 +1,1 @@
+-- Escreva aqui as views v_viagens e v_receita_diaria (ver enunciado).

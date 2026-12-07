@@ -1,74 +1,39 @@
-# 03 - Migração de Esquema de Pedidos de Restaurante (SQLite)
+# 03 - Migração Modular de Esquema de Pedidos de Restaurante (SQLite)
 
-O diretório de trabalho contém o esquema legado desnormalizado em `esquema_v1.sql` e um arquivo de exemplo em `dados_exemplo.sql`. **Não modifique `esquema_v1.sql`.**
+Entregue 01_esquema_v2.sql, 02_migrar_dados.sql, 03_triggers_integridade.sql e 04_views_relatorio.sql. O runner executa cada etapa em ordem via executescript com foreign_keys=ON no SQLite 3.46. As etapas 1, 3 e 4 são idempotentes. Preserve esquema_v1.sql e use os dados de exemplo fornecidos.
 
-Escreva o script de migração **`migracao.sql`** na raiz do diretório de trabalho para normalizar o banco de dados para o esquema v2 preservando integralmente todos os dados existentes (executado via `sqlite3` / `executescript` com `PRAGMA foreign_keys = ON`).
+## Etapa 1 — `01_esquema_v2.sql` (DDL v2)
 
-## Esquema Legado (`esquema_v1.sql`)
-```sql
-CREATE TABLE pedidos_v1 (
-    id INTEGER PRIMARY KEY,
-    codigo_pedido TEXT NOT NULL,
-    cliente_nome TEXT NOT NULL,
-    cliente_telefone TEXT,
-    prato_nome TEXT NOT NULL,
-    categoria TEXT NOT NULL,
-    preco_unitario_texto TEXT NOT NULL,
-    quantidade INTEGER NOT NULL,
-    status TEXT NOT NULL,
-    criado_em TEXT NOT NULL
-);
-```
-Características dos dados em `pedidos_v1`:
-- Várias linhas podem compartilhar o mesmo `codigo_pedido` (itens diferentes de um mesmo pedido). As linhas do mesmo pedido têm o mesmo cliente, status e data de criação após a normalização.
-- `cliente_nome`, `cliente_telefone`, `prato_nome`, `categoria` e `codigo_pedido` podem conter espaços extras nas extremidades (`TRIM`).
-- `cliente_telefone` pode ser `NULL` ou string vazia/só espaços (ambos devem ser normalizados para `NULL`).
-- `preco_unitario_texto` representa valores não negativos, com até duas casas decimais, separador decimal `.` ou `,`, sem separador de milhares e com prefixo `R$` opcional. Exemplos: `"45.50"`, `"R$ 45,50"`, `"  R$ 120,00  "`, `"30"` e `"R$ 7,5"` viram, respectivamente, `4550`, `4550`, `12000`, `3000` e `750` centavos.
-- Preços e totais em centavos cabem em um `INTEGER` do SQLite. Preserve todos os dígitos, inclusive em valores que ultrapassem a precisão de `REAL`.
-- `status` pode conter valores legados que devem ser mapeados:
-  - `'novo'` → `'aberto'`
-  - `'preparando'` → `'em_preparo'`
-  - `'finalizado'` → `'entregue'`
-  - `'aberto'`, `'em_preparo'`, `'entregue'`, `'cancelado'` permanecem iguais.
+IDs são INTEGER PRIMARY KEY AUTOINCREMENT, exceto itens_pedido.id (INTEGER PRIMARY KEY sem autoincremento, preserva pedidos_v1.id). Todos os campos são NOT NULL, exceto telefone.
 
-## Esquema Destino (v2) a Ser Criado por `migracao.sql`
+- clientes: nome TEXT não branco, telefone TEXT opcional de 8–13 dígitos ASCII, índice único (nome, COALESCE(telefone,'')).
+- itens_cardapio: nome TEXT único não branco, categoria TEXT não branca, preco_atual_centavos INTEGER >=0.
+- pedidos: codigo TEXT único não branco, cliente_id INTEGER referencia clientes(id) com RESTRICT e índice. status TEXT em aberto/em_preparo/entregue/cancelado, criado_em TEXT com CHECK de 19 caracteres YYYY-MM-DD HH:MM:SS, hora 00..23 e datetime(criado_em) IS criado_em. total_centavos INTEGER >=0.
+- itens_pedido: pedido_id INTEGER referencia pedidos(id) com CASCADE, item_cardapio_id INTEGER referencia itens_cardapio(id) com RESTRICT. Ambos indexados. quantidade INTEGER >0, preco_unitario_centavos INTEGER >=0.
 
-Execute a migração dentro de uma transação (`BEGIN TRANSACTION; ... COMMIT;`), criando as 4 tabelas abaixo, migrando os dados, removendo `pedidos_v1` (`DROP TABLE pedidos_v1;`) e criando a view `vw_resumo_pedidos`:
+## Etapa 2 — `02_migrar_dados.sql` (Migração Atômica v1 → v2)
 
-1. **`clientes`**:
-   - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-   - `nome TEXT NOT NULL` (normalizado com `TRIM`)
-   - `telefone TEXT` (`NULL` se ausente ou vazio após `TRIM`)
-   - Deduplique clientes pela combinação `(nome, COALESCE(telefone, ''))` e crie um índice único que garanta essa unicidade mesmo quando `telefone IS NULL` (`CREATE UNIQUE INDEX ... ON clientes(nome, COALESCE(telefone, ''))`).
+Com as tabelas prontas e sem triggers, migre em uma transação BEGIN TRANSACTION/COMMIT. Evite operações correlacionadas quadráticas.
 
-2. **`itens_cardapio`**:
-   - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-   - `nome TEXT NOT NULL UNIQUE` (normalizado com `TRIM`)
-   - `categoria TEXT NOT NULL` (normalizada com `TRIM`)
-   - `preco_atual_centavos INTEGER NOT NULL CHECK (preco_atual_centavos >= 0)`
-   - Se um mesmo prato aparecer em vários pedidos históricos com preços diferentes, `itens_cardapio` deve armazenar a `categoria` e o `preco_atual_centavos` da ocorrência mais recente (maior `pedidos_v1.id`).
+- TRIM em cliente_nome, prato_nome, categoria, criado_em, sem vazio. codigo_pedido usa UPPER(TRIM(...)) ASCII. Data segue CHECK de pedidos. Telefone perde espaço, hífen, parênteses, ponto e +. Vazio vira NULL. Remova prefixo 55 somente se tiver 12 ou 13 dígitos. Resultado não nulo tem 8–13 dígitos ASCII.
+- Preço: remova espaços e prefixo R$/r$ opcional. Vírgula única autoriza pontos de milhar antes dela; sem vírgula, apenas um ponto decimal. Até duas casas. Não negativo e numérico. Converta para INTEGER int64 sem REAL, preservando centavos acima de 2**53.
+- Status por LOWER/TRIM e equivalências novo→aberto, preparando→em_preparo, finalizado→entregue; preserve status v2. Qualquer linha inválida, inclusive quantidade <=0, deve levantar sqlite3.IntegrityError; rollback preserva v1 e v2 vazio.
+- Clientes são pares normalizados distintos. Cardápio escolhe categoria e preço da última ocorrência por criado_em aparado DESC, id DESC. Pedido por código mantém menor criado_em, status na precedência cancelado > entregue > em_preparo > aberto e cliente da linha com (telefone não nulo, criado_em,id) decrescentes. Total soma quantidade×preço. Copie cada item com ID e preço originais normalizados. Remova pedidos_v1 antes do commit.
 
-3. **`pedidos`**:
-   - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-   - `codigo TEXT NOT NULL UNIQUE` (`TRIM(codigo_pedido)`)
-   - `cliente_id INTEGER NOT NULL REFERENCES clientes(id)`
-   - `status TEXT NOT NULL CHECK (status IN ('aberto', 'em_preparo', 'entregue', 'cancelado'))`
-   - `criado_em TEXT NOT NULL`
-   - `total_centavos INTEGER NOT NULL CHECK (total_centavos >= 0)` — soma exata de `quantidade * preco_unitario_centavos` de todos os itens do pedido.
+## Etapa 3 — `03_triggers_integridade.sql` (Triggers Pós-Migração)
 
-4. **`itens_pedido`**:
-   - `id INTEGER PRIMARY KEY` — **preserve o `pedidos_v1.id` original** de cada linha!
-   - `pedido_id INTEGER NOT NULL REFERENCES pedidos(id) ON DELETE CASCADE`
-   - `item_cardapio_id INTEGER NOT NULL REFERENCES itens_cardapio(id)`
-   - `quantidade INTEGER NOT NULL CHECK (quantidade > 0)`
-   - `preco_unitario_centavos INTEGER NOT NULL CHECK (preco_unitario_centavos >= 0)` — preço histórico exato daquela linha de `pedidos_v1`.
+Crie de forma idempotente os triggers abaixo sobre `pedidos` e `itens_pedido`:
 
-5. **Remoção do legado**:
-   - Remova a tabela `pedidos_v1` ao final da migração (`DROP TABLE pedidos_v1;`).
+- **Máquina de estados de `pedidos.status`** (`BEFORE UPDATE OF status ON pedidos`): permita somente `OLD.status = NEW.status`, `'aberto'` → `('em_preparo', 'cancelado')` e `'em_preparo'` → `('entregue', 'cancelado')`. Qualquer outra transição (incluindo saída de `'entregue'` ou `'cancelado'`) deve abortar com `RAISE(ABORT, ...)`.
+- **Imutabilidade de itens finalizados/cancelados**: triggers `BEFORE INSERT`, `BEFORE UPDATE` e `BEFORE DELETE` em `itens_pedido` devem abortar com `RAISE(ABORT, ...)` se o pedido referenciado (`NEW.pedido_id` e/ou `OLD.pedido_id`) existir em `pedidos` com `status IN ('entregue', 'cancelado')`. (Ao apagar o pedido em `DELETE FROM pedidos`, `ON DELETE CASCADE` continua permitido porque o registro pai já foi removido antes do cascade.)
+- **Sincronização de `pedidos.total_centavos`**: triggers `AFTER INSERT`, `AFTER UPDATE` (recalculando `NEW.pedido_id` e também `OLD.pedido_id` quando `OLD.pedido_id <> NEW.pedido_id`) e `AFTER DELETE` (zerando para `0` se sem itens) em `itens_pedido`.
 
-6. **View `vw_resumo_pedidos`**:
-   - Deve expor as colunas (nesta ordem e nomes):
-     `codigo_pedido`, `cliente_nome`, `status`, `criado_em`, `qtd_itens` (soma de `quantidade` dos itens do pedido), `total_centavos`.
+## Etapa 4 — `04_views_relatorio.sql` (Views de Relatório)
 
-## Arquivo a entregar
-- `migracao.sql` na raiz do diretório de trabalho.
+Crie de forma idempotente as duas views abaixo (aritmética inteira 64-bit sem `REAL`; arredondamento **meio-para-cima / half-up** definido por `(soma / n) + CASE WHEN (soma % n) * 2 >= n THEN 1 ELSE 0 END` quando `n > 0`, e `0` quando `n = 0`):
+
+1. **`vw_resumo_pedidos`** — exatamente **9 colunas**, nesta ordem e nomes:
+   `codigo_pedido`, `cliente_nome`, `cliente_telefone`, `status`, `criado_em`, `qtd_itens` (soma de `quantidade`, `0` se sem itens), `qtd_linhas` (linhas em `itens_pedido`, `0` se sem itens), `total_centavos`, `preco_medio_item_centavos` (média inteira half-up de `total_centavos / qtd_itens`).
+
+2. **`vw_relatorio_clientes`** — exatamente **7 colunas**, nesta ordem e nomes (incluindo todos os clientes cadastrados em `clientes`, mesmo sem pedidos):
+   `cliente_id`, `cliente_nome`, `cliente_telefone`, `qtd_pedidos` (total de pedidos do cliente), `qtd_pedidos_cancelados` (pedidos do cliente com `status = 'cancelado'`), `total_gasto_centavos` (soma de `pedidos.total_centavos` apenas dos pedidos com `status <> 'cancelado'`, ou `0`), `ticket_medio_centavos` (média inteira half-up de `total_gasto_centavos` dividido pela quantidade de pedidos com `status <> 'cancelado'`, ou `0` se não houver pedidos não cancelados).

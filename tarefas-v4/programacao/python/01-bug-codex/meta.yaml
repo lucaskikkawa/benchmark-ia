@@ -7,7 +7,11 @@ revisao: "sem mudanças"
 timeout_min: 5
 imagem: bench-v4-python
 comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
-arquivos_solucao:
-- pedidos.py
+arquivos_solucao: ["linhas.py", "pedidos.py", "rateio.py"]
 inicial_deve_falhar: true
-n_testes: 10
+n_testes: 24
+endurecimento_v4b: "Capacidades por linha com redistribuição iterativa exata e prioridades no desempate"
+endurecimento_v4e: "Rateio exato com mínimos fixos, tetos por linha, redistribuição e prioridades antes do desempate"
+mini_projeto: "linhas.py valida vetores; rateio.py redistribui capacidades; pedidos.py fecha mercadorias e frete"
+revisao_v4g: "sem mudanças"
+endurecimento_v4h: "Rateio hierárquico entre grupos e linhas, com tetos e fixos conciliados no pedido"

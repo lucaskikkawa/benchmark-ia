@@ -7,7 +7,12 @@ revisao: "+2 testes de borda (vários blocos incompletos; formatação de zero e
 timeout_min: 5
 imagem: bench-v4-python
 comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
-arquivos_solucao:
-- frete.py
+arquivos_solucao: ["apresentacao.py", "frete.py", "lote_csv.py", "tarifas.py"]
 inicial_deve_falhar: true
-n_testes: 12
+n_testes: 20
+endurecimento_v4b: "Adicional remoto arredondado, proteção frágil e limites combinados de cupom e piso"
+endurecimento_v4e: "Retirada com abatimento antes de adicionais e cupom, incompatibilidades, proteção frágil e teto remoto"
+
+revisao_v4f: "enunciado explicita ValueError do teto inválido (mesmo lote vazio) e validação do cupom pedido mesmo sem verba; testes e referência sem mudanças"
+mini_projeto: "lote_csv.py interpreta e resume; tarifas.py detalha; frete.py distribui cupons; apresentacao.py emite recibo e CSV"
+revisao_v4g: "enunciado: regras 8-9 (lote_csv.py) formatadas em seção própria e módulo listado no início; testes sem mudanças"

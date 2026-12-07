@@ -7,7 +7,10 @@ revisao: "sem mudanças"
 timeout_min: 5
 imagem: bench-v4-node
 comando_teste: node --test "testes_ocultos/**/*.test.ts"
-arquivos_solucao:
-- vendas.ts
+arquivos_solucao: ["agregacao.ts", "entrada.ts", "vendas.ts", "vigentes.ts"]
 inicial_deve_falhar: true
-n_testes: 10
+n_testes: 26
+endurecimento_v4e: "Corte inclusivo de versão, prioridade manual, NFC, receita líquida, contagem e limite"
+mini_projeto: "entrada.ts valida; vigentes.ts resolve versões; agregacao.ts totaliza e pagina; vendas.ts fecha extrato e exporta"
+revisao_v4g: "enunciado explicita que opcionais ausentes ficam sem chave em lerVersoes (deepStrictEqual); testes sem mudanças"
+endurecimento_v4h: "Cobertura de exportarCsv com CRLF e escapes, mais conciliação de retratos por corte de versão"

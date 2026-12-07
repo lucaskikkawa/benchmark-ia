@@ -7,7 +7,9 @@ revisao: "adicionado testes_ocultos/conftest.py (exigido pela SPEC)"
 timeout_min: 5
 imagem: bench-v4-python
 comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
-arquivos_solucao:
-- relatorio.sql
+arquivos_solucao: ["auditoria.sql", "mensal.sql", "receitas.sql", "relatorio.sql"]
 inicial_deve_falhar: true
-n_testes: 10
+n_testes: 19
+endurecimento_v4e: "Receita líquida por pedido com agregações independentes, descontos, frete condicional, estorno e ranking"
+mini_projeto: "receitas.sql fecha pedido; mensal.sql agrega e classifica; relatorio.sql lista; auditoria.sql concilia a evolução"
+revisao_v4g: "enunciado explicita que receitas_pedido só tem pedidos status 'pago' (testado na etapa) e que relatorio.sql usa a view; testes sem mudanças"

@@ -4,9 +4,17 @@ linguagem: python
 autor: gemini
 revisor: codex
 revisao: "12 mutantes não equivalentes conferidos e limite por execução ampliado para 20 s e decodificação UTF-8"
+endurecimento_v4b: "índice de choque fc/pa_sistolica, imunossuprimido febril, gestante com validação cruzada/PA/modificador, ordenar_fila_triagem com escalonamento por espera pós-ajustes e desempate, 21 mutantes não equivalentes"
+endurecimento_v4c: "escore_choque Decimal ROUND_HALF_UP vs índice exato no gatilho e desempate, idade por data_nascimento/data_referencia com bissexto 29/02, normalização Unicode NFC/espaços/casefold de IDs, avaliação de mutação exigindo morte por teste que passa no original e 26 mutantes cirúrgicos"
 timeout_min: 5
 imagem: bench-v4-python
 comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
-arquivos_solucao: [tests/test_triagem.py]
+arquivos_solucao:
+  - tests/test_validacao.py
+  - tests/test_classificador.py
+  - tests/test_fila.py
 inicial_deve_falhar: true
-n_testes: 13
+n_testes: 23
+mini_projeto: "validacao.py -> classificador.py -> fila.py (suíte em tests/test_validacao.py, tests/test_classificador.py, tests/test_fila.py)"
+revisao_v4e: "Pontuação proporcional por nodeid exato com --deselect de inválidos"
+revisao_v4g: "Separação de 12 mutantes por etapa e preservação da pontuação proporcional nas junções"

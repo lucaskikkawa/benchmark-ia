@@ -7,7 +7,11 @@ revisao: "sem mudanças"
 timeout_min: 5
 imagem: bench-v4-node
 comando_teste: node --test "testes_ocultos/**/*.test.ts"
-arquivos_solucao:
-- fila.ts
+arquivos_solucao: ["fila.ts", "opcoes.ts", "relatorio.ts", "tentativa.ts"]
 inicial_deve_falhar: true
-n_testes: 10
+n_testes: 30
+endurecimento_v4e: "Prioridade estável, numeração, espera linear no relógio injetado, erro definitivo e validação atômica"
+mini_projeto: "opcoes.ts planeja; tentativa.ts resolve prazo; fila.ts controla vagas; relatorio.ts concilia resultados"
+revisao_v4g: "sem mudanças (só formatação do enunciado)"
+endurecimento_v4h: "Cancelamento propaga da fila para tentativas e backoff, preservando resultados e contagem de chamadas"
+endurecimento_v4i: "Cancelamento local somado ao global e verba única de retentativas debitada apenas ao iniciar"

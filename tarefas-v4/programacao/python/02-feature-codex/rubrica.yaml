@@ -1,26 +1,26 @@
 itens:
-- id: legibilidade
-  criterio: Separação entre subtotal e cupom
-  0: Mistura inventário e cálculo do desconto.
-  1: Separa parte das responsabilidades.
-  2: Subtotal e estado do cupom têm funções e nomes distintos.
-- id: erros_bordas
-  criterio: Validação atômica do cupom
-  0: O cupom inválido muda o estado.
-  1: Valida uma faixa mas ignora outra.
-  2: Valida os dois campos antes de atualizar o cupom.
-- id: idiomatico
-  criterio: Aritmética de desconto
-  0: Usa ponto flutuante ou arredonda o total.
-  1: Usa inteiros sem definir claramente o desconto.
-  2: Calcula o desconto inteiro a partir do subtotal corrente.
-- id: manutenibilidade
-  criterio: Estado por instância
-  0: Compartilha cupom entre carrinhos ou empilha cupons.
-  1: Mantém estado local com limpeza incompleta.
-  2: Mantém um cupom por instância e permite substituí-lo ou limpá-lo.
-- id: documentacao_instrucoes
-  criterio: Compatibilidade dos métodos
-  0: Quebra métodos que já existiam.
-  1: Preserva parte do comportamento existente.
-  2: Preserva substituição de SKU, remoção e subtotal sem desconto.
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Reutiliza o desconto da compra e concilia o estorno com as parcelas originais.
+- id: elegibilidade
+  criterio: Estado e seleção corrente de itens
+  0: Aplica desconto a unidades inelegíveis ou vaza estado.
+  1: Seleciona itens mas omite exclusões, cota ou mínimo.
+  2: Preserva o cupom em erros e reavalia todos os filtros a cada consulta.
+- id: rateio
+  criterio: Precisão monetária e maiores sobras
+  0: Usa aproximação ou perde centavos.
+  1: Soma o desconto mas rateia de modo incompleto.
+  2: Aplica modo e teto antes de ratear com sobras e desempate definidos.
+- id: checkout
+  criterio: Frete e parcelamento a partir do líquido
+  0: Calcula o checkout a partir do bruto.
+  1: Usa o líquido mas erra limite ou distribuição das parcelas.
+  2: Concilia mercadoria, frete, total e todas as parcelas, inclusive zeros.
+- id: contrato
+  criterio: Compatibilidade e independência da saída
+  0: Altera o significado do subtotal ou expõe o estado interno.
+  1: Mantém as interfaces com resultados inconsistentes.
+  2: Preserva as chamadas existentes e devolve dados completos, ordenados e independentes.

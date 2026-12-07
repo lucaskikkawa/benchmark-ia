@@ -1,26 +1,26 @@
 itens:
-- id: legibilidade
-  criterio: 'Clareza do SQL.'
-  0: 'Subconsultas aninhadas ilegíveis, sem aliases, lógica de pontos repetida em vários pontos.'
-  1: 'Funciona, mas com formatação irregular ou aliases pouco claros.'
-  2: 'CTEs nomeadas (ex.: resultados por time), aliases claros, uma cláusula por linha.'
+- id: separacao_etapas
+  criterio: 'Separação de responsabilidades entre migração, views, relatório e artilharia.'
+  0: 'Relatório recalcula do zero a partir de partidas (ignora as views) ou a migração cria tabelas derivadas em vez de views.'
+  1: 'Etapas separadas, mas com regras duplicadas (pontos ou W.O. recalculados em mais de uma view/no relatório).'
+  2: 'Migração só converte dados e esquema; v_jogos é a única fonte de pontos/placar; v_classificacao, relatorio.sql e artilharia.sql se apoiam nas views (artilharia só em v_artilharia).'
 - id: erros_bordas
   criterio: 'Bordas dos dados.'
-  0: 'Conta partidas não realizadas ou gols contra, ou omite times sem jogos.'
-  1: 'Trata a maioria, mas erra algum caso (empate no artilheiro por time, time sem jogos com NULL em vez de 0).'
-  2: 'Exclui NULLs e gols contra, LEFT JOIN + COALESCE para times sem jogos, desempates exatos.'
+  0: 'Placar com mais de um dígito quebra, W.O. sem placar oficial, ou times sem jogos somem.'
+  1: 'Trata a maioria, mas erra algum caso (aproveitamento com pontos punidos, gols de W.O. na artilharia, empate de artilheiro, forma fora da ordem de rodada).'
+  2: 'Parse por instr/substr, W.O. 0x3/3x0 com wo do ausente, punições só nos pontos, LEFT JOIN + COALESCE, RANK nos 4 critérios, NULLs corretos sem jogos.'
 - id: idiomatico
   criterio: 'SQL idiomático.'
-  0: 'Resolve por várias consultas correlacionadas por linha onde agregação/window resolve.'
+  0: 'Subconsultas correlacionadas por linha onde agregação/window resolve.'
   1: 'Usa agregação, mas evita window functions onde seriam naturais.'
-  2: 'UNION ALL para mandante/visitante, GROUP BY, ROW_NUMBER/RANK e SUM() OVER (PARTITION BY ... ORDER BY ...).'
+  2: 'ALTER TABLE ADD/DROP COLUMN, UNION ALL mandante/visitante, RANK/ROW_NUMBER, group_concat com ORDER BY, aritmética inteira para o arredondamento.'
 - id: manutenibilidade
-  criterio: 'Reaproveitamento e robustez.'
-  0: 'Dependência de ids fixos ou de ordem física das linhas.'
-  1: 'Correto, mas com cálculo de pontos duplicado entre mandante e visitante.'
-  2: 'Regra de pontos expressa uma vez por consulta (CTE), sem dependências de dados específicos.'
+  criterio: 'Robustez e reaproveitamento.'
+  0: 'Dependência de ids fixos, ordem física das linhas ou dados específicos.'
+  1: 'Correto, mas com regra de pontos repetida entre mandante e visitante.'
+  2: 'Regra de pontos expressa uma vez (v_jogos); views continuam corretas com dados inseridos depois.'
 - id: documentacao_instrucoes
   criterio: 'Atendimento às instruções.'
-  0: 'Arquivos com nomes errados, colunas com nomes diferentes ou mais de um comando por arquivo.'
+  0: 'Nomes de arquivos/views/colunas diferentes, esquema.sql alterado ou relatório com mais de um comando.'
   1: 'Formato correto, sem comentários.'
-  2: 'Formato exato e comentário curto no topo de cada arquivo explicando a abordagem.'
+  2: 'Formato exato e comentário curto no topo de cada arquivo explicando a etapa.'

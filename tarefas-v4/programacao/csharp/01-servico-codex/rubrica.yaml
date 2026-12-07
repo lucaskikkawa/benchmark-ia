@@ -1,26 +1,26 @@
 itens:
-- id: legibilidade
-  criterio: Fluxo da reserva
-  0: Valida e altera saldo de forma entrelaçada.
-  1: Valida parte antes da mutação.
-  2: Separa verificação completa, débito e registro da reserva.
-- id: erros_bordas
-  criterio: Atomicidade e cancelamento
-  0: Deixa débitos em reservas recusadas ou cancela duas vezes.
-  1: Trata recusa ou cancelamento de modo incompleto.
-  2: Recusa sem efeitos e restaura uma vez, liberando o código.
-- id: idiomatico
-  criterio: Dicionários e comparadores
-  0: Confunde SKUs ou códigos com caixa diferente.
-  1: Compara corretamente parte das chaves.
-  2: Usa comparação ordinal e consulta segura de chaves ausentes.
-- id: manutenibilidade
-  criterio: Encapsulamento das coleções
-  0: Usa as coleções do chamador como estado mutável.
-  1: Copia apenas a coleção de estoque ou de reserva.
-  2: Guarda cópias independentes de ambas as coleções.
-- id: documentacao_instrucoes
-  criterio: API pública do serviço
-  0: Omite operações ou altera suas assinaturas.
-  1: Expõe operações com retornos inconsistentes.
-  2: Implementa assinaturas, tipos de retorno e comportamento contratados.
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: A revisão segue apenas as mutações confirmadas e a equivalência ordinal decide o replay antes da revisão atual.
+- id: transicoes
+  criterio: Transições e controle por código
+  0: Confunde reserva ativa, cancelamento e confirmação.
+  1: Faz transições básicas mas erra reutilização ou saldo próprio.
+  2: Respeita saldo próprio, confirmação, devoluções e reutilização.
+- id: atomicidade
+  criterio: Commit do lote e primeira falha
+  0: Persiste mudanças de um lote inválido.
+  1: Reverte parte das mudanças ou retorna índice incorreto.
+  2: Aplica operações válidas em ordem e restaura todo o estado na primeira falha.
+- id: relatorio
+  criterio: Conciliação de todos os SKUs
+  0: Omite SKUs ou confunde quantidades livres e consumidas.
+  1: Calcula parte dos estados ou ordena por comparação diferente.
+  2: Concilia capacidade, livre, reservado e confirmado com ordem ordinal.
+- id: isolamento
+  criterio: Cópias defensivas e independência de retratos
+  0: Expõe ou modifica o estado de quem chama.
+  1: Preserva parte das entradas e resultados.
+  2: Copia estoque e itens aceitos e mantém anteriores os retratos já publicados.
