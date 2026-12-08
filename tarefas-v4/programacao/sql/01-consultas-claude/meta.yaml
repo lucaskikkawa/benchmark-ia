@@ -1,0 +1,20 @@
+tipo: 01-consultas
+trilha: programacao
+linguagem: sql
+autor: claude
+revisor: gemini
+revisao: "adicionado conftest.py; evita homônimos no mesmo time no gerador aleatório; +1 teste (só gols contra); n_testes 9->10"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [migracao.sql, views.sql, relatorio.sql, artilharia.sql]
+inicial_deve_falhar: true
+n_testes: 21
+endurecimento_v4b: "núcleo: W.O. (coluna wo: 3x0 oficial, placar da linha ignorado, gols não contam), gols_pro na classificação e no desempate, 5ª consulta invictos (gaps-and-islands, não realizada não interrompe); 10->16 testes"
+revisao_v4b: "sem mudanças"
+endurecimento_v4d: "posicao estilo competição (RANK) em artilheiros e classificação (4 critérios), media_gols real 2 casas meio-para-cima (NULL sem jogos, sem divisão inteira), invictos.desde (sequência mais antiga no empate, NULL sem sequência); 16->24 testes"
+mini_projeto: "migracao.sql (placar texto -> colunas, W.O., punições) -> views.sql (v_jogos -> v_artilharia -> v_classificacao) -> relatorio.sql (aproveitamento, artilheiro, forma) + artilharia.sql (ranking com participação)"
+conversao_v4f: "5 consultas independentes -> mini-projeto migração+views+relatório encadeados; 24->18 testes (12 de integração do fluxo completo, 6 de contrato da migração/views)"
+revisao_v4f: "test_views_existem_e_v_jogos não barra views auxiliares v_*; enunciado explicitou colunas INTEGER na migração"
+refeito_v4g: "piloto da FASE 1 refeito: cascata contida (views testadas sobre migração de referência; relatório e artilharia sobre migração+views de referência em testes_ocultos/ref_*.sql); +artilharia.sql; 18->21 testes (7 de integração com a cadeia toda da solução, 14 por etapa)"
+revisao_v4g: "trocada menção a inicial/ no enunciado e corrigido comentário de seção em test_campeonato.py"

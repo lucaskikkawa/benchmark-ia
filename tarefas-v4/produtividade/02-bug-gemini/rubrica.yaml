@@ -1,0 +1,26 @@
+itens:
+- id: separacao_responsabilidades
+  criterio: separacao_responsabilidades
+  0: "Mistura leitura de CSV, regras individuais e agregação/CLI em um único arquivo ou duplica lógica entre módulos."
+  1: "Mantém os três módulos separados, mas com vazamento parcial de parsing ou validações entre camadas."
+  2: "Separação limpa entre leitor.py (ingestão/normalização CSV), boletim.py (cálculo individual Decimal) e fechamento.py (orquestração, estatísticas e CLI)."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Mantém bugs de BOM, bool('false'), divisão por len, precedência de falta ou destaque reprovado."
+  1: "Corrige bugs principais, mas falha em bordas como metadados divergentes NFC, atraso liberando bônus após descarte, teto_recuperacao ou half_even."
+  2: "Corrige todos os bugs nas três camadas, aplicando half_up/half_even e tratando todas as bordas e interações especificadas."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Usa floats binários, varredura quadrática ou mutação da lista de avaliações."
+  1: "Usa Python correto, mas com conversões redundantes ou tratamento de CLI pouco idiomático."
+  2: "Usa Decimal, lê BOM e NFC corretamente, valida sem mutar as avaliações em tempo linear e respeita os códigos da CLI."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Remendos sobre os bugs antigos e lógica duplicada para médias, arredondamento e normalização."
+  1: "Reutiliza parcialmente helpers entre os módulos, com algum acoplamento residual."
+  2: "Reutiliza normalizar_texto, modos de arredondamento e funções puras de forma coesa e sem efeitos colaterais."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Altera nomes de arquivos, assinaturas, chaves JSON ou flags de CLI especificadas."
+  1: "Cumpre o contrato principal, mas com pequenas divergências em flags da CLI ou chaves do resumo."
+  2: "Cumpre integralmente todas as assinaturas, contratos entre módulos, esquema JSON e comportamento de CLI."

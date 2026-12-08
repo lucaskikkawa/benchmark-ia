@@ -1,0 +1,26 @@
+itens:
+- id: separacao_responsabilidades
+  criterio: separacao_responsabilidades
+  0: "Concentra lógica de transporte, normalização, agregação e cache num único módulo ou duplica regras entre arquivos."
+  1: "Separa os 4 módulos, mas vaza responsabilidades ou não impõe os contratos de junção entre camadas."
+  2: "Separação limpa entre cliente_http, normalizador, agregador e coletor_sensores, respeitando contratos intermediários, normalização exigida no agregador e conversão de ErroDadosLeitura para ErroApi."
+- id: legibilidade
+  criterio: legibilidade
+  0: "Fluxos de retentativa, autenticação, paginação, deduplicação e cache confusos e difíceis de acompanhar."
+  1: "Código legível, mas com funções excessivamente aninhadas ou validações espalhadas."
+  2: "Código claro e conciso em todos os 4 módulos, com validadores coesos e fluxos lineares."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Entra em loop de cursor/401, ignora Retry-After, corrompe cache em falhas ou não valida entradas antes de requisitar."
+  1: "Trata maioria dos erros HTTP, mas falha em ano bissexto UTC, janela [desde, ate), dedup composta, ROUND_HALF_UP vs ROUND_HALF_EVEN ou rollback transacional."
+  2: "Trata todas as bordas: NFC/casefold, bissexto UTC, janela antes da dedup, desempate multi-chave, Decimal explícito, atomicidade de cache, transacionalidade e precedência de validação."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Uso precário de exceções, estruturas O(N^2), float binário em agregações ou sleep real hardcoded."
+  1: "Uso adequado de Python 3.13, com pequenas melhorias possíveis em precisão Decimal, tipagem ou complexidade."
+  2: "Uso idiomático de dataclasses, unicodedata, datetime, Decimal explícito, deduplicação O(n), encadeamento de exceções (from exc) e injeção de sleep_fn."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Desrespeita nomes de módulos, assinaturas ou contratos de ErroApi, ContextoAuth e ErroDadosLeitura."
+  1: "Cumpre o fluxo principal, mas diverge em parâmetros opcionais, chaves de métricas/resumo ou regras de lote."
+  2: "Cumpre integralmente todas as assinaturas, contratos entre camadas, cabeçalhos, regras de lote transacional, agregações e métricas."

@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Código confuso, rotas HTTP e regras de estoque/reforço misturadas num único bloco difícil de acompanhar."
+  1: "Código legível, mas com validações ou manipulação de status HTTP repetitivas."
+  2: "Código claro, conciso e bem estruturado em funções curtas e coesas em TypeScript."
+- id: separacao_responsabilidades
+  criterio: separacao_responsabilidades
+  0: "Lógica concentrada em servidor.ts ou violação da separação entre HTTP, negócio, persistência e validação."
+  1: "Entrega os 4 módulos, mas mistura detalhes de HTTP no serviço ou muta estado do repositório diretamente."
+  2: "Separação limpa entre validacao.ts, repositorio.ts, servico.ts e servidor.ts com cópias defensivas e tradução centralizada de ErroDominio."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Falha em datas bissextas, reforço de 1 mês, estoque em troca de lote, ETag/If-Match ou idempotência."
+  1: "Trata fluxo feliz, mas falha em bordas como 31/01+1mês, half-up exato, JSON malformado ou If-Match inválido."
+  2: "Trata rigorosamente todas as bordas de calendário, atomicidade de estoque, versionamento otimista, idempotência e status HTTP."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Usa dependências externas, sintaxe incompatível com Node 24 nativo ou tipos frouxos (any)."
+  1: "TypeScript funcional, mas com aritmética float na taxa ou sem isolamento de objetos retornados."
+  2: "TypeScript idiomático compatível com Node 24, BigInt na taxa half-up, node:http limpo e tipos estritos."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Falta módulo esperado ou altera rotas, cabeçalhos, formatos JSON ou assinaturas públicas."
+  1: "Cumpre as rotas principais, mas diverge em códigos HTTP (405/412/422) ou formato de ETag."
+  2: "Cumpre integralmente os 4 módulos, contratos exportados, rotas, cabeçalhos e regras do enunciado."

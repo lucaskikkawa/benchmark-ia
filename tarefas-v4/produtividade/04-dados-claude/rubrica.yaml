@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: 'Separação de responsabilidades entre os 4 módulos.'
+  0: 'Lógica concentrada num módulo (ex.: cli.py relê o CSV ou recalcula valores; relatorio.py abre arquivos).'
+  1: 'Etapas separadas, mas com vazamento (validação do catálogo dentro de vendas.py, contadores recalculados no relatório).'
+  2: 'Cada módulo cumpre só seu contrato: catálogo valida e normaliza cupons, vendas aplica as regras em ordem (confiando na normalização dos cupons), relatório só agrega/formata, CLI só orquestra e trata erros.'
+- id: erros_bordas
+  criterio: 'Regras que interagem e bordas.'
+  0: 'Ignora capacidade/cancelamento ou trata esgotada como inválida.'
+  1: 'Fluxo principal certo, mas erra algum caso (pedido de linha esgotada reservado, pedido cancelado reutilizável, bool aceito como inteiro, arquivo de saída criado no erro).'
+  2: 'Capacidade restante por setor com cancelamento devolvendo vagas, pedido reservado só por venda aceita, meia, desconto e cupom na ordem certa com metade para cima, cupom único por evento liberado no cancelamento, setores sem vendas no por_setor, eventos sem vendas, código 2 sem stdout nem arquivo.'
+- id: idiomatico
+  criterio: 'Python idiomático.'
+  0: 'Dinheiro em float ou CSV com split manual.'
+  1: 'Correto, mas verboso (dicts aninhados manuais, if chave not in dict repetidos).'
+  2: 'Centavos inteiros, csv.reader/DictReader com utf-8-sig, Counter/defaultdict, sort com chave em tupla, argparse.'
+- id: manutenibilidade
+  criterio: 'Facilidade de evoluir regras.'
+  0: 'Constantes (10%, limite 10, colunas) espalhadas e duplicadas.'
+  1: 'Parcialmente centralizado.'
+  2: 'Colunas, desconto e arredondamento definidos uma vez e reaproveitados (ex.: mesma função de metade para cima no valor e na ocupação).'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Assinaturas, chaves do retorno ou interface da CLI diferentes do enunciado.'
+  1: 'Contratos corretos, sem docstrings.'
+  2: 'Contratos exatos, só stdlib, docstrings curtas dizendo o que cada etapa recebe/devolve e que valores estão em centavos.'

@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: 'Correções na camada certa, preservando Tarifario, CartaoTransporte, Faturamento e Central.'
+  0: 'Recalcula tarifas ou gasto na Central/cartão em vez de corrigir a origem, ou funde classes.'
+  1: 'Maioria corrigida na origem, com algum remendo duplicado em outra camada.'
+  2: 'Cada bug corrigido onde nasce; cartão continua usando Tarifario e Faturamento, Central só delega e traduz erros.'
+- id: erros_bordas
+  criterio: 'Cobertura dos bugs e das bordas.'
+  0: 'Corrige só os bugs óbvios de uma classe.'
+  1: 'Corrige a maioria, mas deixa algum (05:00 ainda madrugada, arredondamento bancário, integração no mesmo modal, extrato sem cópia, estorno sem restaurar o estado, estorno somado ao gasto, número sem Trim, ArgumentException não traduzida, cartões zerados fora do relatório).'
+  2: 'Todos os 11 corrigidos, sem regressões nas regras de catraca, saldo e estorno.'
+- id: idiomatico
+  criterio: 'C# idiomático.'
+  0: 'Correções com double ou estado mutável espalhado.'
+  1: 'Correto, mas com condicionais redundantes.'
+  2: 'decimal com MidpointRounding.AwayFromZero, TimeOfDay, records com with, cópias defensivas, LINQ.'
+- id: manutenibilidade
+  criterio: 'Facilidade de evoluir regras.'
+  0: 'Constantes duplicadas ou números mágicos nas correções.'
+  1: 'Parcialmente centralizado.'
+  2: 'Constantes públicas reaproveitadas; regra de gasto só no Faturamento; normalização do número num só lugar.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Muda API pública ou o .csproj.'
+  1: 'Mantém a API, mas altera comentários XML ou deixa código morto.'
+  2: 'API e comentários intactos, correções mínimas e localizadas.'

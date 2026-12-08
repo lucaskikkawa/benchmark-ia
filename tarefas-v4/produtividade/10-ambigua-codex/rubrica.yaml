@@ -1,0 +1,26 @@
+itens:
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Transporta a sobra da verba e reduz falta e máximo sem alterar múltiplos ou prioridade.
+- id: erros_bordas
+  criterio: "Combinação de demanda e limites"
+  0: "Produz compras fora dos limites."
+  1: "Calcula a falta ou o arredondamento corretamente em parte."
+  2: "Respeita trânsito, múltiplos, todos os tetos e o mínimo após o cálculo."
+- id: idiomatico
+  criterio: Uso de operações simples por registro
+  0: Introduz buscas desnecessárias em todo o estoque.
+  1: Resolve com operações repetidas evitáveis.
+  2: Calcula cada registro diretamente com aritmética inteira.
+- id: manutenibilidade
+  criterio: Preservação dos dados
+  0: Reescreve registros de entrada.
+  1: Cria saída separada mas reordena a lista recebida.
+  2: Cria os dicionários de saída sem alterar a entrada.
+- id: documentacao_instrucoes
+  criterio: Documentação das decisões abertas
+  0: SUPOSICOES.md ausente ou vazio.
+  1: Registra apenas parte das decisões solicitadas.
+  2: Registra ordem determinística, entradas inválidas e duplicatas de forma consistente com o código.

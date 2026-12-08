@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "SQL desorganizado com subconsultas correlacionadas aninhadas e fórmulas repetidas."
+  1: "SQL legível, mas com CTEs ou aliases pouco claros ou lógica de classificação espalhada."
+  2: "SQL limpo, modular e bem estruturado com CTEs nomeadas e expressões claras."
+- id: separacao_responsabilidades
+  criterio: separacao_responsabilidades
+  0: "Mistura DDL de índices, views e relatórios fora dos arquivos designados ou reconsulta tabelas base nas etapas 3 e 4."
+  1: "Separa os 4 arquivos, mas duplica regras de filtragem/métricas entre views e consultas finais."
+  2: "Separação estrita entre índices (01), views de preparação/métricas (02), relatório Top 50 (03) e painel de alertas (04) consumindo exclusivamente vw_metricas_atendimento."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Falha em ano bissexto (29/02), duração inclusiva 20..180, desconto half-up, filtro híbrido ou recorrência por unidade/mês."
+  1: "Acerta casos comuns, mas falha em fronteiras de risco, ordenação não alfabética ou divisão por zero."
+  2: "Trata com precisão todas as fronteiras temporais (incluindo retorno rápido <=7 dias, episódios contínuos gaps-and-islands cross-unidade/cross-mês e bissexto), financeiras (adicional de complexidade), concentração médica por medico_id (sem fundir homônimos), episódios críticos de rede, recorrência, variação mensal e idempotência."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Usa funções não sargable (strftime no WHERE), subconsultas correlacionadas ou índices redundantes/ausentes causando full table scan."
+  1: "Elimina parte das subconsultas correlacionadas, mas com índices subótimos ou reavaliação da view."
+  2: "Usa intervalos sargable, índice parcial/cobertura, agregação em passagem única, CTE MATERIALIZED e window functions nativas do SQLite."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Altera esquema.sql ou diverge nos nomes de arquivos, views, colunas ou ordenação."
+  1: "Cumpre o contrato principal, mas diverge em algum nome/ordem de coluna ou idempotência."
+  2: "Cumpre integralmente todos os 4 arquivos, colunas, ordenações, limites de índices e orçamento de desempenho."

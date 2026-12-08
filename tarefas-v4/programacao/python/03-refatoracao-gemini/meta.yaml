@@ -1,0 +1,17 @@
+tipo: 03-refatoracao
+trilha: programacao
+linguagem: python
+autor: gemini
+revisor: codex
+revisao: "validações de lote explicitadas e teto IQA testado para concentração finita muito alta"
+endurecimento_v4b: "5º poluente CO, normalização de aliases, conversão de unidades em Decimal pré-truncamento, min_poluentes/poluentes_empatados, ordenação por gravidade e resumir_lote com ROUND_HALF_UP"
+endurecimento_v4c: "normalização Unicode NFC + colapso de espaços, datas sem fuso com bissextos e janela fechada, precedência ValueError puro vs DadosInsuficientesError, desempate de 6 chaves, ROUND_HALF_EVEN em mediana/taxa_alerta_pct, CSV RFC 4180 (avaliar_csv/exportar_csv) e benchmark em subprocesso"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [sensores.py, subindices.py, relatorio.py, iqa.py]
+inicial_deve_falhar: true
+n_testes: 22
+revisao_v4e: "Pendente de escopo — validações explícitas e resumo linear"
+mini_projeto: "sensores.py (normalização NFC/unidades/datas) -> subindices.py (tabelas Decimal/interpolação/classificação) -> relatorio.py (avaliação/filtro/ordenação/resumo O(N)) -> iqa.py (fachada e validação em 2 fases)"
+revisao_v4g: "Enunciado condensado e prazo de escala ampliado para o pipeline"

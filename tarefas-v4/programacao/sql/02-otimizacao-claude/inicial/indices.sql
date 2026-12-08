@@ -1,0 +1,1 @@
+-- Índices para as consultas de relatório (ainda nenhum).

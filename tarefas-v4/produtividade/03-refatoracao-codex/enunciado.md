@@ -1,0 +1,22 @@
+# Refatore a emissão de fretes individuais e em lote
+
+O arquivo `frete.py` concentra o cálculo e a emissão de um recibo. Separe-o em quatro módulos (`tarifas.py`, `apresentacao.py`, `frete.py` e `lote_csv.py`) para que a tarifa e o CSV possam ser usados por outros programas. Use apenas a biblioteca padrão.
+
+- **`tarifas.py`** contém `detalhar_frete(peso_g, expresso=False, cupom_centavos=0, *, remoto=False, fragil=False, retirada=False)`. Recebe o cupom já autorizado pelo lote e retorna um `dict` com `subtotal_centavos`, `cupom_usado_centavos` e `total_centavos`, todos inteiros.
+- **`apresentacao.py`** contém `formatar_frete(centavos) -> str` e `formatar_csv(remessas) -> str`. A primeira recebe um inteiro não negativo e devolve texto como `Frete: R$ 12,30`, com duas casas, sem separador de milhares. A outra recebe um iterável de dicionários com os três campos de tarifa e `id`. Emita CSV padrão de vírgulas, com escape para aspas e quebras de linha. O cabeçalho, inclusive no lote vazio, é `id,subtotal_centavos,cupom_usado_centavos,total_centavos`. Preserve a ordem e termine os registros com CRLF.
+- **`frete.py`** mantém `recibo` e `calcular_frete` com os mesmos argumentos de `detalhar_frete`. A primeira retorna o texto formatado da tarifa e a segunda, o total em centavos. Preserve também o acesso a `frete.formatar_frete`. Use os módulos acima para implementar esses caminhos e `emitir_lote(remessas, teto_cupons=None)`.
+
+## Tarifa e processamento
+
+1. Peso é inteiro positivo e cupom, inteiro não negativo, sem aceitar booleanos nesses campos. Os três indicadores e `expresso` são booleanos. Levante `ValueError` para valores inválidos. Retirada não pode combinar com expresso ou remoto.
+2. A tarifa de peso é 750 centavos mais 225 por bloco de 500 g acima de 1.000 g, cobrando também blocos incompletos. Em retirada, abata 125 dessa tarifa.
+3. Se remoto, some 10% da tarifa de peso, arredondados para cima. Depois, some 480 se expresso ou 275 se frágil sem expresso.
+4. Esse é o subtotal. Em remoto, o cupom só pode abater até metade do subtotal, arredondada para baixo. Preserve piso de 275 para frágeis e de zero para os demais. `cupom_usado_centavos` é apenas o abatimento efetivo depois desses limites.
+5. O lote recebe uma lista de dicionários com `id` (string não vazia, única por comparação literal) e `peso_g`, além das opções da tarifa com os mesmos padrões. Campos extras são ignorados. ID inválido ou repetido e peso ausente levantam `ValueError`; o `cupom_centavos` pedido segue a regra 1 mesmo quando a verba impede seu uso. Preserve as entradas e a ordem de processamento.
+6. `teto_cupons` é um inteiro não negativo, exceto booleano, ou `None` para verba ilimitada; outro valor levanta `ValueError`, mesmo com lote vazio. Em ordem de entrada, autorize até o saldo vigente e só debite o cupom efetivamente usado.
+7. Retorne um dicionário com `remessas` (lista de dicionários com `id` e os três campos da tarifa), `total_centavos` e `cupom_usado_centavos` (somas), `saldo_cupons_centavos` (saldo final, ou `None` sem teto) e `csv` (texto gerado a partir das mesmas remessas).
+
+## Entrada CSV e resumo (`lote_csv.py`)
+
+8. `lote_csv.ler_remessas(texto)` interpreta CSV de vírgulas e aspas duplas com BOM inicial opcional. Cabeçalho obrigatório com `id` e `peso_g` em qualquer ordem, nomes literais únicos e não vazios. Aceite `cupom_centavos`, `expresso`, `remoto`, `fragil` e `retirada` opcionais. Ignore colunas extras e linhas completamente vazias. Exija a largura do cabeçalho nas demais e preserve o texto do ID. Após strip, peso e cupom usam 1 a 18 dígitos ASCII. Peso é positivo, cupom vazio vale zero. Indicadores, após strip e conversão para minúsculas, aceitam `"sim"`, `"nao"` ou vazio (falso). Retorne lista de dicionários com os sete campos, inclusive os padrões, e valide novamente IDs e combinações da regra 1. CSV malformado ou linha inválida levanta `ValueError`.
+9. `lote_csv.resumir_servicos(remessas, emitidas)` recebe as remessas prontas e as linhas tarifadas do lote. Relacione pelo `id`, independente da ordem. Classifique por retirada, expresso ou normal e devolva apenas grupos presentes em ordem lexicográfica de modalidade. Cada grupo tem `modalidade`, `quantidade` e somas `subtotal_centavos`, `cupom_usado_centavos` e `total_centavos`. `frete.emitir_lote_csv(texto, teto_cupons=None)` lê e emite o lote, acrescentando `servicos` ao retorno existente.

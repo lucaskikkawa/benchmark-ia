@@ -1,0 +1,18 @@
+tipo: 01-funcao
+trilha: produtividade
+linguagem: python
+autor: claude
+revisor: gemini
+revisao: "+2 testes de borda (x isolado/dígitos no nome; visitante vazio e sinal +); n_testes 16->18"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [placares.py, tabela.py, relatorio.py, cli.py]
+inicial_deve_falhar: true
+n_testes: 27
+endurecimento_v4b: "núcleo: comentários #, colapso de espaços no nome, jogo repetido (vale o último), punições com validação, confronto direto entre empatados; 18->32 testes"
+revisao_v4b: "sem mudanças"
+endurecimento_v4d: "gols só com dígitos ASCII, comentário do primeiro # até o fim da linha (pode invalidar o placar), nova aproveitamentos() na ordem de classificar com Decimal 1 casa ROUND_HALF_UP (negativos para longe do zero); 32->44 testes"
+mini_projeto: "placares.py (texto -> jogos normalizados, adiado/repetido, ErroEntrada com linha) -> tabela.py (pontos, punições, confronto direto) -> relatorio.py (aproveitamento Decimal, forma, rebaixados, CSV com vírgula) -> cli.py (JSON/CSV, --saida, código 2)"
+conversao_v4g: "função única -> mini-projeto de 4 módulos; 44->27 testes (13 de integração via CLI/executar, 14 por etapa com entradas fixas)"
+revisao_v4g: "trocada menção a inicial/ no enunciado por diretório de trabalho"

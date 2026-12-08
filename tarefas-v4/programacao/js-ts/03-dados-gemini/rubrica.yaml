@@ -1,0 +1,26 @@
+itens:
+- id: separacao_responsabilidades
+  criterio: separacao_responsabilidades
+  0: "Concentra parsing CSV, grafo, CR BigInt e CLI em um único arquivo ou quebra os contratos entre parser.ts, grafo.ts e grade.ts."
+  1: "Divide os três arquivos, mas duplica normalização ou mistura validações de histórico com validação estrutural do grafo."
+  2: "Separação limpa e coesa entre parser.ts (normalização/opções/CSV), grafo.ts (Kahn/DP/caminho crítico) e grade.ts (CR BigInt/orquestração/CLI)."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Não detecta ciclos, estoura pilha em cadeias profundas, falha no CSV ou viola precedência de ErroGrade.codigo."
+  1: "Trata casos comuns, mas falha em bordas como arredondamento bancário/half-up exato, notaMinimaAprovacao ou erros na CLI."
+  2: "Trata todas as bordas: precedência estrita de 6 erros, CSV RFC 4180, BigInt sem IEEE 754, minCreditos, 6 níveis de desempate, CLI e grafos profundos."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Usa sintaxe incompatível com type stripping do Node 24, recursão sujeita a stack overflow ou algoritmos quadráticos."
+  1: "TypeScript válido em Node 24, mas com estruturas ou DP iterativa pouco aproveitadas."
+  2: "TypeScript limpo com import type, Map/Set, BigInt exato, Kahn + DP iterativa O((V+E) log V + H + S log S) e comparação lexicográfica explícita."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Alto acoplamento e funções extensas difíceis de estender ou testar isoladamente."
+  1: "Funções auxiliares parcialmente isoladas, com alguma repetição entre módulos."
+  2: "Módulos compostos por funções puras bem tipadas, sem efeitos colaterais e com reutilização direta de tipos e helpers."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Diverge das interfaces exportadas, nomes de arquivos, ErroGrade.codigo ou flags/saída da CLI."
+  1: "Cumpre o contrato principal, mas com desvios menores em flags de CLI ou exportações de módulos intermediários."
+  2: "Cumpre integralmente todas as exportações, tipos, precedência de erros, arredondamentos exatos, CSV RFC 4180 e CLI."

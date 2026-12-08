@@ -1,0 +1,17 @@
+tipo: 07-performance
+trilha: produtividade
+linguagem: python
+autor: claude
+revisor: gemini
+revisao: "sem mudanças"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [registros.py, disponibilidade.py, ranking.py, painel.py]
+inicial_deve_falhar: true
+n_testes: 18
+endurecimento_v4b: "núcleo: cópias por empréstimo (validadas), iterável/gerador lido uma vez, nova função dias_acima (None se infinito, limite<0 erro); 10->21 testes incl. desempenho de dias_acima"
+revisao_v4b: "ajustado limite de test_desempenho_dias_acima para 2*LIMITE_S (mede duas chamadas de 200k)"
+mini_projeto: "registros.py (log S/D -> empréstimos, FIFO por par) -> disponibilidade.py (ativos/pico/dias_acima) -> ranking.py (top saídas, top tempo, por biblioteca) -> painel.py (agrupa por biblioteca, CLI 0/1/2); gargalos O(n²) em todas as etapas e na junção"
+conversao_v4g: "3 funções -> pipeline de 4 módulos lentos; 21->18 testes (7 de integração: CLI, composição vs. oráculo e desempenho ponta a ponta; 11 por etapa: corretude com entradas fixas e desempenho isolado em subprocesso)"
+revisao_v4g: "folga de 2*LIMITE_S para o caso pico_acima que combina 3 chamadas de 200k elementos"

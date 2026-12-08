@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: 'Separação de responsabilidades entre modelo, agenda, comandos e cli.'
+  0: 'Parsing de texto dentro da Agenda ou regras de conflito dentro de comandos/cli.'
+  1: 'Módulos separados, com vazamento (mensagens de erro montadas na Agenda, cli reinterpretando respostas além do código de saída).'
+  2: 'modelo só define dados/erros/horários, Agenda só regras, comandos só traduz texto <-> chamadas/exceções, cli só lê arquivo, imprime e decide o código.'
+- id: erros_bordas
+  criterio: 'Preservação do comportamento nas bordas.'
+  0: 'Muda respostas em casos comuns.'
+  1: 'Equivalente no caso comum, mas diverge em bordas (ordem das validações de ADD/MOVE, primeiro conflitante, posição após mover, OCUP meio-para-cima, BOM, código 1).'
+  2: 'Equivalente em todas as bordas, inclusive ids/salas casefold e cortes na janela de funcionamento.'
+- id: idiomatico
+  criterio: 'Python idiomático.'
+  0: 'Mantém listas indexadas ou dicts sem estrutura.'
+  1: 'Dataclass e classes, mas com if/elif longos e duplicação de parsing.'
+  2: 'Dataclass congelada, hierarquia de exceções, despacho por funções pequenas, varredura de intervalos simples.'
+- id: manutenibilidade
+  criterio: 'Facilidade de evoluir.'
+  0: 'Constantes 480/1320 e formatos de horário repetidos.'
+  1: 'Parcialmente centralizado.'
+  2: 'ABERTURA/FECHAMENTO, ler_horario e formatar num só lugar; Agenda substituível (buscada no módulo).'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Nomes de módulos, classes ou assinaturas diferentes do enunciado.'
+  1: 'Contratos corretos, sem docstrings.'
+  2: 'Contratos exatos, só stdlib, docstrings curtas explicando a ordem das validações preservada.'

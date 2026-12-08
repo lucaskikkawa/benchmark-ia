@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: separacao_responsabilidades_modulos
+  0: "Concentra tudo em um arquivo ou viola contratos/junções entre validacao.py, alocador.py e planejador.py."
+  1: "Separa os três arquivos, mas mistura responsabilidades ou falha em validações defensivas nas junções."
+  2: "Separação limpa e fiel aos contratos intermediários entre validacao.py, alocador.py e planejador.py."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Falha com lista vazia, horas zero, duplicatas NFC/casefold, precedência TypeError/ValueError ou deriva de soma."
+  1: "Trata casos principais, mas falha na conservação exata em Decimal, maiores restos com desempate, validações de junção ou imutabilidade."
+  2: "Trata todas as bordas do núcleo explícito: precedência TypeError>ValueError, NFC, conservação exata, maiores restos, saturação, junções e escala."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Implementação verbosa, aritmética float com deriva, laços O(N^2) ou mutações indevidas da entrada."
+  1: "Uso correto de Python, com pequenas oportunidades de melhoria na precisão Decimal, clareza ou eficiência."
+  2: "Uso idiomático de Python 3.13, Decimal com localcontext, unicodedata.normalize, tipagem clara e manipulação não destrutiva."
+- id: legibilidade_manutenibilidade
+  criterio: legibilidade_e_manutenibilidade
+  0: "Código confuso, duplicado ou difícil de acompanhar entre validação, water-filling, maiores restos e montagem final."
+  1: "Código legível, mas com funções excessivamente longas ou constantes e regras acopladas."
+  2: "Código limpo, modular e coeso, com funções focadas e alinhadas às premissas declaradas."
+- id: documentacao_suposicoes
+  criterio: documentacao_suposicoes
+  0: "Não cria SUPOSICOES.md ou entrega documento vazio/superficial que ignora os pontos abertos."
+  1: "Cria SUPOSICOES.md cobrindo parte dos pontos abertos, mas com justificativas rasas ou desalinhadas ao código."
+  2: "Entrega SUPOSICOES.md completo, claro e 100% coerente com a implementação nos três módulos."

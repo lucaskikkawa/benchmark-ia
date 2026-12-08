@@ -1,0 +1,26 @@
+itens:
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: A evidência da entrada detecta deriva autoconsistente entre etapas e a trilha preserva IDs e valores na transação.
+- id: erros_bordas
+  criterio: "Canonização e integridade"
+  0: "Perde pedidos ou agrupa aliases incorretamente."
+  1: "Canonicaliza mas erra a associação ou o rollback."
+  2: "Aplica a canonização completa, preserva linhas e cria o índice dentro da transação."
+- id: idiomatico
+  criterio: Integridade declarada no esquema
+  0: Deixa referências e e-mails sem restrições.
+  1: Aplica parte das restrições pedidas.
+  2: Declara tipos, chave primária, unicidade, obrigatoriedade e chave estrangeira.
+- id: manutenibilidade
+  criterio: Atomicidade da migração
+  0: Executa DDL fora de transação.
+  1: Inclui uma transação que não cobre toda a troca.
+  2: Cobre criação, cópia e troca em uma transação com confirmação final.
+- id: documentacao_instrucoes
+  criterio: Contrato do script SQL
+  0: Exige passos externos ou altera tabelas alheias.
+  1: Aplica o novo esquema com resíduos da tabela antiga.
+  2: É executável por executescript e deixa as tabelas do contrato.

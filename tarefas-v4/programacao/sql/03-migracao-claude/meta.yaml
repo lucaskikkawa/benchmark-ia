@@ -1,0 +1,18 @@
+tipo: 03-migracao
+trilha: programacao
+linguagem: sql
+autor: claude
+revisor: gemini
+revisao: "adicionado conftest.py exigido pela SPEC"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [migracao.sql, views.sql, relatorio.sql]
+inicial_deve_falhar: true
+n_testes: 31
+endurecimento_v4b: "núcleo: código de linha case-insensitive em maiúsculas, tarifa com milhar, data D/M sem zero, duplicatas (cartão+linha+momento) mantêm menor id, cartões desconhecidos cadastrados + FK cartao; 9->14 testes"
+revisao_v4b: "sem mudanças"
+endurecimento_v4d: "tarifa com 0/1/2 casas decimais, hora com 1 dígito (afeta duplicatas), data inexistente (31/2, 29/2 não bissexto; date() do SQLite normaliza) faz o script falhar e o rollback restaura tudo; 14->25 testes"
+mini_projeto: "migracao.sql (esquema antigo -> novo, transação, rollback em data inexistente) -> views.sql (v_viagens -> v_receita_diaria) -> relatorio.sql (por linha: receita formatada, média meio para cima, dia de pico)"
+conversao_v4g: "só migração -> migração + views encadeadas + relatório; 25->31 testes (8 de integração banco antigo -> relatório, 23 por etapa: migração, views e relatório sobre views de referência em banco novo montado pelo teste)"
+revisao_v4g: "corrigidos comentários contraditórios de tarifa e hora em inicial/esquema_antigo.sql e testes_ocultos/esquema_antigo.sql"

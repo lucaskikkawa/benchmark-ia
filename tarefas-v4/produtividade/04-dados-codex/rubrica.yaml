@@ -1,0 +1,26 @@
+itens:
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: O leitor distingue os tipos de estorno e o livro concilia o saldo residual sem trocar competência ou posição.
+- id: erros_bordas
+  criterio: "Validação e estorno"
+  0: "Aceita linhas inválidas ou soma cancelamentos."
+  1: "Cobre validação ou estorno com lacunas."
+  2: "Só consome IDs válidos, desfaz apenas operações ativas compatíveis e omite grupos vazios."
+- id: idiomatico
+  criterio: 'Uso da biblioteca de CSV e do calendário'
+  0: 'Divide linhas em vírgulas manualmente.'
+  1: 'Usa CSV padrão mas deixa datas inválidas passarem.'
+  2: 'Usa leitor de CSV e validação de calendário compatíveis com o formato.'
+- id: manutenibilidade
+  criterio: 'Agregação única por grupo'
+  0: 'Repete varreduras por grupo ou duplica contabilidade.'
+  1: 'A agregação compartilha só parte da lógica.'
+  2: 'Acumula ambos os tipos em uma passagem e calcula saldo a partir dos totais.'
+- id: documentacao_instrucoes
+  criterio: 'Contrato do resumo'
+  0: 'Entrega chaves ou valores incompatíveis.'
+  1: 'Entrega os campos com ordenação ou tipos incorretos.'
+  2: 'Entrega as cinco chaves e ordena pelos dois campos pedidos.'

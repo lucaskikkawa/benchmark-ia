@@ -1,0 +1,19 @@
+tipo: 02-feature
+trilha: programacao
+linguagem: python
+autor: gemini
+revisor: codex
+revisao: "liberação de mesa combinada com outra alocação do mesmo cliente"
+endurecimento_v4b: "áreas normalizadas com validação em conexões, max_desperdicio na seleção, combinação conexa de até 3 mesas, promoção por pulos e precedência de erros"
+endurecimento_v4c: "normalização Unicode NFC e colapso de espaços, desempate de 5 chaves (área e triângulo vs caminho), lotes atômicos conectar_lote/alocar_lote, idempotência em fila/liberação, relatorio_ocupacao Decimal HALF_UP vs HALF_EVEN e complexidade em subprocesso"
+mini_projeto: "layout.py (NFC, áreas, grafo, 1-3 mesas, lotes) -> fila.py (prioridade, anti-starvation, pulos, cache) -> metricas.py (snapshot validado, Decimal HALF_UP/HALF_EVEN) -> salao.py (orquestrador)"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [layout.py, fila.py, metricas.py, salao.py]
+inicial_deve_falhar: true
+n_testes: 34
+endurecimento_v4h: "transferir_alocacao com reuso/rollback e capacidade em ocupar_mesas, exportar_estado/restaurar_estado validado na fila, chamar_lote atomico com rollback conjunto e diagnosticar_salao com ranking_pressao"
+revisao_v4e: "Pendente de escopo — alocação em grafo e fila com estado"
+revisao_v4g: "Enunciado condensado e prazo de escala ampliado para grafos e filas"
+endurecimento_v4i: "mesclar_alocacoes conexa/atomica, convocacao em 2 fases (pendentes/confirmar/cancelar com reinsercao por ordem), conciliacao de pendentes em diagnosticar_salao e grafo 240 mesas em area unica"

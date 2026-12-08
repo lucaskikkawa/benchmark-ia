@@ -1,0 +1,26 @@
+itens:
+- id: separacao_responsabilidades
+  criterio: separacao_responsabilidades
+  0: "Mantém tudo concentrado em iqa.py ou mistura normalização, cálculo de subíndices e agregação de relatórios sem respeitar as fronteiras dos 4 módulos."
+  1: "Cria os 4 módulos, mas vaza responsabilidades entre camadas (ex.: subindices.py aceita aliases/floats ou sensores.py trunca valores/levanta DadosInsuficientesError)."
+  2: "Separação limpa e estrita entre sensores.py, subindices.py, relatorio.py e iqa.py, cumprindo todos os contratos de junção e idempotência."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Mantém bugs de arredondamento em vez de truncamento, estado global ou falha em None/unidades/teto 500/datas."
+  1: "Trata a maioria das regras, mas falha em bordas como NFC, ROUND_HALF_UP vs ROUND_HALF_EVEN, precedência ValueError puro vs DadosInsuficientesError ou bissextos."
+  2: "Trata rigorosamente aliases NFC, conversão Decimal pré-truncamento, teto 500, datas sem fuso, precedência em 2 fases, desempate de 6 chaves e imutabilidade."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Usa floats imprecisos, variáveis globais mutáveis ou reconstrução repetitiva de tabelas em loops."
+  1: "Uso correto de Python, mas sem aproveitar estruturas imutáveis, tabelas Decimal pré-calculadas ou resumo O(N)."
+  2: "Uso idiomático de estruturas imutáveis, MappingProxyType, Decimal com ROUND_DOWN/ROUND_HALF_UP/ROUND_HALF_EVEN, unicodedata NFC e histograma O(N)."
+- id: legibilidade
+  criterio: legibilidade
+  0: "Mantém cascata de if/elif duplicada e código procedural difícil de manter."
+  1: "Código razoavelmente legível, mas com duplicação de validações ou fórmulas entre módulos."
+  2: "Código declarativo, conciso e fácil de auditar contra as tabelas, contratos e regras do enunciado."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Quebra assinaturas obrigatórias, nomes de módulos/chaves/categorias ou exceções especificadas."
+  1: "Cumpre a fachada iqa.py, mas diverge em contratos intermediários, desempates ou arredondamentos."
+  2: "Respeita integralmente todos os módulos, assinaturas, contratos intermediários, exceções e agregações especificados."

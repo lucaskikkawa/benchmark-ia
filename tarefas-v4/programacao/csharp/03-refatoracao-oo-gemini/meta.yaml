@@ -1,0 +1,18 @@
+tipo: 03-refatoracao-oo
+trilha: programacao
+linguagem: csharp
+autor: gemini
+revisor: codex
+revisao: "ordem de registro da fábrica explicitada e mensalidade testada após arredondar o percentual"
+endurecimento_v4b: "CategoriaBolsa com tetosPorCategoria hierárquicos, precedência de regras Exclusiva com desempate ordinal, piso mensalidadeMinima, validação de regras duplicadas, AvaliarLote ordenado e invariantes com seed"
+endurecimento_v4c: "normalização NFC e colapso de espaços com unicidade case-insensitive e captura na construção, prioridade estrita de validações (enums/null), exclusiva por efetivo pós-teto, ToEven no percentual vs AwayFromZero no valor sem arredondamento intermediário, 4 chaves + estabilidade e imutabilidade em AvaliarLote e escala"
+timeout_min: 5
+imagem: bench-v4-dotnet
+comando_teste: dotnet test testes_ocultos/Testes.csproj --nologo
+arquivos_solucao: [ModelosBolsa.cs, RegrasBolsa.cs, CombinadorDescontos.cs, AvaliadorBolsas.cs]
+inicial_deve_falhar: true
+n_testes: 28
+endurecimento_v4h: "CategoriasIncompativeis com selecao otima nao-gulosa de subconjunto livre de conflitos e desempate 4 chaves no CombinadorDescontos, e AlocarComOrcamento com concessao integral/parcial e contabilidade decimal exata"
+revisao_v4e: "Escala em subprocesso, coleção por comportamento e teto arredondado"
+mini_projeto: "ModelosBolsa.cs (domínio/normalização) -> RegrasBolsa.cs (Strategy IRegraBolsa/catálogo) -> CombinadorDescontos.cs (exclusivas/hierarquia/arredondamento/piso) -> AvaliadorBolsas.cs (fachada e lote estável)"
+revisao_v4g: "Contratos de políticas, combinação e orquestração reorganizados em enunciado mais curto"

@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: 'Separação de responsabilidades entre viagens, tarifacao, relatorio e bilhete.'
+  0: 'Lógica ainda concentrada no bilhete.py ou módulos que se invadem (relatório recalculando tarifa, leitura aplicando preço).'
+  1: 'Módulos separados, mas com vazamento (normalização repetida na tarifação, filtro de cartão aplicado antes de tarifar, constantes duplicadas).'
+  2: 'viagens só lê/valida, tarifacao só aplica regras sobre dicts prontos, relatorio só agrega/formata, bilhete só orquestra e decide o código de saída.'
+- id: erros_bordas
+  criterio: 'Preservação do comportamento nas bordas.'
+  0: 'Muda o resultado em casos comuns (integração, teto, isento).'
+  1: 'Equivalente no caso comum, mas diverge em bordas (duplicata, pico/madrugada nos limites, teto no meio de uma integração, código 1 com rejeitadas).'
+  2: 'Equivalente em todas as bordas, inclusive linhas rejeitadas, bloqueados normalizados, filtro depois da tarifação, acumulado só no teto, saída de acumulado sem filtro e erros com código 2 sem stdout nem arquivo gravado.'
+- id: idiomatico
+  criterio: 'Python idiomático.'
+  0: 'Mantém listas com índices mágicos e concatenação de strings.'
+  1: 'Melhora parcial (dicts nomeados, mas parsing manual de argumentos ou de CSV).'
+  2: 'Dicts/dataclasses com nomes, csv.reader, argparse, f-strings, constantes nomeadas para pico e madrugada.'
+- id: manutenibilidade
+  criterio: 'Facilidade de evoluir regras.'
+  0: 'Preços, janelas e teto repetidos em vários pontos.'
+  1: 'Constantes centralizadas, mas copiadas para variáveis locais na importação.'
+  2: 'Constantes do módulo lidas na chamada; cada regra (pico, tipo, teto, integração) numa função pequena reaproveitada.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Assinaturas ou formatos intermediários diferentes do enunciado.'
+  1: 'Contratos corretos, sem docstrings.'
+  2: 'Contratos exatos, só stdlib, docstrings curtas dizendo o que cada etapa recebe e devolve.'

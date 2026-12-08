@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: separação de responsabilidades entre módulos
+  0: "Concentra quase toda a lógica em um único arquivo ou mistura I/O de CSV/JSON dentro da camada de análise."
+  1: "Divide o código nos 3 módulos, mas com contratos intermediários frouxos ou validação de junção incompleta entre ingestao, analise e clima_dados."
+  2: "Separação limpa nos 3 módulos (ingestao.py, analise.py, clima_dados.py), com contrato intermediário estrito (NFC/UTC/Decimal/unicidade) exigido nas junções e conversão estruturada via ErroPipeline."
+- id: legibilidade
+  criterio: legibilidade
+  0: "Código confuso, difícil de acompanhar entre parsing CSV, normalização, análise temporal e orquestração."
+  1: "Código razoavelmente claro, mas com funções extensas ou nomes pouco descritivos nos blocos de validação e alertas."
+  2: "Código limpo, conciso e bem estruturado em funções auxiliares claras para normalização, validação de contratos, alertas, agregação e exportação."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Falha com BOM, RFC 4180 (aspas/quebras internas), offsets de fuso, sentinelas -999, estações inativas, arquivos vazios ou contratos inválidos."
+  1: "Trata a maioria das sujeiras do CSV, mas falha em bordas como observacao manutenção/[teste], NFC+espaços, bissextos/overflow UTC, 86400s, half_even ou rejeição de entradas não normalizadas em analise.py."
+  2: "Trata todas as bordas de CSV RFC 4180, NFC/UTC, limites físicos exatos em Decimal, precedência de filtros, todos os 4 alertas, contratos das junções e propagação de ErroPipeline com causa encadeada."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Faz split manual em vez de csv.reader, usa varredura O(N^2) na janela 24h ou mistura float com Decimal."
+  1: "Usa stdlib (csv, json, datetime, Decimal), mas com mutação indevida de entradas ou escrita verbosa/repetitiva."
+  2: "Uso idiomático e imutável de csv, json, utf-8-sig, deque O(N log N), unicodedata NFC, datetime/timedelta, Decimal (ROUND_HALF_UP/ROUND_HALF_EVEN) e encadeamento raise ... from exc."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Desrespeita nomes de módulos/funções, chaves de saída, ordenações ou formato de exportação JSON."
+  1: "Cumpre o contrato principal, mas diverge em detalhes de ErroPipeline.etapa, formatação do JSON exportado ou arredondamento."
+  2: "Cumpre integralmente todas as assinaturas, contratos intermediários, 7 chaves finais, ordenação canônica de alertas e exportação JSON UTF-8."

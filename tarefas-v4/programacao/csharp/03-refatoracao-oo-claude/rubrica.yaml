@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: 'Responsabilidades entre regras, catálogo, campeonato, leitor, liga, relatório e fachada.'
+  0: 'Classes novas que só embrulham o switch antigo, ou relatório reimplementando pontuação/ordenação.'
+  1: 'Camadas separadas, com vazamento (leitor validando regras, liga formatando texto, fachada com lógica própria).'
+  2: 'Uma classe curta por regra, catálogo só resolve nomes, campeonato só acumula/ordena, leitor só faz o formato, liga só agrupa, relatório só formata e a fachada só delega.'
+- id: erros_bordas
+  criterio: 'Preservação do comportamento nas bordas.'
+  0: 'Muda resultados ou tipos de exceção em casos comuns.'
+  1: 'Equivalente no caso comum, mas diverge em bordas (ordem das validações, goleada do handebol, times sem diferenciar maiúsculas, linhas inválidas por regra x por formato, modalidade criada em erro).'
+  2: 'Equivalente ao original em todas as bordas, inclusive o relatório da liga com qualquer catálogo.'
+- id: idiomatico
+  criterio: 'C# idiomático.'
+  0: 'Strategy sem interface ou com switch remanescente.'
+  1: 'Interface e classes, mas com código repetido.'
+  2: 'Interface + classes seladas, record Partida, dicionários com StringComparer.OrdinalIgnoreCase, LINQ e NumberStyles.None.'
+- id: manutenibilidade
+  criterio: 'Facilidade de incluir uma modalidade nova.'
+  0: 'Exige mexer em vários pontos (fachada, liga, relatório).'
+  1: 'Basta uma classe nova, mas o catálogo padrão ou a liga precisam de ajustes manuais.'
+  2: 'Basta implementar IRegraPontuacao e registrar no catálogo; liga e relatório funcionam com qualquer catálogo.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Tipos/assinaturas diferentes do enunciado ou .csproj alterado.'
+  1: 'Contratos corretos, sem comentários XML.'
+  2: 'Contratos exatos, fachada compatível, comentários XML curtos nas regras.'

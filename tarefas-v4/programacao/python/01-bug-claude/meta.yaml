@@ -1,0 +1,19 @@
+tipo: 01-bug
+trilha: programacao
+linguagem: python
+autor: claude
+revisor: gemini
+revisao: "+1 teste de borda (sinal +/espaço interno em horário; virada 23:59->00:00 e duplicata única); n_testes 18->19"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [relogio.py, grade.py, consultas.py, painel.py]
+inicial_deve_falhar: true
+n_testes: 24
+endurecimento_v4b: "núcleo: canceladas (comparadas por valor) em proximas/espera, partidas_entre semiaberto atravessando a meia-noite, resumo_por_periodo com limites e 4 chaves; bugs novos no inicial; 19->29 testes"
+revisao_v4b: "sem mudanças"
+endurecimento_v4d: "dígitos só ASCII, n não-int/bool -> TypeError validado antes dos horários, canceladas em partidas_entre, nova intervalo_medio (Decimal 1 casa ROUND_HALF_UP, atravessa meia-noite, None <2); 29->49 testes"
+enxugado_v4e: "removidos resumo_por_periodo e maior_intervalo, com APIs e testes correspondentes; preservados parsing ASCII estrito, validação de n, cancelamentos, virada diária e média Decimal; feito por codex gpt-6-luna; pendente revisão da Gemini"
+mini_projeto: "relogio.py (HH:MM, adiante) -> grade.py (grade por linha com séries, cancelamentos com curinga, ErroGrade) -> consultas.py (próximas/espera/entre/intervalo com volta) -> painel.py (ordem, texto, CLI código 2); 11 bugs espalhados"
+conversao_v4g: "arquivo único -> mini-projeto de 4 módulos com 11 bugs (2-4 por arquivo, 1 na junção da CLI); 31->24 testes (13 de integração via CLI, 11 por etapa com entradas fixas)"
+revisao_v4g: "helper m() em test_painel.py tornado local para zerar cascata de relogio.para_minutos; explicitado BOM opcional na CLI no enunciado"

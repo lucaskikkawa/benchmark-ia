@@ -1,0 +1,18 @@
+tipo: 03-refatoracao
+trilha: produtividade
+linguagem: python
+autor: claude
+revisor: gemini
+revisao: "verifica também uso de preco_base em gerar_relatorio"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [viagens.py, tarifacao.py, relatorio.py, bilhete.py]
+inicial_deve_falhar: true
+n_testes: 25
+endurecimento_v4b: "núcleo: cartão normalizado, integração proibida entre modos iguais consecutivos, teto diário (TETO_DIARIO/aplicar_teto/normalizar_cartao exigidos e lidos na chamada), linha isento; 10->18 testes"
+revisao_v4b: "removido cartao=7 (AttributeError sem base no enunciado) de test_invalidos_em_sequencias_com_teto"
+mini_projeto: "bilhete.py monolítico (CSV -> tarifas -> relatório) refatorado em viagens.py (leitura/rejeitadas) -> tarifacao.py (pico, integração, tipo, teto) -> relatorio.py (texto/CSV) -> bilhete.py (só orquestra, códigos 0/1/2)"
+conversao_v4g: "função única -> CLI monolítica a refatorar em 4 módulos; 18->19 testes (9 de integração: equivalência da CLI com a original e cenário fixo; 10 por módulo com entradas fixas)"
+revisao_v4g: "explicitados espaços nas pontas em horario_para_minuto e ausência de separador de milhar em formatar_reais no enunciado; removida referência a inicial/"
+endurecimento_v4h: "estado entre processamentos: --acumulado (ler_acumulado em viagens, soma de repetidos, código 2) entra só no teto via tarifar(viagens, pago_antes) e --saida-acumulado (relatorio.gerar_acumulado, ignora --cartao, grava com código 1, nunca com 2) encadeável; original/inicial ganharam o recurso; 19->25 testes (3 por etapa, 3 de integração)"

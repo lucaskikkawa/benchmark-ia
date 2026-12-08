@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: 'Separação entre modelo, repositório, operações e CLI.'
+  0: 'Regras de negócio dentro do acervo.py ou leitura/gravação de arquivo dentro de operacoes.py.'
+  1: 'Camadas separadas, com vazamento (validação de formato repetida na CLI, operações imprimindo, normalização de ISBN duplicada).'
+  2: 'modelo só normaliza/valida valores, repositorio só (de)serializa e valida o formato, operacoes só altera o estado em memória, acervo só faz parsing de argumentos, chama e traduz erros em códigos.'
+- id: erros_bordas
+  criterio: 'Regras que interagem e bordas.'
+  0: 'Altera o arquivo em erro ou ignora limite/fila.'
+  1: 'Fluxo principal certo, mas falha em algum caso (estado parcialmente alterado antes do erro, fila sem pular quem está no limite, casefold, leitura criando arquivo, chaves extras aceitas).'
+  2: 'Validação antes de alterar, repasse automático pulando quem está no limite, identidade por casefold com nome exibido preservado, arquivo intacto byte a byte (inclusive lote que falha no meio), formato validado estritamente.'
+- id: idiomatico
+  criterio: 'Python idiomático.'
+  0: 'Parsing manual de argv ou JSON montado à mão.'
+  1: 'Correto, mas verboso (laços de busca repetidos, if/elif longos sem tabela).'
+  2: 'argparse com subparsers, json com sort_keys, gravação atômica (os.replace), funções de busca reaproveitadas.'
+- id: manutenibilidade
+  criterio: 'Facilidade de evoluir.'
+  0: 'Limite 3, versão do arquivo e formato de linha espalhados.'
+  1: 'Parcialmente centralizado.'
+  2: 'Constantes únicas (limite, versão), chave de usuário numa função usada em todas as regras, serialização canônica num só lugar.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Formato do arquivo, assinaturas ou saída do listar diferentes do enunciado.'
+  1: 'Contratos corretos, sem docstrings.'
+  2: 'Contratos exatos, só stdlib, docstrings curtas com o formato do estado e a regra de não alterar em erro.'

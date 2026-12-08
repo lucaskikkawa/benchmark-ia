@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: 'A feature foi distribuída pelas camadas certas.'
+  0: 'Regras de reserva implementadas na CLI ou no armazenamento (ex.: CLI calcula separados, armazenamento decide prazo).'
+  1: 'Camadas corretas, mas com vazamento (CLI acessando atributos privados, validação de formato dentro da Biblioteca).'
+  2: 'Biblioteca concentra as regras e expõe exportar/importar; armazenamento só versiona/valida/grava; CLI só traduz comandos e erros.'
+- id: erros_bordas
+  criterio: 'Regras que interagem e bordas.'
+  0: 'Ignora exemplares separados ou prazo.'
+  1: 'Fluxo principal certo, mas erra algum caso (ordem dos erros de reservar, prioritário depois do último prioritário, repasse ao cancelar, prazo novo no repasse, passar_dia de vários dias, leitura de v1, arquivo intacto no erro).'
+  2: 'Todas as regras, inclusive prioridades e dias de separação preservados entre execuções e compatibilidade com o formato v1.'
+- id: idiomatico
+  criterio: 'Python idiomático.'
+  0: 'Estruturas paralelas inconsistentes ou cópias manuais frágeis.'
+  1: 'Correto, mas verboso.'
+  2: 'Estruturas por ISBN coerentes, métodos auxiliares (_separar, _sair_da_fila), json com sort_keys, gravação atômica, argparse com subparsers.'
+- id: manutenibilidade
+  criterio: 'Facilidade de evoluir.'
+  0: 'Prazo e limite como números mágicos; formato do arquivo duplicado.'
+  1: 'Parcialmente centralizado.'
+  2: 'Constantes nomeadas, versão do arquivo num só lugar, exportar/importar como único contrato entre regra e persistência.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Muda assinaturas existentes ou quebra o comportamento sem reservas.'
+  1: 'Contratos certos, sem docstrings nos métodos novos.'
+  2: 'Contratos exatos, comportamento antigo preservado, docstrings curtas nos métodos e no formato v2.'

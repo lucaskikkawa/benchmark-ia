@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: 'Responsabilidades entre migração, views e relatório.'
+  0: 'Relatório lê tabelas antigas ou refaz conversões; views criando tabelas.'
+  1: 'Etapas separadas, mas com lógica duplicada (relatório recalculando dia/hora em vez de usar as views).'
+  2: 'Migração só converte e valida; v_viagens só junta e extrai dia/hora; v_receita_diaria só agrega; relatório só filtra, ordena e formata.'
+- id: erros_bordas
+  criterio: 'Regras que interagem e bordas.'
+  0: 'Duplicatas, datas inexistentes ou rollback ignorados.'
+  1: 'Fluxo principal certo, mas erra algum caso (milhar/casas da tarifa, hora com 1 dígito, nome da menor viagem, pico com empate, média meio para cima, período invertido).'
+  2: 'Todas as regras, inclusive banco intacto após falha e relatório coerente com as duplicatas removidas.'
+- id: idiomatico
+  criterio: 'SQL idiomático para SQLite.'
+  0: 'Procedimental demais ou dependente de ordem implícita.'
+  1: 'Correto, mas verboso (subconsultas repetidas).'
+  2: 'Transação única, CTEs, window function para o pico, printf para formatação, CHECK/erro forçado para data inválida.'
+- id: manutenibilidade
+  criterio: 'Clareza e manutenção.'
+  0: 'Sem comentários nas conversões.'
+  1: 'Comentários parciais.'
+  2: 'Cada conversão e cada view comentadas com o formato de entrada e saída.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Sobram tabelas, colunas diferentes ou views extras.'
+  1: 'Contratos certos, mas algum detalhe (ordem de colunas, nome da view) diverge.'
+  2: 'Esquema exato, exatamente duas views com as colunas pedidas, um SELECT no relatório com :inicio/:fim.'

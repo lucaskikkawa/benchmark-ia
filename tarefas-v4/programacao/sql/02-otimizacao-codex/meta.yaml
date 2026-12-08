@@ -1,0 +1,17 @@
+tipo: 02-otimizacao
+trilha: programacao
+linguagem: sql
+autor: codex
+revisor: claude
+revisao: "adicionado testes_ocultos/conftest.py (exigido pela SPEC)"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: ["buscar.sql", "indices.sql", "janela.sql", "resumo.sql"]
+inicial_deve_falhar: true
+n_testes: 29
+endurecimento_v4e: "Cursor composto estrito, filtros de peso e situação, índice nos dois modos e instalação repetível"
+mini_projeto: "janela.sql traduz parâmetros; indices.sql prepara acessos; buscar.sql pagina; resumo.sql agrega por período e turno"
+revisao_v4g: "enunciado explicita formato exato de hora_inicio/hora_fim do janela.sql (comparado no teste); testes sem mudanças"
+endurecimento_v4h: "Cursor bidirecional com limites sargáveis e faixa inclusiva de peso compartilhada por busca e resumo"
+endurecimento_v4i: "Teto de ID para estabilizar a busca e auditoria do subconjunto excluído somente pelo cursor"

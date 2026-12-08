@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: 'Separação entre consulta assíncrona, painel, cache e servidor.'
+  0: 'Servidor reimplementa retry/timeout ou formata textos; cache misturado à consulta.'
+  1: 'Módulos separados, com vazamento (painel recalculando arredondamentos do cache, servidor manipulando o Map do cache).'
+  2: 'previsoes só orquestra tentativas, painel só ordena/formata, cache só guarda/expira, servidor só roteia, combina cache e consulta e traduz erros em status.'
+- id: erros_bordas
+  criterio: 'Regras que interagem e bordas.'
+  0: 'Ignora timeout/cancelamento ou consulta de novo paradas em cache.'
+  1: 'Fluxo principal certo, mas erra algum caso (backoff, erro tardio não tratado, repetidas com trim, desconto de minutos no cache, limite de 20 inclusivo, 500 para opções inválidas).'
+  2: 'Todas as regras, inclusive uma única consulta com as pendentes na ordem, falhas fora do cache e cache isolado por servidor.'
+- id: idiomatico
+  criterio: 'TypeScript idiomático.'
+  0: 'any espalhado, promessas sem tratamento, setTimeout direto apesar do relógio injetado.'
+  1: 'Tipos razoáveis, mas código verboso ou com estado global.'
+  2: 'Uniões discriminadas, Promise.race com AbortController, Map para cache, node:http e URL/searchParams.'
+- id: manutenibilidade
+  criterio: 'Facilidade de evoluir.'
+  0: 'Mensagens, limites e validade repetidos.'
+  1: 'Parcialmente centralizado.'
+  2: 'Mensagens numa tabela, MAX_PARADAS exportado, relógio e agora() injetáveis em todas as camadas.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Exports, rotas ou formatos diferentes do enunciado, ou dependências npm.'
+  1: 'Contratos corretos, sem comentários.'
+  2: 'Contratos exatos, só node:*, sintaxe apagável, comentários curtos nas regras de timeout/cache.'

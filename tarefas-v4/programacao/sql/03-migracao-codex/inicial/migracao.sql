@@ -1,0 +1,1 @@
+-- A versão atual continua usando o esquema antigo.

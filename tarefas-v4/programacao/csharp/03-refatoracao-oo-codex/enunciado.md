@@ -1,0 +1,29 @@
+# Extraia e componha políticas de estorno
+
+Refatore CalculadoraEstorno.cs e entregue também Politicas.cs, RegistroPoliticas.cs e LoteEstornos.cs. Use o namespace Solucao. Argumentos de referência são não nulos. Valores em centavos são long, e as somas das políticas cabem em long.
+
+1. Politicas.cs define IPoliticaEstorno com string Meio { get; } e long Calcular(long valorProduto,long frete,bool falhaDaLoja). Implemente as políticas públicas com construtor vazio PoliticaPix ("pix"), PoliticaCartao ("cartao") e PoliticaVale ("vale"). Pix estorna o produto. Cartão estorna o produto menos 150, com piso zero, exceto em falha da loja, quando estorna o produto integral. Vale estorna o produto mais produto / 20 com divisão inteira. Em falha da loja, todos incluem o frete.
+2. RegistroPoliticas(IEnumerable<IPoliticaEstorno> politicas, IReadOnlyDictionary<string,string> aliases) recebe apenas as políticas fornecidas. Faça Trim e NFC nas chaves de políticas, chaves e destinos de aliases e meio consultado. Compare ordinalmente, com distinção de maiúsculas. A última ocorrência de cada chave normalizada vence. Copie os aliases na construção.
+3. RegistroPoliticas.Resolver(string meio) retorna MeioResolvido(string Chave, IPoliticaEstorno Politica) com a chave canônica da política. Em cada passo, prefira política registrada e, na ausência dela, siga o alias. Ciclo sem política ou destino desconhecido lança ArgumentException.
+4. CalculadoraEstorno oferece os construtores vazio, (IEnumerable<IPoliticaEstorno> politicasAdicionais) e (IEnumerable<IPoliticaEstorno> politicasAdicionais,IReadOnlyDictionary<string,string> aliases). Registre os padrões antes das adicionais. Construtor sem aliases usa mapa vazio. Preserve Calcular(string meio,long valorProduto,long frete,bool falhaDaLoja=false) e acrescente a sobrecarga com long? tetoCentavos no fim. O método anterior usa teto null.
+5. Na calculadora, produto, frete ou teto negativo lança ArgumentOutOfRangeException antes da resolução. Após resolver, delegue uma única vez com os argumentos originais. Retorno negativo lança InvalidOperationException. Caso contrário, aplique o teto ao total, inclusive teto zero. Teto null não limita.
+
+Em LoteEstornos.cs defina tipos públicos com os campos abaixo.
+
+    PedidoEstorno(string Id, string Meio, long Produto, long Frete, bool FalhaDaLoja, long? Teto)
+    CalculoPreparado(string Id, string? Meio, long Elegivel, string? Erro)
+    LinhaEstorno(string Id, string? Meio, long Elegivel, long Pago, string Estado)
+    ResumoMeio(string Meio, int Processados, long Pago)
+    RelatorioEstornos(IReadOnlyList<LinhaEstorno> Linhas, IReadOnlyList<ResumoMeio> Meios, long Saldo)
+
+6. CalculadoraEstorno.Preparar(PedidoEstorno) aplica as mesmas etapas ao pedido pronto. Em sucesso, devolva chave canônica, elegível com teto e erro null. Na ordem, erro numérico gera "valor", meio inválido gera "meio", retorno negativo gera "politica". Em erro, elegível é zero e chave só existe em "politica". Exceções lançadas pela política propagam.
+7. LoteEstornos.Distribuir(IEnumerable<CalculoPreparado> calculos,long saldo) recebe cálculos prontos. Saldo negativo lança ArgumentOutOfRangeException antes de enumerar. Em ordem de chegada, erros viram estado da linha, com `Elegivel` e `Pago` zero (o `Meio` é copiado do cálculo). Sucessos pagam o menor entre elegível e saldo restante. Debite o pagamento e use estado "integral" se igual ao elegível, inclusive zero, "sem_saldo" se só o pago é zero, ou "parcial".
+8. Retorne linhas em ordem, saldo final e resumo por chave canônica em ordem ordinal, só com chaves que tenham ao menos um cálculo sem erro. Processados conta cálculos sem erro, inclusive os que pagam zero, e Pago soma pagamentos. CalculadoraEstorno.CalcularLote(IEnumerable<PedidoEstorno> pedidos,long saldo) prepara e distribui usando o saldo recebido.
+
+
+9. **Verbas por meio.** `LoteEstornos.DistribuirComLimites(calculos,saldo,limitesPorMeio)` recebe os mesmos cálculos, mais `IReadOnlyDictionary<string,long>` por chave canônica literal. Valide saldo e todos os limites não negativos antes de enumerar os cálculos. Com limite local, o pagamento usa o menor entre saldo global, saldo local e elegível. Debite ambos os saldos pelo pago. Ausência de limite local usa só a verba global. Preserve as outras regras de distribuição e retorne `RelatorioComLimites(RelatorioEstornos Relatorio,IReadOnlyDictionary<string,long> SaldosPorMeio)` com os saldos locais restantes, inclusive dos meios sem compras. Não altere o mapa recebido.
+10. `CalculadoraEstorno.CalcularLoteComLimites(pedidos,saldo,limitesPorMeio)` valida saldo e valores do mapa antes de resolver os meios do mapa. Valores inválidos dos pedidos continuam como erros por linha da regra 6. Aceite aliases nas chaves do mapa. Quando convergirem para a mesma chave canônica, use o menor limite. Meio não resolvido lança `ArgumentException` antes de delegar pedidos. Pedido e limite que resolvem para a mesma chave compartilham o mesmo saldo local.
+
+
+11. **Ordem de alocação e ordem de saída.** `LoteEstornos.DistribuirPrioritario(calculos,saldo,limitesPorMeio)` recebe `IEnumerable<CalculoPrioritario>`, com `CalculoPrioritario(CalculoPreparado Calculo,int Prioridade)`. Valide e copie as verbas antes de enumerar os cálculos. Aplique o mesmo rateio com limites por prioridade decrescente, empatando pela primeira posição. Devolva as linhas na ordem de entrada, inclusive com IDs repetidos. Os resumos e saldos refletem a ordem de alocação.
+12. `CalculadoraEstorno.CalcularLotePrioritario(pedidos,saldo,limitesPorMeio)` recebe `IEnumerable<PedidoPrioritario>` com `PedidoPrioritario(PedidoEstorno Pedido,int Prioridade)`. Valide e resolva o mapa antes de ler pedidos. Prepare cada pedido uma única vez na ordem de chegada, inclusive quando o saldo já seria zero. Só depois aplique a prioridade para debitar. Preserve os erros por linha, as chaves canônicas e os limites locais.

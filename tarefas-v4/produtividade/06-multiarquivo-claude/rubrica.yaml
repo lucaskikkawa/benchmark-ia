@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: 'Separação de responsabilidades entre modelo, prova, importação e relatório.'
+  0: 'Regras da prova reimplementadas na importação ou no relatório (ex.: relatório recalcula tempos/limite).'
+  1: 'Módulos separados, com vazamento (situação calculada fora da Prova, parsing de tempo duplicado).'
+  2: 'modelo só valida/converte, Prova concentra o estado e as regras, importacao só traduz arquivos em chamadas à Prova, relatorio só monta a saída e o código de saída.'
+- id: erros_bordas
+  criterio: 'Regras que interagem e bordas.'
+  0: 'Ignora penalidades, limite ou desclassificação.'
+  1: 'Fluxo principal certo, mas erra algum caso (empate pulando posição, limite inclusivo, prioridade da situação, evento rejeitado interrompendo os seguintes, número da linha).'
+  2: 'Empates 1,2,2,4 também por categoria, limite inclusivo sobre o tempo com penalidades, DQ antes da chegada recusa a chegada, eventos inválidos pulados sem alterar a prova, ErroImportacao com linha e código 2.'
+- id: idiomatico
+  criterio: 'Python idiomático.'
+  0: 'Parsing de tempo com split frágil ou estado global.'
+  1: 'Correto, mas verboso (cadeias de if, dicts paralelos sem encapsulamento).'
+  2: 'Regex com fullmatch, dataclass congelada com normalização no __post_init__, imports relativos, csv.reader, argparse.'
+- id: manutenibilidade
+  criterio: 'Facilidade de evoluir regras.'
+  0: 'Faixas etárias e prioridades espalhadas.'
+  1: 'Parcialmente centralizado.'
+  2: 'Faixas numa tabela, situação calculada num único método reaproveitado pela classificação e pelo relatório.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Nomes de módulos, assinaturas ou chaves do relatório diferentes do enunciado.'
+  1: 'Contratos corretos, sem docstrings.'
+  2: 'Contratos exatos, só stdlib, docstrings curtas com o que cada etapa recebe/devolve.'

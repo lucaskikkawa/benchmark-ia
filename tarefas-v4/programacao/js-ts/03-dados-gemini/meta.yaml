@@ -1,0 +1,18 @@
+tipo: 03-dados
+trilha: programacao
+linguagem: js-ts
+autor: gemini
+revisor: codex
+revisao: "CR com arredondamento efetivo e pré-requisitos transitivos via disciplina concluída"
+endurecimento_v4b: "minCreditos e creditosFaltantes, validacao estrita de historico, crPorSemestre e planoProximoSemestre guloso com 5 criterios de desempate"
+endurecimento_v4c: "normalizacao NFC/espacos/casefold, BigInt half-up vs bancario sem erro IEEE 754, notaMinimaAprovacao, precedencia ErroGrade.codigo, CSV RFC 4180, 6 criterios de desempate e Kahn iterativo em escala"
+mini_projeto: "parser.ts (NFC+opções+CSV RFC 4180) -> grafo.ts (Kahn+DP iterativa+U) -> grade.ts (BigInt CR+plano 6 níveis+CLI JSON)"
+timeout_min: 5
+imagem: bench-v4-node
+comando_teste: node --test "testes_ocultos/**/*.test.ts"
+arquivos_solucao: [parser.ts, grafo.ts, grade.ts]
+inicial_deve_falhar: true
+n_testes: 28
+revisao_v4e: "Pendente de escopo — faixas inteiras e elegibilidade explicitadas"
+revisao_v4f: "Esqueletos tipados, CSV estrito e opções verificadas sem exigir chaves ausentes"
+revisao_v4g: "Grafo testado com mapas fixos, sete novos testes por etapa e prazo de subprocesso ampliado"

@@ -1,0 +1,26 @@
+itens:
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Cada etapa funciona isoladamente, com o contrato especificado até a saída final.
+- id: erros_bordas
+  criterio: "CSV, validação e alocação"
+  0: "Emite CSV inválido, antes de validar ou acima do orçamento."
+  1: "Valida entrada ou compra com lacunas."
+  2: "Valida todas as linhas e aloca múltiplos apenas a SKUs elegíveis, com CSV correto."
+- id: idiomatico
+  criterio: 'Uso dos recursos padrão de CLI e CSV'
+  0: 'Trata argumentos e aspas com cortes manuais frágeis.'
+  1: 'Usa a biblioteca padrão em apenas uma das interfaces.'
+  2: 'Usa recursos padrão de CLI e CSV e abre UTF-8 explicitamente.'
+- id: manutenibilidade
+  criterio: 'Ordenação e limite'
+  0: 'Ordena pela chave errada ou corta antes da ordenação.'
+  1: 'Cobre o volume ou os empates.'
+  2: 'Ordena falta e SKU antes de limitar, inclusive para zero.'
+- id: documentacao_instrucoes
+  criterio: 'Formato utilizável em scripts'
+  0: 'Imprime saída incompatível.'
+  1: 'Mistura as linhas com texto adicional.'
+  2: 'Emite apenas linhas SKU,FALTA em stdout e envia mensagens de erro a stderr.'

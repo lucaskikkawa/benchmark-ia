@@ -1,0 +1,26 @@
+itens:
+- id: separacao_responsabilidades
+  criterio: separacao_responsabilidades
+  0: "Acopla armazenamento temporal, cálculos de reservatório e gestão de bacia em um único arquivo ou duplica lógica entre classes."
+  1: "Mantém as três classes, mas vaza normalização UTC/NFC ou manipulação direta de coleções entre camadas."
+  2: "Separação limpa: SerieLeituras (normalização/armazenamento ordenado), MonitorReservatorio (analítica decimal) e CentralMonitoramento (orquestração atômica de bacia e relatório)."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Mantém bugs de divisão inteira, alertas inatingíveis, lote não atômico ou média simples em vez de ponderada."
+  1: "Corrige bugs básicos, mas falha em NFC/espaços, decimal exato, atomicidade entre reservatórios, ano bissexto ou prioridade de exceções."
+  2: "Corrige todos os bugs nas três camadas e trata rigorosamente todas as bordas, consultas históricas (ObterUltimasAte, PercentualEm, ClassificarAlertaEm, GerarRelatorioEm), ajuste atômico de futuros (AplicarAjusteAPartirDe), média ponderada no tempo em decimal, transferências atômicas idempotentes e escala."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Reordena listas em O(N log N) a cada consulta, usa somas em int sujeitas a overflow ou conversões frágeis em double."
+  1: "Uso adequado de C# e LINQ, com pequenas melhorias possíveis em estrutura ordenada ou precisão decimal."
+  2: "Mantém a série ordenada com consultas eficientes, usa decimal e long sem perder precisão e entrega coleções somente leitura."
+- id: manutenibilidade
+  criterio: manutenibilidade
+  0: "Remendos sobre o código defeituoso com cálculo percentual, normalização e ordenação duplicados."
+  1: "Centralização parcial de helpers de normalização e cálculo entre as três classes."
+  2: "Invariantes de ordenação, unicidade UTC, precisão decimal e atomicidade centralizados em helpers coesos e sem duplicação."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Altera Solucao.csproj, namespace Solucao ou assinaturas/records públicos especificados."
+  1: "Preserva a interface pública, mas diverge em algum detalhe menor de prioridade de exceção, filtro de alerta ou arredondamento."
+  2: "Preserva integralmente toda a interface pública dos três arquivos e atende a todos os requisitos e complexidade do enunciado."

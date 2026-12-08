@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Mantém estrutura monolítica/procedural difícil de ler ou métodos excessivamente longos."
+  1: "Código legível, mas com validações ou cálculos de combinação repetitivos."
+  2: "Código claro, conciso e idiomático em C#, com classes e métodos coesos."
+- id: separacao_responsabilidades
+  criterio: separacao_responsabilidades
+  0: "Concentra todas as classes num único arquivo ou acopla regras concretas diretamente ao combinador/avaliador."
+  1: "Separa os 4 arquivos, mas vaza responsabilidades de normalização ou combinação para o avaliador."
+  2: "Separação OO exemplar entre ModelosBolsa, RegrasBolsa (Strategy), CombinadorDescontos e AvaliadorBolsas, sem estado estático mutável."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Falha em prioridade de exceções, cópias defensivas, regras exclusivas, combinação hierárquica ou arredondamentos."
+  1: "Trata fluxo principal, mas falha em bordas como ToEven vs AwayFromZero, piso > mensalidadeBase ou duplicidade NFC case-insensitive."
+  2: "Trata rigorosamente todas as bordas, prioridades de exceção, incompatibilidades entre categorias com seleção ótima e desempates, alocação sob orçamento integral/parcial, imutabilidade, arredondamentos exatos e estabilidade no lote."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Usa double, estado estático global, coleções mutáveis expostas ou ignora records/pattern matching."
+  1: "Uso correto de decimal e interfaces, mas com cópias defensivas incompletas ou exposição de listas mutáveis."
+  2: "Uso idiomático de C# 12/.NET 10 com records, switch expressions, decimal exato, Strategy e coleções somente leitura."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Altera Solucao.csproj ou descumpre nomes de arquivos, tipos ou assinaturas do enunciado."
+  1: "Cumpre o contrato principal, mas diverge em parâmetros padrão ou ordem de desempate."
+  2: "Cumpre integralmente os 4 arquivos, namespace Solucao, todos os contratos públicos e regras especificadas."

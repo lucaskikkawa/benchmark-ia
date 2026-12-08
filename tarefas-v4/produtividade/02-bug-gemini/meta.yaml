@@ -1,0 +1,18 @@
+tipo: 02-bug
+trilha: produtividade
+linguagem: python
+autor: gemini
+revisor: codex
+revisao: "caso de frequência arredondada para 75% com recuperação"
+endurecimento_v4b: "faltas_abonadas separada da frequência real do bônus, bonus_assiduidade (+0.5 com teto 10), descartar_menor seguro, avaliações obrigatórias (nota >= 3.0) com prioridade na recuperação e flags de retorno"
+endurecimento_v4c: "penalidade por dias_atraso com interação no descarte e no bônus, flag recuperavel, teto_recuperacao sem reduzir media_inicial, arredondamento half_up/half_even, unicidade NFC+casefold de codigo e descarte O(N) em subprocesso"
+mini_projeto: "leitor.py (CSV+NFC+consistência) -> boletim.py (Decimal+regras) -> fechamento.py (agregação+ranking+CLI JSON)"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [leitor.py, boletim.py, fechamento.py]
+inicial_deve_falhar: true
+n_testes: 25
+revisao_v4e: "sem mudanças"
+revisao_v4f: "Contrato condensado, CLI UTF-8 e escala medida no subprocesso"
+revisao_v4g: "Cinco testes isolados de CSV, recuperação e fechamento com dados prontos, com folga na escala"

@@ -1,0 +1,17 @@
+tipo: 02-bug
+trilha: produtividade
+linguagem: python
+autor: claude
+revisor: gemini
+revisao: "+2 testes de borda (validação com atraso zero/carência no teto; totais iniciais sem mutação); n_testes 10->12"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [registros.py, calendario.py, multas.py, fechamento.py]
+inicial_deve_falhar: true
+n_testes: 28
+endurecimento_v4b: "núcleo: prazo em fim de semana vai p/ segunda, carência mínima por tipo (max, não soma), usuário normalizado, reincidência +15% arred. p/ cima a partir da 3ª multa (após o teto); 4 bugs novos no inicial; 12->24 testes"
+revisao_v4b: "sem mudanças"
+mini_projeto: "registros.py (CSV DD/MM/AAAA, usuário normalizado, ErroRegistro com linha) -> calendario.py (feriados, prazo efetivo) -> multas.py (carência, teto do tipo, acréscimo) -> fechamento.py (reincidência, saldos, relatório, CLI código 2); 11 bugs espalhados"
+conversao_v4g: "arquivo único -> mini-projeto de 4 módulos com 11 bugs em todos eles; 36->28 testes (14 de integração via CLI, 14 por etapa com entradas fixas)"
+revisao_v4g: "sem mudanças"

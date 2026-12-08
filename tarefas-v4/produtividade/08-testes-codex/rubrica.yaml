@@ -1,0 +1,26 @@
+itens:
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Cada etapa funciona isoladamente, com o contrato especificado até a saída final.
+- id: erros_bordas
+  criterio: "Cobertura dos modos e limites"
+  0: "Cobre só um parcelamento comum."
+  1: "Cobre regras isoladas com lacunas nos limites."
+  2: "Testa a interação entre teto, entrada, múltiplo, direção e inteiros grandes."
+- id: idiomatico
+  criterio: Uso de pytest
+  0: Depende de execução manual ou lógica de inspeção.
+  1: Usa asserções com captura de exceções pouco clara.
+  2: Usa asserções diretas e pytest.raises para as exceções.
+- id: manutenibilidade
+  criterio: Independência da implementação
+  0: Depende do fonte ou de estado entre testes.
+  1: Acopla parte dos casos a detalhes internos.
+  2: Testa apenas a API pública com casos independentes.
+- id: documentacao_instrucoes
+  criterio: Arquivo de entrega
+  0: Altera a implementação fornecida ou usa outro caminho.
+  1: Entrega testes em parte fora do arquivo solicitado.
+  2: Entrega a suíte autônoma em test_parcelas.py.

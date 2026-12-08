@@ -1,0 +1,18 @@
+tipo: 02-bug
+trilha: programacao
+linguagem: csharp
+autor: claude
+revisor: gemini
+revisao: "usa ThrowsAny<ArgumentException> em MomentoAnteriorAoUltimoPagamento para aceitar ArgumentOutOfRangeException"
+timeout_min: 5
+imagem: bench-v4-dotnet
+comando_teste: dotnet test testes_ocultos/Testes.csproj --nologo
+arquivos_solucao: [Tarifario.cs, CartaoTransporte.cs, Faturamento.cs, Central.cs]
+inicial_deve_falhar: true
+n_testes: 22
+endurecimento_v4b: "núcleo: integração só entre modais diferentes, estudante com 4 descontos por dia civil (contam passagens de valor 0), EstornarUltimaPassagem com janela inclusiva e restauração total do estado; bugs novos no inicial; 15->25 testes"
+revisao_v4b: "sem mudanças"
+endurecimento_v4d: "tarifa cheia da madrugada [00:00,05:00) a 90% com AwayFromZero antes do desconto do tipo (4,45->4,01->2,01), catraca duplicada (mesmo modal < 1 min, depois do ArgumentException, referência restaurada pelo estorno), GastoNoMes (estorno no mês do próprio momento, AOORE p/ mês inválido); bugs novos no inicial; 25->38 testes"
+mini_projeto: "Tarifario (madrugada, estudante) -> CartaoTransporte (recarga, integração, estorno, extrato) -> Faturamento (ResumoMensal) -> Central (números normalizados, tradução de erros, relatórios); 11 bugs nos 4 arquivos"
+conversao_v4g: "classe única -> 4 arquivos com 11 bugs (2-4 por arquivo, 2 nas junções da Central); 38->22 testes (7 de integração via Central, 15 por etapa: tarifário, cartão e faturamento com transações fixas)"
+revisao_v4g: "sem mudanças"

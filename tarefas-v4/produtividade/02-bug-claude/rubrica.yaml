@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: 'Correções feitas na camada certa, preservando a divisão entre registros, calendário, multas e fechamento.'
+  0: 'Corrige sintomas na camada errada (ex.: ajusta valores no fechamento para compensar a data trocada no CSV) ou funde módulos.'
+  1: 'Maioria das correções no lugar certo, com algum remendo duplicado em outra camada.'
+  2: 'Cada bug corrigido onde nasce; contratos entre módulos (tuplas normalizadas, feriados repassados, ErroRegistro) mantidos.'
+- id: erros_bordas
+  criterio: 'Cobertura dos bugs e das bordas.'
+  0: 'Corrige só os bugs óbvios de um arquivo.'
+  1: 'Corrige a maioria, mas deixa algum (feriado em sexta, comentário no fim da linha, contagem de reincidência, mutação de totais, centavos sem zero à esquerda).'
+  2: 'Todos corrigidos: prazo com laço até dia útil, carência inclusiva com máximo, teto do tipo, acréscimo para cima, data DD/MM, normalização de nomes e saldos, feriados repassados, totais não mutados.'
+- id: idiomatico
+  criterio: 'Python idiomático.'
+  0: 'Correções com float para dinheiro ou parsing manual frágil.'
+  1: 'Correto, mas com condicionais redundantes.'
+  2: 'Aritmética inteira para o arredondamento, date/timedelta, csv.reader, cópia defensiva do dict.'
+- id: manutenibilidade
+  criterio: 'Facilidade de evoluir regras.'
+  0: 'Constantes duplicadas ou valores mágicos introduzidos nas correções.'
+  1: 'Parcialmente centralizado.'
+  2: 'Constantes do módulo reaproveitadas; normalização de nome numa única função usada no CSV e nos saldos.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Muda assinaturas, nomes, constantes ou formato de retorno.'
+  1: 'Mantém contratos, mas altera docstrings ou deixa código morto.'
+  2: 'Contratos e docstrings intactos, correções mínimas e localizadas, só stdlib.'

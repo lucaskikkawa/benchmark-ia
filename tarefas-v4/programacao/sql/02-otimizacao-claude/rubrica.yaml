@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: 'Responsabilidades entre índices, views e consultas.'
+  0: 'Painel lê a tabela direto, contornando as views, ou views reescritas mudando o contrato.'
+  1: 'Camadas mantidas, mas com índices redundantes ou consultas que repetem lógica já nas views.'
+  2: 'Índices mínimos que servem às cinco consultas; views com filtros indexáveis; consultas só com predicados sargáveis sobre colunas cruas.'
+- id: erros_bordas
+  criterio: 'Equivalência nas bordas.'
+  0: 'Muda resultados em casos comuns.'
+  1: 'Equivalente no caso comum, mas diverge em bordas (dezembro/virada de ano, :fim < :inicio, prevista igual a hoje, min_dias exclusivo, desempate do livro do mês).'
+  2: 'Equivalente em todas as bordas, com justificativa de por que coalesce/strftime/julianday podem ser trocados para dados válidos.'
+- id: idiomatico
+  criterio: 'SQL idiomático para SQLite.'
+  0: 'Subconsultas correlacionadas desnecessárias e funções sobre colunas indexadas.'
+  1: 'Correto, mas com CTEs/JOINs redundantes.'
+  2: 'Intervalos semiabertos, índices compostos e parcial bem escolhidos, JOIN pela PK, CTEs simples.'
+- id: manutenibilidade
+  criterio: 'Clareza e manutenção.'
+  0: 'Sem comentários sobre os índices e reescritas.'
+  1: 'Comentários parciais.'
+  2: 'Cada índice comentado com as consultas que atende; cada reescrita explica a equivalência.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Altera esquema/dados, mais de 3 índices ou muda colunas/parâmetros.'
+  1: 'Respeita as regras, mas alguma consulta ainda faz SCAN de tabela.'
+  2: 'Só CREATE INDEX (<= 3), só as duas views, um SELECT por arquivo com os mesmos parâmetros e colunas.'

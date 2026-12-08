@@ -1,0 +1,26 @@
+itens:
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Cada etapa funciona isoladamente, com o contrato especificado até a saída final.
+- id: erros_bordas
+  criterio: "Exceções e continuidade"
+  0: "Decide apenas pela janela semanal."
+  1: "Trata exceção mas erra início, continuação ou limite."
+  2: "Aplica bloqueios e exceções às duas datas sem perder ticks nem ultrapassar o calendário."
+- id: idiomatico
+  criterio: Representação de data e hora
+  0: Converte fuso ou depende de texto localizado.
+  1: Usa tipos de data com aritmética sujeita a estouro.
+  2: Usa TimeOnly e dia da semana com ciclo seguro no calendário.
+- id: manutenibilidade
+  criterio: Compatibilidade da regra diurna
+  0: Quebra horários diurnos já aceitos.
+  1: Preserva o caso comum mas altera limites ou dias.
+  2: Preserva a regra diurna, janela vazia e dias desabilitados.
+- id: documentacao_instrucoes
+  criterio: Superfície pública
+  0: Muda assinatura ou obriga mudança do chamador.
+  1: Mantém o método com novas precondições.
+  2: Mantém tipos, parâmetros e entradas representáveis do contrato.

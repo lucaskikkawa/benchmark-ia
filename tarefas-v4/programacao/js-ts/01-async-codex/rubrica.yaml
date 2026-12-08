@@ -1,0 +1,26 @@
+itens:
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: A fila combina sinais, registra o resultado observado primeiro e divide a verba sem reservar retentativas em backoff.
+- id: erros_bordas
+  criterio: "Despacho e repetição"
+  0: "Perde a ordem, a vaga ou a classificação da falha."
+  1: "Implementa parte das regras sem combinar espera e prazo."
+  2: "Respeita prioridade, espera, nova tentativa, erro definitivo e expiração na mesma vaga."
+- id: idiomatico
+  criterio: Uso de promessas e relógio
+  0: Depende de espera ativa ou relógio rígido.
+  1: Usa promessas com agendamentos espalhados.
+  2: Compõe promessas com relógio injetável e temporizador padrão.
+- id: manutenibilidade
+  criterio: Retry e isolamento entre itens
+  0: Falha de um item rejeita toda a fila.
+  1: Repete alguns erros com liberação de vaga inconsistente.
+  2: Mantém a vaga durante retries e finaliza cada posição independentemente.
+- id: documentacao_instrucoes
+  criterio: Interface exportada
+  0: Muda a função ou o formato de saída.
+  1: Cobre parte das opções ou resultados.
+  2: Preserva opções, ordem, duplicatas e formatos anunciados.

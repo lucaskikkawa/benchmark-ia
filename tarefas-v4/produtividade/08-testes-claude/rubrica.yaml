@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: 'Organização da suíte por módulo e por fluxo integrado.'
+  0: 'Testa só um módulo ou só o fluxo de vender, sem separar responsabilidades.'
+  1: 'Cobre os módulos, mas mistura testes de unidade e de integração sem critério (falhas difíceis de localizar).'
+  2: 'Testes isolados por módulo com entradas fixas e testes de integração de vender que checam as junções (itens normalizados, cupom e preferência repassados, cortesia ocupando assento).'
+- id: erros_bordas
+  criterio: 'Cobertura de bordas e exceções.'
+  0: 'Só caminho feliz.'
+  1: 'Cobre parte das bordas (limites de 6 ingressos/2 meias, mínimo do AMIGO10, fim da fila), mas esquece exceções documentadas ou o mapa não modificado.'
+  2: 'Bordas e exceções de todas as funções, inclusive meia ímpar, bool, cupom vazio, desempate do centro, ocupar fora/ocupado, pedido vazio rejeitado, esgotado sem cobrança e validação do mapa antes de vender.'
+- id: idiomatico
+  criterio: 'pytest idiomático.'
+  0: 'Testes com prints/ifs em vez de asserts, ou dependentes de ordem entre si.'
+  1: 'Asserts corretos, mas casos repetidos copiados.'
+  2: 'parametrize para tabelas de casos, pytest.raises, fixtures pequenas para mapas e pedidos.'
+- id: manutenibilidade
+  criterio: 'Clareza e manutenção da suíte.'
+  0: 'Valores mágicos sem explicação; esperado calculado copiando o código.'
+  1: 'Parcialmente legível.'
+  2: 'Nomes de teste descritivos, esperados derivados da especificação (constantes importadas), comentários nos casos de borda.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Altera os módulos, usa dependências externas ou testes não determinísticos.'
+  1: 'Segue as regras, mas a suíte tem testes que falham no projeto correto.'
+  2: 'Só pytest/stdlib, suíte determinística e rápida, 100% verde no projeto correto.'

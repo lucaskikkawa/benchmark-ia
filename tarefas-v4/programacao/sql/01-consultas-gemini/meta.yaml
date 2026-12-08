@@ -1,0 +1,18 @@
+tipo: 01-consultas
+trilha: programacao
+linguagem: sql
+autor: gemini
+revisor: codex
+revisao: "empate e ordenação depois de arredondar CRs distintos"
+endurecimento_v4b: "aprovação efetiva por frequência >= 75%, taxa de trancamento, última tentativa por disciplina com desempate e créditos mínimos em q2, tendência semestral ±0.5 em q3 e evadidos sem aprovação + média do curso em q4"
+endurecimento_v4c: "taxa ponderada e reprovação por falta em q1, elegibilidade por frequência ponderada pré-arredondamento + ranking/desempate em 5 chaves em q2, média móvel de 3 semestres sem lacunas e distância semestral em q3, evasão precoce + delta em pp + desempate em 5 chaves em q4 e teste de volume em subprocesso"
+mini_projeto: "pipeline SQL 4 etapas: 01_views_base.sql (views normalizadas e últimas tentativas) -> 02_metricas_academicas.sql (desempenho/destaques) + 03_evolucao_e_coortes.sql (evolução/evasão) -> 04_relatorio_executivo.sql (relatório consolidado com saúde, alertas e ranking por área)"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [01_views_base.sql, 02_metricas_academicas.sql, 03_evolucao_e_coortes.sql, 04_relatorio_executivo.sql]
+inicial_deve_falhar: true
+n_testes: 28
+endurecimento_v4h: "vw_disciplinas_gargalo combinando tentativas e ultimas_tentativas sem fan-out, sequencia_quedas gaps-and-islands sem lacuna em vw_evolucao_semestral e propagacao para alertas/relatorio executivo (21 colunas)"
+revisao_v4e: "Convertido para mini-projeto FASE 2 em pipeline SQL de 4 etapas com testes isolados por etapa e integração"
+revisao_v4g: "Enunciado condensado com as fontes de cada etapa e escala medida por crescimento do trabalho"

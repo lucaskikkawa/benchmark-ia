@@ -1,0 +1,1 @@
+-- Adicione aqui os comandos CREATE INDEX IF NOT EXISTS para otimizar o pipeline hospitalar.

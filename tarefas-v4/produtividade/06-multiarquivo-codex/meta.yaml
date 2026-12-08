@@ -1,0 +1,18 @@
+tipo: 06-multiarquivo
+trilha: produtividade
+linguagem: python
+autor: codex
+revisor: claude
+revisao: "+1 teste de borda (desempate por código de lote e esgotamento exato); n_testes 10->11"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: ["estoque/lotes.py", "estoque/operacao.py", "estoque/reserva.py"]
+inicial_deve_falhar: true
+n_testes: 31
+endurecimento_v4b: "Lotes bloqueados, validade mínima inclusiva e reserva atômica em lote único"
+endurecimento_v4e: "Prioridade por validade, lotes indivisíveis, bloqueios e elegibilidade com recusa atômica"
+mini_projeto: "estoque/lotes.py indexa; estoque/reserva.py movimenta; estoque/operacao.py executa e concilia o ciclo de reserva"
+revisao_v4g: "enunciado explicita que indexar copia só as chaves recebidas (padrões de prioridade/bloqueado/fracionavel aplicados na leitura), base do teste de índice; testes sem mudanças"
+endurecimento_v4h: "Redimensionamento atômico da reserva e confirmação que libera o ID sem repor os lotes"
+endurecimento_v4i: "Recomposição atômica de duas reservas com reaproveitamento conjunto e devolução das partes corretas"

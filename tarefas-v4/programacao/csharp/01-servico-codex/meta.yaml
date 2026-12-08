@@ -1,0 +1,19 @@
+tipo: 01-servico
+trilha: programacao
+linguagem: csharp
+autor: codex
+revisor: claude
+revisao: "sem mudanças"
+timeout_min: 5
+imagem: bench-v4-dotnet
+comando_teste: dotnet test testes_ocultos/Testes.csproj --nologo
+arquivos_solucao: ["Estoque.cs", "LoteReservas.cs", "RelatorioReservas.cs", "ServicoDeReservas.cs"]
+inicial_deve_falhar: true
+n_testes: 30
+endurecimento_v4e: "Alteração integral e atômica com saldo próprio, confirmação irreversível e reutilização de código"
+
+revisao_v4f: "sem mudanças"
+mini_projeto: "Estoque.cs mantém saldos; LoteReservas.cs valida e encadeia; ServicoDeReservas.cs projeta e confirma; RelatorioReservas.cs calcula diferenças"
+revisao_v4g: "enunciado: regras 7-9 em seção própria com registros em bloco csharp; explicita PrimeiraFalha null e forma válida com mapa vazio; testes sem mudanças"
+endurecimento_v4h: "Lote auditado idempotente por chave, com equivalência ordinal e reprodução do retrato confirmado"
+endurecimento_v4i: "Revisão otimista de estoque conciliada com replay de chave e rollback"

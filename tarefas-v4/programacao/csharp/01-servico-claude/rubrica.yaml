@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: 'Colaboração entre SalaTeatro, Fechamento e Bilheteria.'
+  0: 'Bilheteria acessa o estado interno da sala ou recalcula preços; Fechamento depende da sala inteira.'
+  1: 'Classes separadas, com vazamento (preço calculado em dois lugares, mensagens de erro montadas na sala).'
+  2: 'Sala concentra regras e expõe instantâneo/valor; Fechamento só transforma o instantâneo; Bilheteria só interpreta comandos, traduz exceções e chama o fechamento.'
+- id: erros_bordas
+  criterio: 'Regras que interagem e bordas.'
+  0: 'Ignora limite, bloqueios ou tudo-ou-nada.'
+  1: 'Fluxo principal certo, mas erra algum caso (precedência de erros, desconto meio para cima, ocupação sem bloqueados, empate de ordenação, "ERRO comando" x "ERRO argumento").'
+  2: 'Todas as regras, inclusive clientes normalizados no fechamento e listas com itens vazios.'
+- id: idiomatico
+  criterio: 'C# idiomático.'
+  0: 'Strings mágicas espalhadas e decimal tratado como double.'
+  1: 'Correto, mas verboso.'
+  2: 'Records, switch de padrões, LINQ, CultureInfo.InvariantCulture, MidpointRounding.AwayFromZero, ArgumentException.ThrowIf*.'
+- id: manutenibilidade
+  criterio: 'Facilidade de evoluir.'
+  0: 'Preços e limites duplicados.'
+  1: 'Parcialmente centralizado.'
+  2: 'Constantes públicas reaproveitadas, ValorDos como única regra de preço, tabela de comandos fácil de estender.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Assinaturas ou formatos diferentes do enunciado.'
+  1: 'Contratos corretos, sem comentários XML.'
+  2: 'Contratos exatos, Solucao.csproj intacto, comentários XML curtos nas regras.'

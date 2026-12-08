@@ -1,0 +1,17 @@
+tipo: 03-migracao
+trilha: programacao
+linguagem: sql
+autor: gemini
+revisor: codex
+revisao: "testes de rollback e centavos acima da precisão de REAL, com conversão inteira na referência"
+endurecimento_v4b: "normalização canônica de telefone com CHECK só-dígitos, preços BR com separador de milhares em inteiro 64-bit, precedência de status e criado_em mínimo por pedido, cardápio mais recente por (criado_em, id), triggers de sincronização de total_centavos, ON DELETE RESTRICT e view expandida"
+endurecimento_v4c: "normalização de codigo_pedido em maiúsculas e telefone com DDI +55 preservando DDD 55 + CHECK 8..13 dígitos, validação estrita e atômica de preços (negativos/malformados/>2 decimais) e datas ISO/bissexto, prioridade multi-chave na consolidação de cliente por pedido, triggers de máquina de estados de status e imutabilidade de itens entregues/cancelados, preco_medio_item_centavos half-up inteiro na view e teste de escala 15k linhas em subprocesso"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [01_esquema_v2.sql, 02_migrar_dados.sql, 03_triggers_integridade.sql, 04_views_relatorio.sql]
+inicial_deve_falhar: true
+n_testes: 22
+revisao_v4e: "Corrigido na FASE 2: UPPER ASCII nativo do SQLite 3.46 e modularização em 4 etapas isoláveis"
+mini_projeto: "01_esquema_v2.sql -> 02_migrar_dados.sql -> 03_triggers_integridade.sql -> 04_views_relatorio.sql"
+revisao_v4g: "Enunciado de migração condensado e prazo de escala ampliado no subprocesso"

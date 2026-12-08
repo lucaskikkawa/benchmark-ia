@@ -1,0 +1,19 @@
+tipo: 02-otimizacao
+trilha: programacao
+linguagem: sql
+autor: gemini
+revisor: codex
+revisao: "orçamento de instruções SQLite substitui tempo de parede e validação de SQL e nomes de índices revisada"
+endurecimento_v4b: "filtro geográfico (São Paulo) + duração >= 20 min, métricas de exames urgentes com taxa fixa única de 2500, filtro híbrido custo/urgência, ordenação por custo_total DESC impedindo LIMIT 50 ingênuo e idempotência/limite de índices"
+endurecimento_v4c: "bimestre bissexto 2024 (29/02), duração inclusiva 20..180, desconto 10% meio-para-cima (>=3 exames), taxa urgência escalonada (0/2500/4000), pct_exames_custo e faixa_risco com ordenação em 5 chaves não alfabética, sem índices redundantes, covering index em exames, orçamento reduzido para 60k VM ops e teste de tempo em subprocesso"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [01_indices.sql, 02_views_preparacao.sql, 03_consulta_relatorio.sql, 04_ranking_alertas.sql]
+inicial_deve_falhar: true
+n_testes: 34
+endurecimento_v4h: "qtd_tipos_exames_distintos e adicional_complexidade (cobertura em exames incluindo tipo), retorno_rapido <=7 dias por paciente antes do LIMIT 50 e cross-unidade/cross-mes + variacao_custo_mes_pct em 04_ranking_alertas"
+revisao_v4e: "Revisão parcial — plano, equivalência e escala conferidos"
+mini_projeto: "pipeline SQL otimizado em 4 etapas: 01_indices.sql (índices parciais/cobertura) -> 02_views_preparacao.sql (views sargable e agregação única) -> 03_consulta_relatorio.sql (Top 50 com janelas) + 04_ranking_alertas.sql (painel de alertas/recorrência)"
+revisao_v4g: "DDL verificado por efeitos, índices isolados e custo medido por crescimento em vez de teto absoluto"
+endurecimento_v4i: "medico_id nas views, episodios continuos gaps-and-islands (ordem_no_episodio/custo_acumulado_episodio antes do LIMIT 50), qtd_episodios_criticos cross-unidade/cross-mes e pct_concentracao_medico_lider por medico_id escalando nivel_alerta"

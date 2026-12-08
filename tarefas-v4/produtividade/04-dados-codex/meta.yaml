@@ -1,0 +1,18 @@
+tipo: 04-dados
+trilha: produtividade
+linguagem: python
+autor: codex
+revisor: claude
+revisao: "sem mudanças"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: ["carteira.py", "leitura.py", "livro.py"]
+inicial_deve_falhar: true
+n_testes: 30
+endurecimento_v4b: "Categorias NFC e estornos integrais com validação, deduplicação e baixa no mês original"
+endurecimento_v4e: "Canonização NFC e espaços internos, estorno em até 30 dias e deduplicação global de transações"
+mini_projeto: "leitura.py normaliza CSV; livro.py concilia IDs e estornos; carteira.py agrega e audita o fechamento"
+revisao_v4g: "enunciado explicita mês de calendário válido (ano 0001-9999, mês 01-12) exigido no teste de agrupar; testes sem mudanças"
+endurecimento_v4h: "Livro incremental com reversão atômica de estornos incompatíveis e fechamento cumulativo por lote"
+endurecimento_v4i: "Estornos parciais acumulam no saldo original e participam da reversão de lotes"

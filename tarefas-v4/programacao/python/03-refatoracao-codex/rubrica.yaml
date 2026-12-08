@@ -1,0 +1,26 @@
+itens:
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: A busca projeta uma troca sobre ocupação pronta, e o planejador reconcilia ordem, saldo e capacidade no relatório.
+- id: erros_bordas
+  criterio: "Precedência e limites"
+  0: "Ignora exceções ou ultrapassa o calendário."
+  1: "Cobre precedência ou limites parcialmente."
+  2: "Aplica precedência única e respeita horizonte, exclusividade, salto e limite."
+- id: idiomatico
+  criterio: Configuração normalizada
+  0: Retém estado mutável externo.
+  1: Copia um dos dois iteráveis.
+  2: Materializa dias e feriados, inclusive iteráveis de passagem única.
+- id: manutenibilidade
+  criterio: Delegação das funções antigas
+  0: Mantém implementações paralelas.
+  1: Apenas uma função antiga delega.
+  2: As duas funções delegam para os métodos pedidos sem duplicar a lógica.
+- id: documentacao_instrucoes
+  criterio: Interfaces de calendário e funções
+  0: Troca assinaturas requeridas.
+  1: Mantém as funções mas omite parte da interface nova.
+  2: Expõe métodos novos e preserva a API existente.

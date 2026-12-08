@@ -1,0 +1,26 @@
+itens:
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Cada etapa funciona isoladamente, com o contrato especificado até a saída final.
+- id: erros_bordas
+  criterio: "Precedência e consistência do PATCH"
+  0: "Aceita atualizações inválidas ou parciais."
+  1: "Respeita parte das verificações e casos de limite."
+  2: "Valida antes de consultar, atualiza atomicamente e libera o ID só quando zera."
+- id: idiomatico
+  criterio: Uso de node:http e UTF-8
+  0: Abre porta ao importar ou trata cada chunk como JSON completo.
+  1: Lê o corpo mas perde caracteres divididos.
+  2: Devolve servidor inativo e decodifica o corpo completo em UTF-8.
+- id: manutenibilidade
+  criterio: Estado local do servidor
+  0: Usa registro global compartilhado.
+  1: Tem estado separado com caminhos de atualização duplicados.
+  2: Mantém registro por instância e uma atualização única após validação.
+- id: documentacao_instrucoes
+  criterio: Contrato HTTP
+  0: Omitiu rotas, códigos ou conteúdos.
+  1: Rotas básicas funcionam com cabeçalhos ou erros incompletos.
+  2: Entrega códigos, JSON e Allow previstos.

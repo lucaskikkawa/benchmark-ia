@@ -1,0 +1,26 @@
+itens:
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Calcula a interseção no mesmo índice e consolida métricas sem reler os eventos.
+- id: erros_bordas
+  criterio: "Filtros, limites e validação"
+  0: "Ignora modos ou trata entrada inválida como contagem."
+  1: "Cobre modos isolados, com erro ao combinar."
+  2: "Combina filtros e limites exatos, validando formato e resto mesmo em faixas vazias."
+- id: idiomatico
+  criterio: Custo assintótico
+  0: Percorre os instantes a cada janela.
+  1: Reduz parte do trabalho sem remover varreduras repetidas.
+  2: Usa ordenação única com buscas logarítmicas ou algoritmo de custo equivalente.
+- id: manutenibilidade
+  criterio: Integridade das listas
+  0: Altera os argumentos.
+  1: Preserva apenas uma das listas.
+  2: Mantém intactas as listas recebidas e a ordem das consultas.
+- id: documentacao_instrucoes
+  criterio: Compatibilidade da função
+  0: Troca nome ou representação da saída.
+  1: Só alguns formatos válidos mantêm o comportamento anterior.
+  2: Mantém a assinatura e retorna uma contagem inteira por janela.

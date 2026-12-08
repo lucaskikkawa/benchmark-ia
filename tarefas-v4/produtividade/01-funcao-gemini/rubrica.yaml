@@ -1,0 +1,26 @@
+itens:
+- id: separacao_responsabilidades
+  criterio: separacao_responsabilidades
+  0: "Concentra a lógica num único arquivo ou mistura validação, geração de candidatas, avaliação clínica e consolidação entre módulos."
+  1: "Separa os 4 arquivos solicitados, mas vaza responsabilidades entre etapas (ex.: normalização feita no avaliador ou arredondamento antes da consolidação)."
+  2: "Cada módulo cumpre rigorosamente sua etapa (validacao -> candidatas -> avaliador -> posologia), com contratos intermediários explícitos e orquestração limpa."
+- id: legibilidade
+  criterio: legibilidade
+  0: "Código confuso, nomes genéricos ou funções longas difíceis de acompanhar."
+  1: "Código legível na maior parte, mas com blocos extensos ou validação repetitiva entre módulos."
+  2: "Código claro, conciso e bem estruturado em auxiliares coesos com nomes expressivos."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Não diferencia erros de entrada e de contrato nem trata bordas como pausa cruzando meia-noite, NFC/NFD ou fronteira de 1440 min."
+  1: "Trata a maioria das regras clínicas, mas falha em bordas das junções (Decimal vs float, grafo assimétrico, desordem cronológica) ou na precedência dos 5 motivos."
+  2: "Valida entradas (ErroValidacaoPosologia) e junções (ErroContratoPosologia) com rigor, tratando NFC/casefold, dose inicial transferível, janela 24h, conflitos simétricos e imutabilidade."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Manipulação manual de datas por string, varredura O(N^2) de histórico ou aritmética em float com deriva."
+  1: "Uso razoável da stdlib, com pequenas oportunidades de melhoria em Decimal, deque ou tipagem."
+  2: "Uso idiomático de datetime, timedelta, deque, unicodedata.normalize('NFC'), Decimal com ROUND_HALF_UP e anotações de tipo."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Descumpre nomes de arquivos, assinaturas, contratos intermediários, motivos ou formato de saída/resumo."
+  1: "Cumpre o contrato principal, mas omite docstrings ou detalhes dos contratos intermediários e ordenação casefold."
+  2: "Segue exatamente todas as assinaturas, exceções e contratos do enunciado com documentação concisa e clara."

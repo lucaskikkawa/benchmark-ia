@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: 'Separação de responsabilidades entre placares, tabela, relatório e CLI.'
+  0: 'Lógica concentrada num módulo (ex.: tabela.py faz parsing de texto, cli.py recalcula pontos ou ordena).'
+  1: 'Etapas separadas, mas com vazamento (normalização repetida na tabela, relatório reordenando, CSV montado na CLI).'
+  2: 'placares só lê/normaliza/valida, tabela só acumula e ordena, relatório só formata o que recebe, CLI só orquestra e converte erros em código 2.'
+- id: erros_bordas
+  criterio: 'Regras que interagem e bordas.'
+  0: 'Ignora jogo repetido/adiado ou confronto direto.'
+  1: 'Fluxo principal certo, mas erra algum caso (ordem da última ocorrência, número da linha contando comentários, punição no confronto direto, zona de rebaixamento com poucos times, arquivo de saída criado no erro).'
+  2: 'Último placar vale (adiado remove o par), linha 1-based em ErroEntrada, punições normalizadas e somadas, confronto direto entre todos os empatados sem punições, aproveitamento ROUND_HALF_UP inclusive negativo, código 2 sem stdout nem arquivo.'
+- id: idiomatico
+  criterio: 'Python idiomático.'
+  0: 'Aproveitamento com float/round ou parsing por split frágil.'
+  1: 'Correto, mas verboso (índices mágicos em tuplas, blocos repetidos para mandante/visitante).'
+  2: 'Regex nomeada para o placar, Decimal.quantize, dict ordenado para a última ocorrência, sort com chave em tupla, argparse.'
+- id: manutenibilidade
+  criterio: 'Facilidade de evoluir regras.'
+  0: 'Critérios de desempate e pontuação espalhados e duplicados.'
+  1: 'Parcialmente centralizado.'
+  2: 'Pontuação (3/1/0), chave de desempate e colunas do CSV definidas uma vez; ErroEntrada propagada sem ser reembrulhada.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Assinaturas, chaves do relatório ou interface da CLI diferentes do enunciado.'
+  1: 'Contratos corretos, sem docstrings.'
+  2: 'Contratos exatos, só stdlib, docstrings curtas dizendo o formato intermediário (tuplas de jogos, dicts da tabela, aproveitamento em str).'

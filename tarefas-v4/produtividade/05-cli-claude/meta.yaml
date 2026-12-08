@@ -1,0 +1,18 @@
+tipo: 05-cli
+trilha: produtividade
+linguagem: python
+autor: claude
+revisor: gemini
+revisao: "checa arquivo não criado em leitura; +2 testes de borda (strip em emprestar/devolver; JSON escalar inválido); n_testes 11->13"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [modelo.py, repositorio.py, operacoes.py, acervo.py]
+inicial_deve_falhar: true
+n_testes: 30
+endurecimento_v4b: "núcleo: ISBN sem hífens só dígitos, usuário case-insensitive com limite de 3, comando remover (bloqueado se emprestado), listar --usuario, usuarios= nas estatísticas, ordem por título casefold; 13->22 testes"
+revisao_v4b: "sem mudanças"
+mini_projeto: "modelo.py (ISBN/usuário normalizados, ErroRegra/ErroArquivo) -> repositorio.py (JSON versionado validado, serialização canônica) -> operacoes.py (empréstimo, fila de reservas com repasse automático, listar) -> acervo.py (argparse, códigos 0/1/2, arquivo intacto no erro)"
+conversao_v4g: "arquivo único -> mini-projeto de 4 módulos com fila de reservas; 22->24 testes (13 de integração via CLI em subprocesso, 11 por camada com estados fixos)"
+revisao_v4g: "trocado 'is' por '==' em test_repositorio_validar_formato; explicitados stdout vazio em erro e posição de --arquivo no enunciado"
+endurecimento_v4h: "cancelar_reserva (CLI cancelar) e aplicar_lote tudo-ou-nada (linhas em sequência sobre o mesmo estado, comentários, nº exato de campos, rollback total) + CLI lote com arquivo intacto/não criado em falha; 24->30 testes (3 por etapa, 3 de integração)"

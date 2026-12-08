@@ -1,0 +1,26 @@
+itens:
+- id: separacao_camadas
+  criterio: separacao_camadas
+  0: "Etapas ignoram os contratos intermediários, consultam tabelas base indevidamente ou misturam responsabilidades entre arquivos."
+  1: "Separa parcialmente as camadas, mas duplica regras de normalização/flags ou quebra a idempotência em alguma etapa."
+  2: "Respeita estritamente as 4 camadas (base, métricas, evolução/coortes, relatório), consome apenas as fontes contratadas e garante idempotência com DROP/CREATE VIEW."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Falha em fan-out, aprovação por falta, retentativas, lacunas na média móvel, transferidos ou divisão por zero."
+  1: "Acerta casos gerais, mas falha em bordas como frequência pré-arredondamento, normalização de espaços, evasão precoce, último semestre ou prioridades de alerta."
+  2: "Trata corretamente normalização, fan-out, flags de aprovação/falta, elegibilidade ponderada pré-arredondamento, lacunas na média móvel e em sequencia_quedas, reincidência em vw_disciplinas_gargalo, evasão precoce, NULL/0.0 e prioridades de alerta."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Usa subconsultas correlacionadas O(N²) frágeis ou recursos incompatíveis com SQLite 3.46."
+  1: "Usa SQLite válido, mas com agregações ou janelas redundantes e oportunidades claras de simplificação."
+  2: "Uso idiomático e eficiente de CTEs, FILTER, ROW_NUMBER, DENSE_RANK, LAG com offset, frames ROWS BETWEEN e NULLIF/COALESCE em SQLite 3.46."
+- id: legibilidade
+  criterio: legibilidade
+  0: "SQL confuso, sem indentação consistente, com apelidos obscuros e expressões duplicadas."
+  1: "SQL legível na maior parte, mas com formatação irregular ou nomes intermediários pouco claros."
+  2: "Views e CTEs bem indentadas, nomes claros e consistentes com o domínio acadêmico e expressões fáceis de auditar."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Nomes de arquivos, views, colunas ou ordenação final divergem da especificação."
+  1: "Cumpre os 4 arquivos e maioria das views, mas diverge em ordem de colunas, desempates ou arredondamento."
+  2: "Cumpre exatamente os 4 arquivos, 7 views intermediárias, 21 colunas do relatório, arredondamentos, desempates multi-chave e ordenação final."

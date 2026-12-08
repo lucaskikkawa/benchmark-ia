@@ -1,0 +1,26 @@
+itens:
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Preserva as duas fronteiras preparadas e concilia o recorte, a busca indexada e os excluídos no mesmo conjunto base.
+- id: erros_bordas
+  criterio: "Cursor e plano de busca"
+  0: "Perde linhas ou faz varredura e ordenação."
+  1: "Os filtros funcionam com plano ou cursor incompleto."
+  2: "Mantém limites de data no índice e aplica todos os filtros antes do limite."
+- id: idiomatico
+  criterio: Busca indexada em SQLite
+  0: O plano faz varredura sem faixa.
+  1: O plano usa índice em parte dos predicados.
+  2: A busca indexada combina igualdade do centro e os dois limites de horário.
+- id: manutenibilidade
+  criterio: Ordem atendida pelo índice
+  0: Usa ordenação temporária para todo o resultado.
+  1: O índice cobre só a primeira coluna da ordem.
+  2: Emite na ordem horário e id sem etapa de ordenação temporária.
+- id: documentacao_instrucoes
+  criterio: Uso dos artefatos e dados
+  0: Muda os parâmetros, os dados ou o esquema de colunas.
+  1: Preserva dados com passos externos desnecessários.
+  2: Mantém o contrato e entrega busca e índices nos arquivos solicitados.

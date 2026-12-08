@@ -1,0 +1,26 @@
+itens:
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Cada etapa funciona isoladamente, com o contrato especificado até a saída final.
+- id: erros_bordas
+  criterio: "Receita líquida e classificação"
+  0: "Duplica itens ou mistura ajustes entre pedidos."
+  1: "Calcula a receita mas perde uma das condições."
+  2: "Agrega separadamente, aplica os dois pisos e classifica pela receita líquida sem duplicar pedidos."
+- id: idiomatico
+  criterio: Agregação e classificação SQL
+  0: Não resolve agregação ou empates.
+  1: Agrega corretamente com classificação incompleta.
+  2: Aplica agregação por mês e cliente e classificação densa por mês.
+- id: manutenibilidade
+  criterio: Ordenação determinística
+  0: Depende da ordem física.
+  1: Ordena sem um critério de desempate.
+  2: Ordena explicitamente por mês, posição e cliente.
+- id: documentacao_instrucoes
+  criterio: Esquema da saída
+  0: Retorna forma diferente do relatório.
+  1: Entrega parte das colunas pedidas.
+  2: Usa as seis colunas com nomes e ordem do contrato.

@@ -1,0 +1,17 @@
+tipo: 01-bug
+trilha: programacao
+linguagem: python
+autor: gemini
+revisor: codex
+revisao: "caso de passo ancorado ao expediente com limite em 24:00"
+endurecimento_v4b: "normalização casefold/espaços, urgência com dispensa simétrica de buffer, bloqueio vs consultas ativas, remarcação atômica, filtro de paciente em disponibilidade e precedência de exceções"
+endurecimento_v4c: "normalização Unicode NFC, datas sem fuso com bissextos e recorrência mensal atômica, idempotência com payload canônico, janela semiaberta, desempate multi-chave com urgência e indexação verificada em subprocesso"
+mini_projeto: "horarios.py (normalização/datas/intervalos/slots) -> consultas.py (bloqueios/conflitos/repositório indexado) -> agenda_clinica.py (orquestração/idempotência/recorrência/listagem)"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [horarios.py, consultas.py, agenda_clinica.py]
+inicial_deve_falhar: true
+n_testes: 22
+revisao_v4e: "Pendente de escopo — agenda e recorrência"
+revisao_v4g: "Enunciado sem assinaturas duplicadas do inicial, com folga no teste de indexação"

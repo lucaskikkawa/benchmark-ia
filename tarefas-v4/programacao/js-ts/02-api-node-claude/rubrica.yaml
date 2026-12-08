@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: 'Separação de responsabilidades entre os 4 módulos.'
+  0: 'Regras de negócio no servidor (validação, duplicados, limite de leitor) ou acervo.ts lendo/gravando arquivo.'
+  1: 'Módulos separados, mas com vazamento (servidor recalcula ETag/versão, consulta.ts muta a lista, acervo conhece HTTP).'
+  2: 'acervo.ts só regras e ErroAcervo; consulta.ts pura; armazem.ts só E/S; servidor.ts só traduz HTTP e persiste exportar() após sucesso.'
+- id: erros_bordas
+  criterio: 'Regras que interagem e bordas.'
+  0: 'Estado não sobrevive ao reinício ou erros alteram o acervo/arquivo.'
+  1: 'Fluxo principal certo, mas erra algum caso (proximoId derivado do maior id, ordem 404/412/400/409, limite de leitor sem ignorar maiúsculas, gravações concorrentes fora de ordem).'
+  2: 'Versões e ETag persistidas, proximoId persistido, salva antes de responder, fila de gravação, ano null no fim em -ano, X-Total-Count antes de paginar.'
+- id: idiomatico
+  criterio: 'TypeScript/Node idiomático.'
+  0: 'Callbacks aninhados sem tratamento de erro ou any em toda parte.'
+  1: 'Funciona, mas com async/await misturado a callbacks ou tipos frouxos.'
+  2: 'async/await com node:fs/promises, cadeia de promessas para serializar gravações, tipos exportados reaproveitados, só sintaxe apagável.'
+- id: manutenibilidade
+  criterio: 'Facilidade de evoluir.'
+  0: 'Roteamento por cadeia longa de ifs com regras duplicadas por rota.'
+  1: 'Parcialmente organizado; constantes (limite 2, campos editáveis, ordens) espalhadas.'
+  2: 'Tabela de ordenações, constantes nomeadas, um único ponto de tratamento de erro HTTP e de persistência.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Assinaturas, nomes de módulos ou formato do arquivo diferentes do enunciado; dependências npm.'
+  1: 'Contratos corretos, sem comentários.'
+  2: 'Contratos exatos, só node:*, comentário curto no topo de cada módulo dizendo sua responsabilidade.'

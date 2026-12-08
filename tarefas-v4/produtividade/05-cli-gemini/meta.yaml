@@ -1,0 +1,17 @@
+tipo: 05-cli
+trilha: produtividade
+linguagem: python
+autor: gemini
+revisor: codex
+revisao: "subprocesso em UTF-8 e testes de banco padrão e precisão dos saldos, com gravação atômica na referência"
+endurecimento_v4b: "normalização canônica de nomes, contagem un inteira e ROUND_HALF_UP, subcomando definir-minimo com filtro/ordenação por déficit, perda_pct com teto em un, --respeitar-minimo e precedência uso vs domínio"
+endurecimento_v4c: "normalização Unicode NFC, validade civil YYYY-MM-DD (bissexto/limites estritos) com --data-ref/--apenas-vencendo-em e ordenação multi-chave, verificar-prato com vencidos, importar-csv RFC4180 atômico com idempotência --lote-id e teste de escala em subprocesso"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [repositorio.py, estoque.py, relatorio.py, estoque_cli.py]
+inicial_deve_falhar: true
+n_testes: 22
+mini_projeto: "repositorio.py (normalização/JSON/CSV) -> estoque.py (movimentação/lotes/idempotência) -> relatorio.py (alertas/filtros/ordenação/saída) -> estoque_cli.py (CLI/exit codes)"
+revisao_v4e: "Pendente de escopo — revisão parcial"
+revisao_v4g: "Enunciado condensado e prazo da importação aplicado no subprocesso"

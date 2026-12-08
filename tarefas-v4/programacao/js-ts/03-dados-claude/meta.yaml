@@ -1,0 +1,18 @@
+tipo: 03-dados
+trilha: programacao
+linguagem: js-ts
+autor: claude
+revisor: gemini
+revisao: "removido caso '100.00' (sem base no enunciado); +1 teste de borda (empate no 3º lugar); n_testes 10->11"
+timeout_min: 5
+imagem: bench-v4-node
+comando_teste: node --test "testes_ocultos/**/*.test.ts"
+arquivos_solucao: [marcas.ts, leitura.ts, classificacao.ts, relatorio.ts]
+inicial_deve_falhar: true
+n_testes: 28
+endurecimento_v4b: "núcleo: provas de campo (salto*/arremesso*: maior vence, formato M.cc, ordem desc), vento > 2.0 ignora a marca, DQ exclui o atleta da prova, empate do mesmo atleta = primeiro registro, inválida lança mesmo se ignorável; 11->19 testes"
+revisao_v4b: "explicitado no enunciado que prefixos salto/arremesso comparam em minúsculas exatas"
+endurecimento_v4d: "clubes normalizados (trim, espaços, minúsculas) exibidos com a 1ª grafia do array, nova pontuacaoPorClube (8..1 por posição, empate reparte a soma, cada atleta arredondado meio-para-cima a 2 casas antes de somar, texto com 2 casas); 19->26 testes"
+mini_projeto: "marcas.ts (tempo/campo) -> leitura.ts (CSV, vento, ErroLeitura com linha) -> classificacao.ts (melhores, medalhas, pontuação) -> relatorio.ts (provas, recordes, executar 0/2)"
+conversao_v4g: "módulo único -> pipeline de 4 módulos; 26->28 testes (10 de integração via gerarRelatorio/executar; 18 por etapa com entradas fixas)"
+revisao_v4g: "corrigido bug no oráculo aleatório de classificacao.test.ts (formatarMarca indefinido + taxa de DQ que zerava todos os atletas); formatarMarca->formatarPara e vento omitido no enunciado"

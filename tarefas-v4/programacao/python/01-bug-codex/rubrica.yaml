@@ -1,0 +1,26 @@
+itens:
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Prepara capacidade e fixos agregados, depois devolve as cotas nas posições originais.
+- id: erros_bordas
+  criterio: "Saturação, mínimos e rateio"
+  0: "Perde centavos ou supera capacidades."
+  1: "Aplica limites sem redistribuir ou erra desempates."
+  2: "Reserva fixos antes de redistribuir e arredondar, mantendo capacidades, prioridades e soma exata."
+- id: idiomatico
+  criterio: Precisão do cálculo
+  0: Usa ponto flutuante para decidir sobras.
+  1: Usa inteiros apenas em parte do cálculo.
+  2: Calcula cotas, restos e prioridade com aritmética inteira.
+- id: manutenibilidade
+  criterio: Empates e ordem de saída
+  0: Perde a correspondência com a ordem de entrada.
+  1: Mantém a ordem sem desempate definido.
+  2: Desempata pelo índice e aplica a sobra preservando a ordem.
+- id: documentacao_instrucoes
+  criterio: Contrato de ratear_desconto
+  0: Muda a assinatura ou retorna formato incompatível.
+  1: Mantém a assinatura com efeitos colaterais.
+  2: Preserva assinatura, lista de inteiros e entrada.

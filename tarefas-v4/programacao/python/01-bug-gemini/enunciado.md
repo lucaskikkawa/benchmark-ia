@@ -1,0 +1,32 @@
+# 01 - Correção de Agendador de Consultas Médicas (3 Módulos)
+
+Corrija horarios.py, consultas.py e agenda_clinica.py mantendo as assinaturas, valores padrão e exportações do código inicial. Use a biblioteca padrão. As funções de horário normalizam dados para o repositório, que é usado pela fachada.
+
+### 1. `horarios.py`
+- **Horários**: `para_minutos` aceita apenas string `"HH:MM"` com 2 dígitos ASCII em cada parte entre `"00:00"` (`0`) e `"24:00"` (`1440`). `para_hhmm` exige inteiro sem bool em `0..1440`.
+- **Datas sem fuso**: `validar_data` aceita apenas `"YYYY-MM-DD"` com dígitos ASCII representando data válida do calendário gregoriano e retorna a própria string canônica.
+- **Normalização**: `normalizar_nome` exige `str` não vazia após `strip()`, calcula `exibicao = unicodedata.normalize("NFC", " ".join(valor.split()))` e retorna `(exibicao, exibicao.casefold())`. `normalizar_chave_idempotencia` retorna `None` se `None`, ou `unicodedata.normalize("NFC", chave.strip())` (sensível a maiúsculas/minúsculas) se `str` não vazia.
+- **Recorrência mensal**: `gerar_datas_mensais(data_inicial, repeticoes)` exige `repeticoes` inteiro sem bool `>= 1`, gera `repeticoes` meses consecutivos preservando o **dia-alvo original** com clamping para o último dia do mês quando necessário (ex.: `"2024-01-31"` com 4 repetições gera `"2024-01-31"`, `"2024-02-29"`, `"2024-03-31"`, `"2024-04-30"`), levantando `ValueError` se alguma data ultrapassar o ano `9999`.
+- **Intervalos e slots**: `intervalos_sobrepoem` exige inteiros (não `bool`) com `0 <= inicio < fim` e `buffer_min >= 0`, retornando `inicio_a < fim_b + buffer_min and inicio_b < fim_a + buffer_min` (semiabertos `[inicio, fim)` com buffer simétrico; adjacentes não sobrepõem quando `buffer_min == 0`). `gerar_slots` exige `0 <= inicio_exp < fim_exp <= 1440`, `duracao_min >= 1`, `passo_min >= 1`, retornando `[t for t in range(inicio_exp, fim_exp - duracao_min + 1, passo_min)]`.
+- Toda violação de tipo/formato/faixa em `horarios.py` levanta `ValueError` puro.
+
+### 2. `consultas.py`
+- **Contrato de junção (normalização exigida)**: o construtor exige `0 <= inicio_exp < fim_exp <= 1440` e `buffer_min >= 0` (`int`, não `bool`). Todo parâmetro `medico_key`/`paciente_key` **deve já vir normalizado** no formato `NFC + espaços colapsados + casefold` produzido por `horarios.normalizar_nome`; chaves não normalizadas, datas inválidas, intervalos inválidos (`inicio_min >= fim_min`), `urgencia` não `bool` ou campos faltantes/incompatíveis levantam `ValueError` **puro** (nunca `ConflitoAgendaError`).
+- **Formato intermediário em `criar_consulta(registro)`**: `dict` contendo `"data"`, `"medico"`, `"medico_key"`, `"paciente"`, `"paciente_key"`, `"inicio_min"` (`0..1440`), `"duracao_min"` (`>= 1`) e `"urgencia"` (`bool`), com `medico`/`paciente` já em NFC com espaços colapsados e compatíveis com `*_key`. Em sucesso, gera ID sequencial (`"C0001"`, `"C0002"`, ...) e retorna cópia defensiva com as 12 chaves `{"id", "data", "medico", "medico_key", "paciente", "paciente_key", "inicio", "fim", "inicio_min", "fim_min", "duracao_min", "urgencia"}`.
+- **Regras de conflito (sempre isoladas pela mesma `data`)**:
+  - `adicionar_bloqueio`: exige `0 <= inicio_min < fim_min <= 1440` (`ValueError`); se sobrepor consulta ativa do médico na mesma `data` (`buffer_min=0`), levanta `ConflitoAgendaError` sem gravar. Bloqueios adjacentes ou fora do expediente são permitidos.
+  - `tem_conflito_medico`: conflita com bloqueios do médico na mesma `data` sem buffer, e com consultas do mesmo médico na mesma `data` (ignorando `ignorar_id`) usando `buffer=0` se **ao menos uma** tiver `urgencia=True`, ou `buffer_min` simétrico se **ambas** tiverem `urgencia=False`.
+  - `tem_conflito_paciente`: conflita com qualquer consulta do mesmo paciente na mesma `data` (em qualquer médico, ignorando `ignorar_id`), sempre com `buffer=0`.
+  - `validar_agendamento`: exige `inicio_min >= inicio_exp` e `fim_min <= fim_exp` (sem buffer nas extremidades do expediente), sem conflito de médico e sem conflito de paciente; violações levantam `ConflitoAgendaError`.
+- **Mutações e indexação**: `remarcar_consulta` verifica primeiro a existência de `consulta_id` (`KeyError`), depois valida parâmetros (`ValueError` puro), depois conflitos ignorando `consulta_id` (`ConflitoAgendaError`), e atualiza **atomicamente** preservando `id`, `medico`, `paciente` e `urgencia` (atualizando índices se mudar de data). `cancelar_consulta` e `obter_consulta` levantam `KeyError` para ID inexistente; todos os retornos são cópias defensivas. Indexe consultas e bloqueios por `(data, medico_key)` e `(data, paciente_key)` para evitar varredura linear global.
+
+### 3. agenda_clinica.py
+
+Reexporte ConflitoAgendaError de consultas.py.
+- **Precedência estrita entre erros simultâneos**: (1) `KeyError` por `consulta_id` inexistente em `remarcar`/`cancelar` -> (2) `ValueError` **puro** por tipo/formato/calendário/faixa -> (3) `chave_idempotencia` (divergente levanta `ConflitoAgendaError`; idêntica retorna o resultado original sem revalidar conflitos) -> (4) `ConflitoAgendaError` de agenda.
+- **Idempotência**:
+  - `agendar`: payload canônico `("agendar", medico_key, paciente_key, data, inicio, duracao_min, urgencia)`. Reenvio idêntico retorna o mesmo `consulta_id` (mesmo após cancelamento/remarcação). Payload divergente ou chave usada por `agendar_recorrencia_mensal` levanta `ConflitoAgendaError`. Falhas nunca consomem a chave.
+  - `agendar_recorrencia_mensal`: payload `("recorrencia", medico_key, paciente_key, data_inicial, inicio, duracao_min, repeticoes, urgencia)`; reenvio idêntico retorna nova cópia da lista original de IDs. É **atômica**: valida todas as ocorrências antes de criar qualquer consulta; em erro, nada é criado e a chave não é consumida.
+- **Disponibilidade, filtro e projeção pública**:
+  - `horarios_disponiveis`: usa `gerar_slots`, filtra conflitos do médico (considerando `urgencia`) e do `paciente` (quando informado) na `data`, retornando `"HH:MM"` ordenados.
+  - `filtrar_e_ordenar_consultas` (usada por `listar_consultas`): exige `medico_key` já normalizado (quando não `None`) e datas válidas (`data_inicio > data_fim` levanta `ValueError`; `data_inicio == data_fim` retorna `[]`), filtra pela janela semiaberta `[data_inicio, data_fim)`, ordena por `(data, inicio_min, not urgencia, medico_key, paciente_key, id)` e retorna cópias públicas com exatamente as 8 chaves `{"id", "data", "medico", "paciente", "inicio", "fim", "duracao_min", "urgencia"}`.

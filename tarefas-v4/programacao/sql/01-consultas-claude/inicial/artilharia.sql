@@ -1,0 +1,1 @@
+-- Escreva aqui o ranking de artilheiros (ver enunciado).

@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: 'Separação entre marcas, leitura, classificação e relatório.'
+  0: 'Parsing de marcas duplicado na leitura e na classificação, ou relatório reimplementando regras.'
+  1: 'Módulos separados, com vazamento (leitura normalizando clubes, relatório decidindo tipo de prova por conta própria).'
+  2: 'marcas é a única fonte de conversão/tipo de prova; leitura só valida e converte erros em ErroLeitura; classificação só ordena/pontua; relatório só orquestra.'
+- id: erros_bordas
+  criterio: 'Regras que interagem e bordas.'
+  0: 'Ignora vento, DQ ou provas de campo.'
+  1: 'Fluxo principal certo, mas erra algum caso (empates pulando posição, arredondamento por atleta antes de somar, grafia da 1ª ocorrência do clube, recorde estritamente melhor, linha do erro).'
+  2: 'Todas as regras, inclusive validação da marca por tipo de prova na leitura e códigos de saída do executar.'
+- id: idiomatico
+  criterio: 'TypeScript idiomático.'
+  0: 'any espalhado ou float para pontos.'
+  1: 'Tipos razoáveis, mas verboso.'
+  2: 'Interfaces exportadas, regex com grupos, Map para agregação, pontos em centésimos inteiros, classe de erro com campo tipado.'
+- id: manutenibilidade
+  criterio: 'Facilidade de evoluir.'
+  0: 'Limites (vento 2.0, pontos 8..1) e formatos repetidos.'
+  1: 'Parcialmente centralizado.'
+  2: 'Constantes nomeadas, lerMarca/formatarPara reaproveitadas por todas as camadas.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Exports ou formatos diferentes do enunciado, ou dependências npm.'
+  1: 'Contratos corretos, sem comentários.'
+  2: 'Contratos exatos, só node:*, comentários curtos nas regras de empate e arredondamento.'

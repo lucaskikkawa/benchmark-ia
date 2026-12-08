@@ -1,0 +1,20 @@
+tipo: 02-bug
+trilha: programacao
+linguagem: csharp
+autor: gemini
+revisor: codex
+revisao: "bordas fracionárias da tendência e média móvel calculada antes de arredondar"
+endurecimento_v4b: "normalização UTC e Trim de nome, nível Emergencia com escalonamento por tendência caindo, EstimarHorasAteNivelCritico, PurgarAntesDe, filtro fechado no histórico e invariantes com seed"
+endurecimento_v4c: "normalização NFC e colapso de espaços em Nome, aritmética exata decimal sem overflow, bordas bissextas e purga idempotente, RegistrarLote atômico, prioridade explícita de validações, RankearPorRisco multi-chave e escala O(log N)"
+mini_projeto: "SerieLeituras.cs (NFC/UTC+SortedSet+lote atômico) -> MonitorReservatorio.cs (decimal+alertas+previsão) -> CentralMonitoramento.cs (lote bacia+ranking+relatório)"
+timeout_min: 5
+imagem: bench-v4-dotnet
+comando_teste: dotnet test testes_ocultos/Testes.csproj --nologo
+arquivos_solucao: [SerieLeituras.cs, MonitorReservatorio.cs, CentralMonitoramento.cs]
+inicial_deve_falhar: true
+n_testes: 37
+endurecimento_v4h: "remocao de dicas de bugs no inicial, ObterUltimasAte O(log N+k), PercentualEm/ClassificarAlertaEm/DetectarQuedasAbruptas em decimal e GerarRelatorioEm historico ponta a ponta com bugs plantados nas 3 camadas"
+revisao_v4e: "Escala em subprocesso e coleção por comportamento"
+revisao_v4f: "Contrato condensado e escala pelo lote da bacia até o relatório"
+revisao_v4g: "Cinco testes focados em série e previsão, contrato de retratos e folga no subprocesso"
+endurecimento_v4i: "AplicarAjusteAPartirDe atomico com carry-forward e shift de futuros, MediaPonderadaNoTempoPercentual em decimal degrau e TransferirVolume atomico com idempotencia pos-purga"

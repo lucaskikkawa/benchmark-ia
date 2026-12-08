@@ -1,0 +1,17 @@
+tipo: 10-ambigua
+trilha: produtividade
+linguagem: python
+autor: codex
+revisor: claude
+revisao: "sem mudanças (testes só do núcleo, ordem-agnósticos)"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: ["SUPOSICOES.md", "alocacao.py", "reposicao.py", "restricoes.py"]
+inicial_deve_falhar: true
+n_testes: 26
+endurecimento_v4b: "Saldo em trânsito, arredondamento por lote e menor teto efetivo por SKU"
+endurecimento_v4e: "Trânsito, múltiplos, tetos geral e local, espaço no estoque e lote mínimo de compra"
+mini_projeto: "restricoes.py deriva candidatos; alocacao.py concede orçamento; reposicao.py concilia e exporta; SUPOSICOES.md"
+revisao_v4g: "teste de pedido_csv deixou de exigir ordem das sugestões (em aberto pela regra 6); enunciado: chaves exatas de preparar/distribuir; n_testes 22"
+endurecimento_v4h: "Rodadas de compra com sobra reaproveitada e abatimento cumulativo de falta e teto"

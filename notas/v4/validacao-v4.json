@@ -1,0 +1,1149 @@
+{
+ "quando": "2026-12-07 04:49:12",
+ "raiz": "/workspace/bm-v4/tarefas-v4",
+ "filtros": [],
+ "ok": 60,
+ "err": 0,
+ "tarefas": [
+  {
+   "tarefa": "produtividade/01-funcao-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 27,
+    "total": 27,
+    "seg": 2.1,
+    "cauda": "...........................                                              [100%]\n27 passed in 1.43s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 27,
+    "seg": 2.0,
+    "cauda": "FAILED testes_ocultos/test_classificacao.py::test_csv_virgula_decimal_e_cabecalho\nFAILED testes_ocultos/test_classificacao.py::test_cli_json_completo_com_bom_comentarios_repetido_e_adiado\nFAILED testes_ocultos/test_classificacao.py::test_cli_ordem_dos_jogos_define_forma\nFAILED testes_ocultos/test_classificacao.py::test_cli_punicoes_normalizadas_somadas_mudam_lider\nFAILED testes_ocultos/test_classificacao.py::test_cli_tres_empatados_csv_e_rebaixamento\nFAILED testes_ocultos/test_classificacao.py::test_cli_saida_em_arquivo_stdout_vazio\nFAILED testes_ocultos/test_classificacao.py::test_cli_erro_de_linha_codigo_2_com_numero_e_sem_saida\nFAILED testes_ocultos/test_classificacao.py::test_cli_punicoes_invalidas_codigo_2[{nao e json]\nFAILED testes_ocultos/test_classificacao.py::test_cli_punicoes_invalidas_codigo_2[[1, 2]]\nFAILED testes_ocultos/test_classificacao.py::test_cli_punicoes_invalidas_codigo_2[{\"A\": -2}]\nFAILED testes_ocultos/test_classificacao.py::test_cli_punicoes_invalidas_codigo_2[{\"A\": true}]\nFAILED testes_ocultos/test_classificacao.py::test_cli_arquivo_inexistente_e_rebaixados_negativo\nFAILED testes_ocultos/test_classificacao.py::test_cli_so_comentarios_relatorio_vazio\nFAILED testes_ocultos/test_classificacao.py::test_executar_campeonato_de_seis_times\n27 failed in 1.36s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/01-funcao-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 22,
+    "total": 22,
+    "seg": 0.9,
+    "cauda": "......................                                                   [100%]\n22 passed in 0.23s"
+   },
+   "inicial": {
+    "rc": 2,
+    "passados": 0,
+    "total": null,
+    "seg": 0.7,
+    "cauda": "==================================== ERRORS ====================================\n______________ ERROR collecting testes_ocultos/test_posologia.py _______________\nImportError while importing test module '/work/testes_ocultos/test_posologia.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntestes_ocultos/test_posologia.py:11: in <module>\n    from avaliador import avaliar_candidatas\nE   ModuleNotFoundError: No module named 'avaliador'\n=========================== short test summary info ============================\nERROR testes_ocultos/test_posologia.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.11s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/02-bug-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 28,
+    "total": 28,
+    "seg": 2.3,
+    "cauda": "............................                                             [100%]\n28 passed in 1.62s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 7,
+    "total": 28,
+    "seg": 2.7,
+    "cauda": "FAILED testes_ocultos/test_multas.py::test_resumo_nao_modifica_totais_e_saldo_nao_conta_reincidencia\nFAILED testes_ocultos/test_multas.py::test_resumo_reincidencia_conta_so_devolucoes_com_multa_e_ignora_pendentes\nFAILED testes_ocultos/test_multas.py::test_resumo_repassa_feriados_e_carencia\nFAILED testes_ocultos/test_multas.py::test_relatorio_formatacao_e_dispensados\nFAILED testes_ocultos/test_multas.py::test_ler_saldos_normaliza_e_soma - Asse...\nFAILED testes_ocultos/test_multas.py::test_cli_fluxo_completo_com_feriados_e_bom\nFAILED testes_ocultos/test_multas.py::test_cli_reincidencia_com_teto_e_arredondamento\nFAILED testes_ocultos/test_multas.py::test_cli_data_com_dia_maior_que_doze - ...\nFAILED testes_ocultos/test_multas.py::test_cli_feriado_na_sexta_adia_para_segunda\nFAILED testes_ocultos/test_multas.py::test_cli_carencia_e_minimo_do_professor\nFAILED testes_ocultos/test_multas.py::test_cli_saldos_normalizados_juntam_com_o_csv\nFAILED testes_ocultos/test_multas.py::test_cli_teto_do_tipo_e_dispensados - A...\nFAILED testes_ocultos/test_multas.py::test_cli_valores_grandes_formatados - A...\nFAILED testes_ocultos/test_multas.py::test_cli_erro_de_linha_nos_feriados - a...\n21 failed, 7 passed in 1.98s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/02-bug-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 25,
+    "total": 25,
+    "seg": 1.7,
+    "cauda": ".........................                                                [100%]\n25 passed in 1.04s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 2,
+    "total": 25,
+    "seg": 1.7,
+    "cauda": "FAILED testes_ocultos/test_boletim.py::test_integracao_cli_subprocesso_erros_retornam_codigo_1\nFAILED testes_ocultos/test_boletim.py::test_integracao_propagacao_erro_metadados_e_codigo_duplicado_no_fechamento\nFAILED testes_ocultos/test_boletim.py::test_integracao_invariantes_oraculo_lote_turma_seed_fixa\nFAILED testes_ocultos/test_boletim.py::test_contrato_leitor_normalizacao_e_erros_csv\nFAILED testes_ocultos/test_boletim.py::test_contrato_boletim_recuperacao_peso_zero_e_recuperavel_false\nFAILED testes_ocultos/test_boletim.py::test_contrato_boletim_descarte_desempate_e_imutabilidade\nFAILED testes_ocultos/test_boletim.py::test_contrato_boletim_validacoes_entradas_e_bool_rejeitado\nFAILED testes_ocultos/test_boletim.py::test_contrato_boletim_penalidade_customizada_e_piso_zero\nFAILED testes_ocultos/test_boletim.py::test_contrato_boletim_frequencia_75_exata_e_arredondada\nFAILED testes_ocultos/test_boletim.py::test_contrato_leitor_descarta_linhas_sem_conteudo_e_apara_cabecalho\nFAILED testes_ocultos/test_boletim.py::test_contrato_leitor_preserva_primeira_grafia_e_padroniza_vazios\nFAILED testes_ocultos/test_boletim.py::test_contrato_boletim_igualdade_na_recuperacao_nao_substitui\nFAILED testes_ocultos/test_boletim.py::test_contrato_boletim_teto_nao_reduz_media_inicial\nFAILED testes_ocultos/test_boletim.py::test_contrato_fechamento_reune_resultados_prontos\n23 failed, 2 passed in 0.97s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/03-refatoracao-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 25,
+    "total": 25,
+    "seg": 52.9,
+    "cauda": ".........................                                                [100%]\n25 passed in 52.28s"
+   },
+   "inicial": {
+    "rc": 2,
+    "passados": 0,
+    "total": null,
+    "seg": 0.7,
+    "cauda": "==================================== ERRORS ====================================\n_______________ ERROR collecting testes_ocultos/test_bilhete.py ________________\nImportError while importing test module '/work/testes_ocultos/test_bilhete.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntestes_ocultos/test_bilhete.py:9: in <module>\n    import relatorio\nE   ModuleNotFoundError: No module named 'relatorio'\n=========================== short test summary info ============================\nERROR testes_ocultos/test_bilhete.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.09s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/03-refatoracao-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 20,
+    "total": 20,
+    "seg": 0.7,
+    "cauda": "....................                                                     [100%]\n20 passed in 0.05s"
+   },
+   "inicial": {
+    "rc": 2,
+    "passados": 0,
+    "total": null,
+    "seg": 0.7,
+    "cauda": "==================================== ERRORS ====================================\n________________ ERROR collecting testes_ocultos/test_oculto.py ________________\nImportError while importing test module '/work/testes_ocultos/test_oculto.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntestes_ocultos/test_oculto.py:139: in <module>\n    from lote_csv import ler_remessas, resumir_servicos\nE   ModuleNotFoundError: No module named 'lote_csv'\n=========================== short test summary info ============================\nERROR testes_ocultos/test_oculto.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.08s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/03-refatoracao-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 22,
+    "total": 22,
+    "seg": 1.0,
+    "cauda": "......................                                                   [100%]\n22 passed in 0.34s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 22,
+    "seg": 1.1,
+    "cauda": "FAILED testes_ocultos/test_comanda.py::test_integracao_imutabilidade_e_propagacao_erros_entre_camadas\nFAILED testes_ocultos/test_comanda.py::test_integracao_invariantes_lote_aleatorio_seed_fixa\nFAILED testes_ocultos/test_comanda.py::test_integracao_desempenho_comanda_grande_subprocesso\nFAILED testes_ocultos/test_comanda.py::test_etapa_normalizacao_texto_e_arredondamento_centavos\nFAILED testes_ocultos/test_comanda.py::test_etapa_preparar_itens_contrato_e_imutabilidade\nFAILED testes_ocultos/test_comanda.py::test_etapa_normalizar_cupom_contrato_e_conflito_categorias\nFAILED testes_ocultos/test_comanda.py::test_etapa_ratear_centavos_maiores_restos_e_desempates\nFAILED testes_ocultos/test_comanda.py::test_etapa_dividir_conta_igualitaria_ponderada_e_arredondamento\nFAILED testes_ocultos/test_comanda.py::test_etapa_rateio_validacoes_contrato\nFAILED testes_ocultos/test_comanda.py::test_etapa_aplicar_cupom_elegibilidade_limites_teto_e_rateio\nFAILED testes_ocultos/test_comanda.py::test_etapa_aplicar_cupom_desempate_rateio_e_half_even\nFAILED testes_ocultos/test_comanda.py::test_etapa_aplicar_cupom_rejeita_contrato_nao_normalizado\nFAILED testes_ocultos/test_comanda.py::test_etapa_calcular_encargos_isencao_couvert_e_taxa\nFAILED testes_ocultos/test_comanda.py::test_etapa_calcular_encargos_rejeita_rateio_invalido\n22 failed in 0.43s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/04-dados-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 29,
+    "total": 29,
+    "seg": 4.0,
+    "cauda": ".............................                                            [100%]\n29 passed in 3.32s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 29,
+    "seg": 2.6,
+    "cauda": "FAILED testes_ocultos/test_bilheteria.py::test_contrato_main_retorna_codigo\nFAILED testes_ocultos/test_bilheteria.py::test_cupons_normalizados - NotImple...\nFAILED testes_ocultos/test_bilheteria.py::test_cupons_invalidos - NotImplemen...\nFAILED testes_ocultos/test_bilheteria.py::test_vendas_cupom_depois_de_meia_e_quantidade\nFAILED testes_ocultos/test_bilheteria.py::test_vendas_cupom_sem_cupons_e_capacidade\nFAILED testes_ocultos/test_bilheteria.py::test_relatorio_por_setor_e_csv - No...\nFAILED testes_ocultos/test_bilheteria.py::test_cli_com_cupons - AssertionErro...\nFAILED testes_ocultos/test_bilheteria.py::test_cli_formato_csv_em_arquivo - A...\nFAILED testes_ocultos/test_bilheteria.py::test_cli_cupons_invalidos_ou_ausentes_falham\nFAILED testes_ocultos/test_bilheteria.py::test_vendas_cupom_uma_vez_por_evento_e_cancelamento_libera\nFAILED testes_ocultos/test_bilheteria.py::test_vendas_cupom_em_uso_e_invalida_antes_de_esgotar\nFAILED testes_ocultos/test_bilheteria.py::test_relatorio_por_cupom_ordem_e_desempate\nFAILED testes_ocultos/test_bilheteria.py::test_cli_cupom_unico_por_evento - a...\nFAILED testes_ocultos/test_bilheteria.py::test_pipeline_aleatorio_com_cupons\n29 failed in 1.98s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/04-dados-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 30,
+    "total": 30,
+    "seg": 0.9,
+    "cauda": "..............................                                           [100%]\n30 passed in 0.06s"
+   },
+   "inicial": {
+    "rc": 2,
+    "passados": 0,
+    "total": null,
+    "seg": 0.8,
+    "cauda": "==================================== ERRORS ====================================\n________________ ERROR collecting testes_ocultos/test_oculto.py ________________\nImportError while importing test module '/work/testes_ocultos/test_oculto.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntestes_ocultos/test_oculto.py:4: in <module>\n    from carteira import agrupar, fechar, fechar_lotes, resumir\nE   ModuleNotFoundError: No module named 'carteira'\n=========================== short test summary info ============================\nERROR testes_ocultos/test_oculto.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.10s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/04-dados-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 22,
+    "total": 22,
+    "seg": 1.7,
+    "cauda": "......................                                                   [100%]\n22 passed in 1.03s"
+   },
+   "inicial": {
+    "rc": 2,
+    "passados": 0,
+    "total": null,
+    "seg": 0.7,
+    "cauda": "==================================== ERRORS ====================================\n_____________ ERROR collecting testes_ocultos/test_clima_dados.py ______________\nImportError while importing test module '/work/testes_ocultos/test_clima_dados.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntestes_ocultos/test_clima_dados.py:14: in <module>\n    from analise import agregar_metricas, detectar_alertas\nE   ModuleNotFoundError: No module named 'analise'\n=========================== short test summary info ============================\nERROR testes_ocultos/test_clima_dados.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.10s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/05-cli-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 30,
+    "total": 30,
+    "seg": 8.8,
+    "cauda": "..............................                                           [100%]\n30 passed in 8.09s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 30,
+    "seg": 3.7,
+    "cauda": "FAILED testes_ocultos/test_acervo.py::test_cli_leitura_nao_cria_arquivo - Ass...\nFAILED testes_ocultos/test_acervo.py::test_cli_arquivo_padrao_no_diretorio_atual\nFAILED testes_ocultos/test_acervo.py::test_cli_le_arquivo_escrito_a_mao_com_fila\nFAILED testes_ocultos/test_acervo.py::test_cli_remover - AssertionError: (('a...\nFAILED testes_ocultos/test_acervo.py::test_cli_erro_de_uso_codigo_2[args0] - ...\nFAILED testes_ocultos/test_acervo.py::test_cli_erro_de_uso_codigo_2[args1] - ...\nFAILED testes_ocultos/test_acervo.py::test_cli_erro_de_uso_codigo_2[args2] - ...\nFAILED testes_ocultos/test_acervo.py::test_cli_erro_de_uso_codigo_2[args3] - ...\nFAILED testes_ocultos/test_acervo.py::test_operacoes_cancelar_reserva - NotIm...\nFAILED testes_ocultos/test_acervo.py::test_operacoes_aplicar_lote_em_sequencia\nFAILED testes_ocultos/test_acervo.py::test_operacoes_aplicar_lote_tudo_ou_nada\nFAILED testes_ocultos/test_acervo.py::test_cli_lote_aplica_grava_e_cancelar\nFAILED testes_ocultos/test_acervo.py::test_cli_lote_com_falha_codigo_1_arquivo_intacto\nFAILED testes_ocultos/test_acervo.py::test_cli_lote_repasse_com_limite_dentro_do_lote\n30 failed in 2.95s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/05-cli-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 20,
+    "total": 20,
+    "seg": 3.8,
+    "cauda": "....................                                                     [100%]\n20 passed in 3.21s"
+   },
+   "inicial": {
+    "rc": 2,
+    "passados": 0,
+    "total": null,
+    "seg": 0.7,
+    "cauda": "==================================== ERRORS ====================================\n________________ ERROR collecting testes_ocultos/test_oculto.py ________________\nImportError while importing test module '/work/testes_ocultos/test_oculto.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntestes_ocultos/test_oculto.py:7: in <module>\n    from compras import planejar\nE   ModuleNotFoundError: No module named 'compras'\n=========================== short test summary info ============================\nERROR testes_ocultos/test_oculto.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.07s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/05-cli-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 22,
+    "total": 22,
+    "seg": 16.9,
+    "cauda": "......................                                                   [100%]\n22 passed in 16.20s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 22,
+    "seg": 1.0,
+    "cauda": "FAILED testes_ocultos/test_estoque_cli.py::test_etapa_relatorio_filtros_intersecao_e_ordenacao_multichave\nFAILED testes_ocultos/test_estoque_cli.py::test_etapa_relatorio_arredondamento_half_up_e_formatacao\nFAILED testes_ocultos/test_estoque_cli.py::test_etapa_cli_parser_e_resolucao_db\nFAILED testes_ocultos/test_estoque_cli.py::test_integracao_entrada_conversao_unidades_e_nfc\nFAILED testes_ocultos/test_estoque_cli.py::test_integracao_db_padrao_e_precedencia_env_flag\nFAILED testes_ocultos/test_estoque_cli.py::test_integracao_precisao_decimal_e_half_up_ponta_a_ponta\nFAILED testes_ocultos/test_estoque_cli.py::test_integracao_definir_minimo_e_desativacao_alerta\nFAILED testes_ocultos/test_estoque_cli.py::test_integracao_validade_bissexto_e_menor_validade_cli\nFAILED testes_ocultos/test_estoque_cli.py::test_integracao_relatorio_filtros_multichave_e_resumo_cli\nFAILED testes_ocultos/test_estoque_cli.py::test_integracao_erros_dominio_exit_1_sem_alterar_db\nFAILED testes_ocultos/test_estoque_cli.py::test_integracao_importar_csv_bom_rfc4180_e_idempotencia_lote\nFAILED testes_ocultos/test_estoque_cli.py::test_integracao_importar_csv_atomicidade_e_precedencia_2_sobre_1\nFAILED testes_ocultos/test_estoque_cli.py::test_integracao_erros_uso_exit_2_completos\nFAILED testes_ocultos/test_estoque_cli.py::test_integracao_escala_csv_e_invariantes_seed_fixa\n22 failed in 0.36s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/06-multiarquivo-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 22,
+    "total": 22,
+    "seg": 2.9,
+    "cauda": "......................                                                   [100%]\n22 passed in 2.27s"
+   },
+   "inicial": {
+    "rc": 2,
+    "passados": 0,
+    "total": null,
+    "seg": 0.8,
+    "cauda": "ImportError while importing test module '/work/testes_ocultos/test_corrida.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntestes_ocultos/test_corrida.py:9: in <module>\n    from corrida import importacao\ncorrida/__init__.py:3: in <module>\n    from .importacao import ErroImportacao, aplicar_eventos, ler_inscricoes\nE   ModuleNotFoundError: No module named 'corrida.importacao'\n=========================== short test summary info ============================\nERROR testes_ocultos/test_corrida.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.09s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/06-multiarquivo-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 31,
+    "total": 31,
+    "seg": 0.7,
+    "cauda": "...............................                                          [100%]\n31 passed in 0.05s"
+   },
+   "inicial": {
+    "rc": 2,
+    "passados": 0,
+    "total": null,
+    "seg": 0.7,
+    "cauda": "==================================== ERRORS ====================================\n________________ ERROR collecting testes_ocultos/test_oculto.py ________________\nImportError while importing test module '/work/testes_ocultos/test_oculto.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntestes_ocultos/test_oculto.py:3: in <module>\n    from estoque.lotes import indexar, saldos\nE   ImportError: cannot import name 'saldos' from 'estoque.lotes' (/work/estoque/lotes.py)\n=========================== short test summary info ============================\nERROR testes_ocultos/test_oculto.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.09s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/07-performance-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 18,
+    "total": 18,
+    "seg": 7.5,
+    "cauda": "..................                                                       [100%]\n18 passed in 6.87s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 12,
+    "total": 18,
+    "seg": 182.1,
+    "cauda": "            p = subprocess.run([sys.executable, \"-c\", codigo, str(RAIZ), str(tmp_path / \"log.csv\"),\n                                str(tmp_path / \"dias.txt\")], capture_output=True, text=True, timeout=30)\n        except subprocess.TimeoutExpired:\n>           pytest.fail(\"timeout (muito lento)\")\nE           Failed: timeout (muito lento)\n\ntestes_ocultos/test_painel.py:347: Failed\n=========================== short test summary info ============================\nFAILED testes_ocultos/test_painel.py::test_desempenho_registros - Failed: tim...\nFAILED testes_ocultos/test_painel.py::test_desempenho_ativos_por_dia - Failed...\nFAILED testes_ocultos/test_painel.py::test_desempenho_pico_e_dias_acima - Fai...\nFAILED testes_ocultos/test_painel.py::test_desempenho_ranking - Failed: timeo...\nFAILED testes_ocultos/test_painel.py::test_desempenho_painel_integrado - Fail...\nFAILED testes_ocultos/test_painel.py::test_desempenho_cli_ponta_a_ponta - Fai...\n6 failed, 12 passed in 181.37s (0:03:01)"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/07-performance-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 24,
+    "total": 24,
+    "seg": 1.5,
+    "cauda": "........................                                                 [100%]\n24 passed in 0.84s"
+   },
+   "inicial": {
+    "rc": 2,
+    "passados": 0,
+    "total": null,
+    "seg": 0.8,
+    "cauda": "==================================== ERRORS ====================================\n________________ ERROR collecting testes_ocultos/test_oculto.py ________________\nImportError while importing test module '/work/testes_ocultos/test_oculto.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntestes_ocultos/test_oculto.py:7: in <module>\n    from movimentos import contar_janelas, contar_por_canal\nE   ImportError: cannot import name 'contar_por_canal' from 'movimentos' (/work/movimentos.py)\n=========================== short test summary info ============================\nERROR testes_ocultos/test_oculto.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.09s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/08-testes-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 24,
+    "total": 24,
+    "seg": 13.7,
+    "cauda": "........................                                                 [100%]\n24 passed in 13.04s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 24,
+    "seg": 0.9,
+    "cauda": "FAILED testes_ocultos/test_mutacao.py::test_mutante_morto[m10__pedidos__itens_aceita_sinal]\nFAILED testes_ocultos/test_mutacao.py::test_mutante_morto[m11__assentos__centro_desempate_maior_indice]\nFAILED testes_ocultos/test_mutacao.py::test_mutante_morto[m12__assentos__bloco_ignora_fim_da_fila]\nFAILED testes_ocultos/test_mutacao.py::test_mutante_morto[m13__assentos__ocupar_sobre_ocupado]\nFAILED testes_ocultos/test_mutacao.py::test_mutante_morto[m14__assentos__ocupar_fora_da_fila]\nFAILED testes_ocultos/test_mutacao.py::test_mutante_morto[m15__bilheteria__cortesia_nao_ocupa_assento]\nFAILED testes_ocultos/test_mutacao.py::test_mutante_morto[m16__bilheteria__ignora_preferencia]\nFAILED testes_ocultos/test_mutacao.py::test_mutante_morto[m17__bilheteria__assento_base_zero]\nFAILED testes_ocultos/test_mutacao.py::test_mutante_morto[m18__bilheteria__so_tenta_primeira_fila]\nFAILED testes_ocultos/test_mutacao.py::test_mutante_morto[m19__bilheteria__modifica_mapa_recebido]\nFAILED testes_ocultos/test_mutacao.py::test_mutante_morto[m20__bilheteria__cupom_nao_repassado]\nFAILED testes_ocultos/test_mutacao.py::test_mutante_morto[m21__bilheteria__receita_conta_esgotado]\nFAILED testes_ocultos/test_mutacao.py::test_mutante_morto[m22__bilheteria__pedido_vazio_esgotado]\nFAILED testes_ocultos/test_mutacao.py::test_mutante_morto[m23__bilheteria__mapa_validado_tarde]\n24 failed in 0.08s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/08-testes-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 18,
+    "total": 18,
+    "seg": 10.1,
+    "cauda": "..................                                                       [100%]\n18 passed in 9.43s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 18,
+    "seg": 0.8,
+    "cauda": "FAILED testes_ocultos/test_oculto.py::test_etapa_credito_multiplo_ignorado - ...\nFAILED testes_ocultos/test_oculto.py::test_etapa_distribuicao_inverte_padrao\nFAILED testes_ocultos/test_oculto.py::test_etapa_distribuicao_omite_sobra - a...\nFAILED testes_ocultos/test_oculto.py::test_etapa_distribuicao_carencia_no_final\nFAILED testes_ocultos/test_oculto.py::test_etapa_distribuicao_numero_zero - a...\nFAILED testes_ocultos/test_oculto.py::test_integracao_parcelas_omite_entrada\nFAILED testes_ocultos/test_oculto.py::test_integracao_parcelas_omite_multiplo_saida\nFAILED testes_ocultos/test_oculto.py::test_integracao_parcelas_valida_teto_em_unidades\nFAILED testes_ocultos/test_oculto.py::test_integracao_parcelas_teto_estrito\nFAILED testes_ocultos/test_oculto.py::test_integracao_parcelas_omite_carencia\nFAILED testes_ocultos/test_oculto.py::test_integracao_parcelas_omite_direcao\nFAILED testes_ocultos/test_oculto.py::test_integracao_parcelas_omite_zeros - ...\nFAILED testes_ocultos/test_oculto.py::test_integracao_parcelas_perde_precisao\nFAILED testes_ocultos/test_oculto.py::test_integracao_parcelas_teto_negativo\n18 failed in 0.08s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/08-testes-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 23,
+    "total": 23,
+    "seg": 12.8,
+    "cauda": ".......................                                                  [100%]\n23 passed in 12.05s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 23,
+    "seg": 0.8,
+    "cauda": "FAILED testes_ocultos/test_mutacao.py::test_suite_mata_mutante[m09_etapa_classificador_idade_75_exclusivo.py]\nFAILED testes_ocultos/test_mutacao.py::test_suite_mata_mutante[m10_etapa_fila_espera_limite_igual.py]\nFAILED testes_ocultos/test_mutacao.py::test_suite_mata_mutante[m11_etapa_fila_desempate_id_case_sensitive.py]\nFAILED testes_ocultos/test_mutacao.py::test_suite_mata_mutante[m12_juncao_validacao_fc_float_em_vez_de_decimal.py]\nFAILED testes_ocultos/test_mutacao.py::test_suite_mata_mutante[m13_juncao_validacao_muta_entrada.py]\nFAILED testes_ocultos/test_mutacao.py::test_suite_mata_mutante[m14_juncao_classificador_choque_gatilho_arredondado.py]\nFAILED testes_ocultos/test_mutacao.py::test_suite_mata_mutante[m15_juncao_classificador_converte_erro_validacao.py]\nFAILED testes_ocultos/test_mutacao.py::test_suite_mata_mutante[m16_juncao_classificador_vaza_choque_exato_publico.py]\nFAILED testes_ocultos/test_mutacao.py::test_suite_mata_mutante[m17_juncao_classificador_nao_valida_contrato_decimal.py]\nFAILED testes_ocultos/test_mutacao.py::test_suite_mata_mutante[m18_juncao_fila_desempate_choque_arredondado.py]\nFAILED testes_ocultos/test_mutacao.py::test_suite_mata_mutante[m19_juncao_fila_espera_usa_tempo_base_pre_modificador.py]\nFAILED testes_ocultos/test_mutacao.py::test_suite_mata_mutante[m20_juncao_fila_id_duplicado_sem_nfc_casefold.py]\nFAILED testes_ocultos/test_mutacao.py::test_suite_mata_mutante[m21_juncao_fila_converte_erro_clinico_em_erro_fila.py]\nFAILED testes_ocultos/test_mutacao.py::test_suite_mata_mutante[m22_juncao_fila_nao_converte_erro_id_em_erro_fila.py]\n23 failed in 0.11s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/09-api-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 31,
+    "total": 31,
+    "seg": 0.8,
+    "cauda": "...............................                                          [100%]\n31 passed in 0.09s"
+   },
+   "inicial": {
+    "rc": 2,
+    "passados": 0,
+    "total": null,
+    "seg": 0.8,
+    "cauda": "==================================== ERRORS ====================================\n________________ ERROR collecting testes_ocultos/test_oculto.py ________________\nImportError while importing test module '/work/testes_ocultos/test_oculto.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntestes_ocultos/test_oculto.py:8: in <module>\n    from catalogo import criar_app\nE   ModuleNotFoundError: No module named 'catalogo'\n=========================== short test summary info ============================\nERROR testes_ocultos/test_oculto.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.10s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/09-api-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 22,
+    "total": 22,
+    "seg": 1.0,
+    "cauda": "......................                                                   [100%]\n22 passed in 0.33s"
+   },
+   "inicial": {
+    "rc": 2,
+    "passados": 0,
+    "total": null,
+    "seg": 0.8,
+    "cauda": "==================================== ERRORS ====================================\n___________ ERROR collecting testes_ocultos/test_coletor_sensores.py ___________\nImportError while importing test module '/work/testes_ocultos/test_coletor_sensores.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntestes_ocultos/test_coletor_sensores.py:10: in <module>\n    from cliente_http import ClienteHttp, ContextoAuth, ErroApi\nE   ModuleNotFoundError: No module named 'cliente_http'\n=========================== short test summary info ============================\nERROR testes_ocultos/test_coletor_sensores.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.11s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/10-ambigua-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 26,
+    "total": 26,
+    "seg": 0.8,
+    "cauda": "..........................                                               [100%]\n26 passed in 0.05s"
+   },
+   "inicial": {
+    "rc": 2,
+    "passados": 0,
+    "total": null,
+    "seg": 0.8,
+    "cauda": "==================================== ERRORS ====================================\n________________ ERROR collecting testes_ocultos/test_oculto.py ________________\nImportError while importing test module '/work/testes_ocultos/test_oculto.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntestes_ocultos/test_oculto.py:6: in <module>\n    from reposicao import planejar, planejar_rodadas, sugerir\nE   ModuleNotFoundError: No module named 'reposicao'\n=========================== short test summary info ============================\nERROR testes_ocultos/test_oculto.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.09s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "produtividade/10-ambigua-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 22,
+    "total": 22,
+    "seg": 0.9,
+    "cauda": "......................                                                   [100%]\n22 passed in 0.21s"
+   },
+   "inicial": {
+    "rc": 2,
+    "passados": 0,
+    "total": null,
+    "seg": 0.8,
+    "cauda": "==================================== ERRORS ====================================\n______________ ERROR collecting testes_ocultos/test_planejador.py ______________\nImportError while importing test module '/work/testes_ocultos/test_planejador.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntestes_ocultos/test_planejador.py:10: in <module>\n    from validacao import validar_entrada\nE   ModuleNotFoundError: No module named 'validacao'\n=========================== short test summary info ============================\nERROR testes_ocultos/test_planejador.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.12s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/csharp/01-servico-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 25,
+    "total": 25,
+    "seg": 10.3,
+    "cauda": "Determining projects to restore...\n  Restored /work/Solucao.csproj (in 70 ms).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Restored /work/testes_ocultos/Testes.csproj (in 5.71 sec).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Solucao -> /work/bin/Debug/net10.0/Solucao.dll\n  Testes -> /work/testes_ocultos/bin/Debug/net10.0/Testes.dll\nTest run for /work/testes_ocultos/bin/Debug/net10.0/Testes.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    25, Skipped:     0, Total:    25, Duration: 248 ms - Testes.dll (net10.0)\nAn issue was encountered verifying workloads. For more information, run \"dotnet workload update\"."
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": null,
+    "total": null,
+    "seg": 8.6,
+    "cauda": "Determining projects to restore...\n  Restored /work/Solucao.csproj (in 67 ms).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Restored /work/testes_ocultos/Testes.csproj (in 5.82 sec).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Solucao -> /work/bin/Debug/net10.0/Solucao.dll\n/work/testes_ocultos/MiniProjetoTestes.cs(3,7): error CS0246: The type or namespace name 'Solucao' could not be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/SalaTeatroTestes.cs(1,7): error CS0246: The type or namespace name 'Solucao' could not be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/MiniProjetoTestes.cs(26,43): error CS0246: The type or namespace name 'SalaTeatro' could not be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/SalaTeatroTestes.cs(107,30): error CS0246: The type or namespace name 'SalaTeatro' could not be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\nAn issue was encountered verifying workloads. For more information, run \"dotnet workload update\"."
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/csharp/01-servico-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 30,
+    "total": 30,
+    "seg": 10.0,
+    "cauda": "Determining projects to restore...\n  Restored /work/Solucao.csproj (in 66 ms).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Restored /work/testes_ocultos/Testes.csproj (in 5.63 sec).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Solucao -> /work/bin/Debug/net10.0/Solucao.dll\n  Testes -> /work/testes_ocultos/bin/Debug/net10.0/Testes.dll\nTest run for /work/testes_ocultos/bin/Debug/net10.0/Testes.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    30, Skipped:     0, Total:    30, Duration: 83 ms - Testes.dll (net10.0)\nAn issue was encountered verifying workloads. For more information, run \"dotnet workload update\"."
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": null,
+    "total": null,
+    "seg": 8.7,
+    "cauda": "/work/testes_ocultos/AuditoriaTestes.cs(102,27): error CS1061: 'ServicoDeReservas' does not contain a definition for 'Revisao' and no accessible extension method 'Revisao' accepting a first argument of type 'ServicoDeReservas' could be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/AuditoriaTestes.cs(104,27): error CS1061: 'ServicoDeReservas' does not contain a definition for 'Revisao' and no accessible extension method 'Revisao' accepting a first argument of type 'ServicoDeReservas' could be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/AuditoriaTestes.cs(105,38): error CS1061: 'ServicoDeReservas' does not contain a definition for 'ExecutarLoteComChave' and no accessible extension method 'ExecutarLoteComChave' accepting a first argument of type 'ServicoDeReservas' could be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/AuditoriaTestes.cs(106,23): error CS0246: The type or namespace name 'RevisaoDivergenteException' could not be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/AuditoriaTestes.cs(106,57): error CS1061: 'ServicoDeReservas' does not contain a definition for 'ExecutarLoteComChave' and no accessible extension method 'ExecutarLoteComChave' accepting a first argument of type 'ServicoDeReservas' could be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/AuditoriaTestes.cs(107,27): error CS1061: 'ServicoDeReservas' does not contain a definition for 'Revisao' and no accessible extension method 'Revisao' accepting a first argument of type 'ServicoDeReservas' could be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/AuditoriaTestes.cs(117,26): error CS1061: 'ServicoDeReservas' does not contain a definition for 'ExecutarLoteComChave' and no accessible extension method 'ExecutarLoteComChave' accepting a first argument of type 'ServicoDeReservas' could be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/AuditoriaTestes.cs(119,23): error CS1061: 'ServicoDeReservas' does not contain a definition for 'ExecutarLoteComChave' and no accessible extension method 'ExecutarLoteComChave' accepting a first argument of type 'ServicoDeReservas' could be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/AuditoriaTestes.cs(120,27): error CS1061: 'ServicoDeReservas' does not contain a definition for 'Revisao' and no accessible extension method 'Revisao' accepting a first argument of type 'ServicoDeReservas' could be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/AuditoriaTestes.cs(121,23): error CS1061: 'ServicoDeReservas' does not contain a definition for 'ExecutarLoteComChave' and no accessible extension method 'ExecutarLoteComChave' accepting a first argument of type 'ServicoDeReservas' could be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/AuditoriaTestes.cs(122,27): error CS1061: 'ServicoDeReservas' does not contain a definition for 'Revisao' and no accessible extension method 'Revisao' accepting a first argument of type 'ServicoDeReservas' could be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/AuditoriaTestes.cs(130,23): error CS1061: 'ServicoDeReservas' does not contain a definition for 'ExecutarLoteComChave' and no accessible extension method 'ExecutarLoteComChave' accepting a first argument of type 'ServicoDeReservas' could be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/AuditoriaTestes.cs(132,56): error CS1061: 'ServicoDeReservas' does not contain a definition for 'ExecutarLoteComChave' and no accessible extension method 'ExecutarLoteComChave' accepting a first argument of type 'ServicoDeReservas' could be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/AuditoriaTestes.cs(134,27): error CS1061: 'ServicoDeReservas' does not contain a definition for 'Revisao' and no accessible extension method 'Revisao' accepting a first argument of type 'ServicoDeReservas' could be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\nAn issue was encountered verifying workloads. For more information, run \"dotnet workload update\"."
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/csharp/01-servico-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 28,
+    "total": 28,
+    "seg": 9.9,
+    "cauda": "Determining projects to restore...\n  Restored /work/Solucao.csproj (in 64 ms).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Restored /work/testes_ocultos/Testes.csproj (in 5.81 sec).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Solucao -> /work/bin/Debug/net10.0/Solucao.dll\n  Testes -> /work/testes_ocultos/bin/Debug/net10.0/Testes.dll\nTest run for /work/testes_ocultos/bin/Debug/net10.0/Testes.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    28, Skipped:     0, Total:    28, Duration: 123 ms - Testes.dll (net10.0)\nAn issue was encountered verifying workloads. For more information, run \"dotnet workload update\"."
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": null,
+    "total": null,
+    "seg": 8.2,
+    "cauda": "Determining projects to restore...\n  Restored /work/Solucao.csproj (in 61 ms).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Restored /work/testes_ocultos/Testes.csproj (in 5.67 sec).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Solucao -> /work/bin/Debug/net10.0/Solucao.dll\n/work/testes_ocultos/ReservaServicoTestes.cs(1,7): error CS0246: The type or namespace name 'Solucao' could not be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\nAn issue was encountered verifying workloads. For more information, run \"dotnet workload update\"."
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/csharp/02-bug-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 22,
+    "total": 22,
+    "seg": 9.4,
+    "cauda": "Determining projects to restore...\n  Restored /work/Solucao.csproj (in 60 ms).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Restored /work/testes_ocultos/Testes.csproj (in 5.67 sec).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Solucao -> /work/bin/Debug/net10.0/Solucao.dll\n  Testes -> /work/testes_ocultos/bin/Debug/net10.0/Testes.dll\nTest run for /work/testes_ocultos/bin/Debug/net10.0/Testes.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    22, Skipped:     0, Total:    22, Duration: 150 ms - Testes.dll (net10.0)\nAn issue was encountered verifying workloads. For more information, run \"dotnet workload update\"."
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 4,
+    "total": 22,
+    "seg": 9.7,
+    "cauda": "[xUnit.net 00:00:00.20]     Testes.MiniProjetoTestes.TarifarioMadrugadaSoAteAs5 [FAIL]\n[xUnit.net 00:00:00.21]     Testes.MiniProjetoTestes.CentralEstudanteQuatroDescontosPorDiaComPassagensGratis [FAIL]\n[xUnit.net 00:00:00.21]     Testes.MiniProjetoTestes.CentralTraduzErrosDaPassagem [FAIL]\n[xUnit.net 00:00:00.21]     Testes.MiniProjetoTestes.CentralNormalizaNumeroEImpedeDuplicado [FAIL]\n[xUnit.net 00:00:00.21]     Testes.MiniProjetoTestes.CentralRecargaNoLimiteEExtratoIndependente [FAIL]\n[xUnit.net 00:00:00.24]     Testes.MiniProjetoTestes.CentralTotalPorTipoComMadrugadaEstudanteEIntegracao [FAIL]\n[xUnit.net 00:00:00.24]     Testes.MiniProjetoTestes.CentralEstornoVoltaEstadoEFaturamento [FAIL]\n[xUnit.net 00:00:00.25]     Testes.CartaoTransporteTestes.ExtratoEhCopia [FAIL]\n[xUnit.net 00:00:00.25]     Testes.CartaoTransporteTestes.EstudanteArredondaMeioCentavoParaCima [FAIL]\n[xUnit.net 00:00:00.30]     Testes.CartaoTransporteTestes.SequenciaAleatoriaComMadrugadaECatraca [FAIL]\n[xUnit.net 00:00:00.30]     Testes.CartaoTransporteTestes.MesmoModalNaoIntegra [FAIL]\n[xUnit.net 00:00:00.30]     Testes.CartaoTransporteTestes.MadrugadaEstudanteAplicaMetadeDepois [FAIL]\n[xUnit.net 00:00:00.30]     Testes.CartaoTransporteTestes.RecargaRespeitaSaldoMaximoResultante [FAIL]\n[xUnit.net 00:00:00.30]     Testes.CartaoTransporteTestes.EstornoDevolveDescontoDoDiaAoEstudante [FAIL]\n[xUnit.net 00:00:00.30]     Testes.CartaoTransporteTestes.EstornoDeIntegracaoDevolveAIntegracao [FAIL]"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/csharp/02-bug-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 20,
+    "total": 20,
+    "seg": 9.2,
+    "cauda": "Determining projects to restore...\n  Restored /work/Solucao.csproj (in 63 ms).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Restored /work/testes_ocultos/Testes.csproj (in 5.54 sec).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Solucao -> /work/bin/Debug/net10.0/Solucao.dll\n  Testes -> /work/testes_ocultos/bin/Debug/net10.0/Testes.dll\nTest run for /work/testes_ocultos/bin/Debug/net10.0/Testes.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    20, Skipped:     0, Total:    20, Duration: 76 ms - Testes.dll (net10.0)\nAn issue was encountered verifying workloads. For more information, run \"dotnet workload update\"."
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 8,
+    "total": 20,
+    "seg": 9.6,
+    "cauda": "\nFailed!  - Failed:    12, Passed:     8, Skipped:     0, Total:    20, Duration: 95 ms - Testes.dll (net10.0)\nAn issue was encountered verifying workloads. For more information, run \"dotnet workload update\".\n[xUnit.net 00:00:00.14]     Testes.RoteiroTestes.IntegraExcecaoEContinuidadePermitemUmaUnicaSolicitacao [FAIL]\n[xUnit.net 00:00:00.17]     Testes.RoteiroTestes.BloqueioDescartaTambemAExcecaoDeHoje [FAIL]\n[xUnit.net 00:00:00.17]     Testes.RoteiroTestes.IntegraBloqueioDaOrigemCancelaAReservaNaMadrugada [FAIL]\n[xUnit.net 00:00:00.18]     Testes.RoteiroTestes.UniaoJuntaContiguidadeOrdenaEAchataDuplicatas [FAIL]\n[xUnit.net 00:00:00.18]     Testes.RoteiroTestes.IntegraFechoAteMeiaNoiteEAgendaMadrugada [FAIL]\n[xUnit.net 00:00:00.18]     Testes.RoteiroTestes.DistribuiSobreDadosProntosEConservaOrdem [FAIL]\n[xUnit.net 00:00:00.21]     Testes.RoteiroTestes.JanelaVaziaNaPropriaData [FAIL]\n[xUnit.net 00:00:00.21]     Testes.RoteiroTestes.PrimeiroLivreRespeitaLimiteETestaSomenteTrechosProntos [FAIL]\n[xUnit.net 00:00:00.21]     Testes.RoteiroTestes.ResolveTrechosComExcecaoContiguaAMadrugada [FAIL]\n[xUnit.net 00:00:00.21]     Testes.AgendaColetaTestes.IntegraBloqueioDeOntemVenceExcecaoQuePassariaAMeiaNoite [FAIL]\n[xUnit.net 00:00:00.21]     Testes.AgendaColetaTestes.IntegraBloqueioDeHojeTambemImpedeContinuacaoDeOntem [FAIL]\n[xUnit.net 00:00:00.22]     Testes.AgendaColetaTestes.IntegraJanelasComSeedConferemComIntervalosAbsolutos [FAIL]"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/csharp/02-bug-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 37,
+    "total": 37,
+    "seg": 11.5,
+    "cauda": "Determining projects to restore...\n  Restored /work/Solucao.csproj (in 56 ms).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Restored /work/testes_ocultos/Testes.csproj (in 5.93 sec).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Solucao -> /work/bin/Debug/net10.0/Solucao.dll\n  Testes -> /work/testes_ocultos/bin/Debug/net10.0/Testes.dll\nTest run for /work/testes_ocultos/bin/Debug/net10.0/Testes.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    37, Skipped:     0, Total:    37, Duration: 1 s - Testes.dll (net10.0)\nAn issue was encountered verifying workloads. For more information, run \"dotnet workload update\"."
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 37,
+    "seg": 11.4,
+    "cauda": "[xUnit.net 00:00:01.65]     Testes.MonitorReservatorioTestes.Integracao_EscalonamentoPorTendenciaCaindoAlteraRankingERelatorio [FAIL]\n[xUnit.net 00:00:01.65]     Testes.MonitorReservatorioTestes.Integracao_AnoBissextoEFimDeMesNaCentralEHistoricoFechado [FAIL]\n[xUnit.net 00:00:01.66]     Testes.MonitorReservatorioTestes.Integracao_TransferenciaIdempotenteAposPurgaEMediaPonderadaBissexta [FAIL]\n[xUnit.net 00:00:01.66]     Testes.MonitorReservatorioTestes.Contrato_MonitorReservatorioPrioridadeValidacoesConstrutorEMetodos [FAIL]\n[xUnit.net 00:00:01.66]     Testes.MonitorReservatorioTestes.Integracao_PurgarTodosAntesDeAlteraTendenciaAlertaERelatorioEIdempotente [FAIL]\n[xUnit.net 00:00:01.66]     Testes.MonitorReservatorioTestes.Contrato_SeriePurgaSomenteInstantesEstritamenteAnteriores [FAIL]\n[xUnit.net 00:00:01.66]     Testes.MonitorReservatorioTestes.Contrato_MonitorPrevisaoUsaPercentuaisExatosETicks [FAIL]\n[xUnit.net 00:00:01.66]     Testes.MonitorReservatorioTestes.Integracao_NormalizacaoNfcEspacosECaseInsensitiveNaCentralENoLoteBacia [FAIL]\n[xUnit.net 00:00:01.66]     Testes.MonitorReservatorioTestes.Contrato_CentralTransferirVolumePrecedenciaIdempotenciaEAtomicidade [FAIL]\n[xUnit.net 00:00:01.66]     Testes.MonitorReservatorioTestes.Integracao_BaciaCompletaRelatorioPonderadoEAlertasPrioritarios [FAIL]\n[xUnit.net 00:00:01.66]     Testes.MonitorReservatorioTestes.Contrato_SerieFotografaRecorteComExtremosAbertos [FAIL]\n[xUnit.net 00:00:01.66]     Testes.MonitorReservatorioTestes.Integracao_PrevisaoHorasAteCriticoNoAlertaDespachado [FAIL]\n[xUnit.net 00:00:01.66]     Testes.MonitorReservatorioTestes.Contrato_MonitorReservatorioAlertaFronteirasExatas [FAIL]\n[xUnit.net 00:00:01.67]     Testes.MonitorReservatorioTestes.Contrato_MonitorReservatorioMediaMovelSemOverflowEArredondamentoAposMedia [FAIL]\n[xUnit.net 00:00:01.67]     Testes.MonitorReservatorioTestes.Integracao_PrecisaoDecimalAwayFromZeroNoRelatorioENaPrevisao [FAIL]"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/csharp/03-refatoracao-oo-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 34,
+    "total": 34,
+    "seg": 9.8,
+    "cauda": "Determining projects to restore...\n  Restored /work/Solucao.csproj (in 72 ms).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Restored /work/testes_ocultos/Testes.csproj (in 5.6 sec).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Solucao -> /work/bin/Debug/net10.0/Solucao.dll\n  Testes -> /work/testes_ocultos/bin/Debug/net10.0/Testes.dll\nTest run for /work/testes_ocultos/bin/Debug/net10.0/Testes.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    34, Skipped:     0, Total:    34, Duration: 216 ms - Testes.dll (net10.0)\nAn issue was encountered verifying workloads. For more information, run \"dotnet workload update\"."
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": null,
+    "total": null,
+    "seg": 8.6,
+    "cauda": "Determining projects to restore...\n  Restored /work/Solucao.csproj (in 62 ms).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Restored /work/testes_ocultos/Testes.csproj (in 5.66 sec).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Solucao -> /work/bin/Debug/net10.0/Solucao.dll\n/work/testes_ocultos/LigaTestes.cs(35,37): error CS0246: The type or namespace name 'CatalogoRegras' could not be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/LigaTestes.cs(39,20): error CS0246: The type or namespace name 'CatalogoRegras' could not be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/LigaTestes.cs(11,39): error CS0246: The type or namespace name 'IRegraPontuacao' could not be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/PontuacaoTestes.cs(7,39): error CS0246: The type or namespace name 'IRegraPontuacao' could not be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/PontuacaoTestes.cs(14,46): error CS0246: The type or namespace name 'IRegraPontuacao' could not be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\nAn issue was encountered verifying workloads. For more information, run \"dotnet workload update\"."
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/csharp/03-refatoracao-oo-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 29,
+    "total": 29,
+    "seg": 9.5,
+    "cauda": "Determining projects to restore...\n  Restored /work/Solucao.csproj (in 62 ms).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Restored /work/testes_ocultos/Testes.csproj (in 5.53 sec).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Solucao -> /work/bin/Debug/net10.0/Solucao.dll\n  Testes -> /work/testes_ocultos/bin/Debug/net10.0/Testes.dll\nTest run for /work/testes_ocultos/bin/Debug/net10.0/Testes.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    29, Skipped:     0, Total:    29, Duration: 85 ms - Testes.dll (net10.0)\nAn issue was encountered verifying workloads. For more information, run \"dotnet workload update\"."
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": null,
+    "total": null,
+    "seg": 8.5,
+    "cauda": "Determining projects to restore...\n  Restored /work/Solucao.csproj (in 61 ms).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Restored /work/testes_ocultos/Testes.csproj (in 5.75 sec).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Solucao -> /work/bin/Debug/net10.0/Solucao.dll\n/work/testes_ocultos/EstornoTestes.cs(7,69): error CS0246: The type or namespace name 'IPoliticaEstorno' could not be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/LoteTestes.cs(9,61): error CS0246: The type or namespace name 'IPoliticaEstorno' could not be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/LoteTestes.cs(106,70): error CS0246: The type or namespace name 'IPoliticaEstorno' could not be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\nAn issue was encountered verifying workloads. For more information, run \"dotnet workload update\"."
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/csharp/03-refatoracao-oo-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 28,
+    "total": 28,
+    "seg": 9.8,
+    "cauda": "Determining projects to restore...\n  Restored /work/Solucao.csproj (in 60 ms).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Restored /work/testes_ocultos/Testes.csproj (in 5.44 sec).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Solucao -> /work/bin/Debug/net10.0/Solucao.dll\n  Testes -> /work/testes_ocultos/bin/Debug/net10.0/Testes.dll\nTest run for /work/testes_ocultos/bin/Debug/net10.0/Testes.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:    28, Skipped:     0, Total:    28, Duration: 106 ms - Testes.dll (net10.0)\nAn issue was encountered verifying workloads. For more information, run \"dotnet workload update\"."
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": null,
+    "total": null,
+    "seg": 8.3,
+    "cauda": "Determining projects to restore...\n  Restored /work/Solucao.csproj (in 85 ms).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Restored /work/testes_ocultos/Testes.csproj (in 5.65 sec).\n/work/testes_ocultos/Testes.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n  Solucao -> /work/bin/Debug/net10.0/Solucao.dll\n/work/testes_ocultos/AvaliadorBolsasTestes.cs(11,35): error CS0246: The type or namespace name 'IRegraBolsa' could not be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/AvaliadorBolsasTestes.cs(9,9): error CS0246: The type or namespace name 'CategoriaBolsa' could not be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/AvaliadorBolsasTestes.cs(14,16): error CS0246: The type or namespace name 'CategoriaBolsa' could not be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\n/work/testes_ocultos/AvaliadorBolsasTestes.cs(16,43): error CS0246: The type or namespace name 'Candidato' could not be found (are you missing a using directive or an assembly reference?) [/work/testes_ocultos/Testes.csproj]\nAn issue was encountered verifying workloads. For more information, run \"dotnet workload update\"."
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/js-ts/01-async-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 28,
+    "total": 28,
+    "seg": 0.8,
+    "cauda": "✔ cada servidor tem o próprio cache (7.718813ms)\n✔ erros de requisição: 400, 404, 405 e saúde (13.031759ms)\n✔ limite de paradas é inclusivo (3.749801ms)\n✔ opções inválidas viram 500 sem chamar buscar (3.693697ms)\n✔ previsoesComCache: só as pendentes vão para uma consulta, na ordem (0.721929ms)\n✔ previsoesComCache: falhas não entram no cache e vazia não consulta o cache (0.313596ms)\n✔ previsoesComCache repassa as opções de consulta (concorrência e tentativas) (3.371522ms)\nℹ tests 28\nℹ suites 0\nℹ pass 28\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 546.010689"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 4,
+    "seg": 0.5,
+    "cauda": "test at testes_ocultos/cache.test.ts:1:1\n✖ testes_ocultos/cache.test.ts (73.376524ms)\n  'test failed'\n\ntest at testes_ocultos/painel.test.ts:1:1\n✖ testes_ocultos/painel.test.ts (71.127006ms)\n  'test failed'\n\ntest at testes_ocultos/previsoes.test.ts:1:1\n✖ testes_ocultos/previsoes.test.ts (76.19365ms)\n  'test failed'\n\ntest at testes_ocultos/servidor.test.ts:1:1\n✖ testes_ocultos/servidor.test.ts (72.97406ms)\n  'test failed'"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/js-ts/01-async-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 30,
+    "total": 30,
+    "seg": 0.3,
+    "cauda": "✔ integracao: cancela backoff sem reaproveitar a vaga (0.379619ms)\n✔ etapa: plano copia sinais por posição e contabiliza limite seguro (0.280142ms)\n✔ etapa: verba só debita ao consumir e não ultrapassa limite (0.068403ms)\n✔ etapa: timeout observado vence aborto sincro no ouvinte do executor (0.371474ms)\n✔ integracao: posições repetidas têm cancelamento local mesmo em backoff (0.305686ms)\n✔ integracao: retentativa gasta verba só ao despertar e preserva falha de quem perde (0.367963ms)\n✔ integracao: cancelamento em backoff não consome a verba de outra posição (0.298899ms)\nℹ tests 30\nℹ suites 0\nℹ pass 30\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 120.307891"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 1,
+    "seg": 0.3,
+    "cauda": "✖ testes_ocultos/fila.test.ts (81.268528ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 88.068626\n\n✖ failing tests:\n\ntest at testes_ocultos/fila.test.ts:1:1\n✖ testes_ocultos/fila.test.ts (81.268528ms)\n  'test failed'"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/js-ts/01-async-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 22,
+    "total": 22,
+    "seg": 0.3,
+    "cauda": "✔ integracao: backoff mantem vaga de concorrencia ocupada (0.218209ms)\n✔ integracao: prazoGlobalMs encerra fila e tarefas em voo e limpa timers (0.323263ms)\n✔ integracao: cancelamento via opcoes.sinal vence prazoGlobalMs e aborta em voo (0.376417ms)\n✔ integracao: sinal pre-abortado nao executa tarefas e marca reutilizado false (0.22911ms)\n✔ integracao: lista vazia retorna [] e zera metricas (0.11579ms)\n✔ integracao: validacao invalida rejeita com ErroValidacao sem executar nem chamar aoFinalizar (0.174601ms)\n✔ integracao: cancela prazoGlobalMs quando conclui rapido (0.133417ms)\nℹ tests 22\nℹ suites 0\nℹ pass 22\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 127.751042"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 1,
+    "seg": 0.3,
+    "cauda": "✖ testes_ocultos/coletor.test.ts (73.845913ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 80.150783\n\n✖ failing tests:\n\ntest at testes_ocultos/coletor.test.ts:1:1\n✖ testes_ocultos/coletor.test.ts (73.845913ms)\n  'test failed'"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/js-ts/02-api-node-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 22,
+    "total": 22,
+    "seg": 0.8,
+    "cauda": "✔ acervo: remoção não reutiliza id e validação de campos (0.155816ms)\n✔ armazém: arquivo inexistente devolve null e ida-e-volta preserva Estado (5.535339ms)\n✔ armazém: gravações simultâneas são aplicadas na ordem das chamadas (7.364445ms)\n✔ armazém: rejeita JSON inválido ou estrutura sem proximoId numérico e livros lista (2.09624ms)\n✔ consulta: pura e ordena por id, titulo normalizado e -ano (1.524131ms)\n✔ consulta: filtros combinados, total pré-paginação e pagina sem limite (0.299339ms)\n✔ consulta: rejeita parâmetros inválidos com ErroAcervo 400 (0.246401ms)\nℹ tests 22\nℹ suites 0\nℹ pass 22\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 635.292805"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 22,
+    "seg": 0.6,
+    "cauda": "      at statusDe (file:///work/testes_ocultos/consulta.test.ts:11:36)\n      at TestContext.<anonymous> (file:///work/testes_ocultos/consulta.test.ts:45:18)\n      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)\n      at Test.run (node:internal/test_runner/test:1432:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)\n      at Test.postRun (node:internal/test_runner/test:1572:19)\n      at Test.run (node:internal/test_runner/test:1497:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/js-ts/02-api-node-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 21,
+    "total": 21,
+    "seg": 0.4,
+    "cauda": "✔ registro: criação duplicada conserva a primeira versão (0.079408ms)\n✔ registro: compara quantidade antes de aplicar a faixa (0.09696ms)\n✔ registro: remoção retorna zero e deixa busca ausente (0.092785ms)\n✔ estoque: consulta captura espaços e opcional ausente (0.137318ms)\n✔ estoque: consulta recusa duplicação, desconhecido e cursor inválido (0.125444ms)\n✔ estoque: pagina pedidos prontos em ordem ASCII e sem mutação (0.119776ms)\n✔ estoque: cursor fora da lista e vazio mantêm o total (0.075687ms)\nℹ tests 21\nℹ suites 0\nℹ pass 21\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 175.0737"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 1,
+    "seg": 0.3,
+    "cauda": "✖ testes_ocultos/pedidos.test.ts (92.110712ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 97.87382\n\n✖ failing tests:\n\ntest at testes_ocultos/pedidos.test.ts:1:1\n✖ testes_ocultos/pedidos.test.ts (92.110712ms)\n  'test failed'"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/js-ts/02-api-node-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 22,
+    "total": 22,
+    "seg": 0.4,
+    "cauda": "✔ integracao: DELETE /agendamentos/:id devolve dose e bloqueia segundo cancelamento (409) (8.941429ms)\n✔ integracao: POST /agendamentos/:id/concluir aplica regra de reforco 1 mes calendario (9.117319ms)\n✔ integracao: GET /resumo consolida multiplas vacinas ordenadas com taxa_utilizacao (6.196323ms)\n✔ integracao: JSON malformado retorna 400 e rotas/metodos invalidos retornam 404 e 405 (5.955371ms)\n✔ integracao: lote esgotado retorna 409 e lote vencido retorna 422 (4.974909ms)\n✔ integracao: agendamento inexistente retorna 404 em GET, PATCH, DELETE e concluir (4.05232ms)\n✔ integracao: servidor injeta ServicoVacinacao customizado e decodifica ID URL-encoded (2.673324ms)\nℹ tests 22\nℹ suites 0\nℹ pass 22\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 237.802449"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 1,
+    "seg": 0.3,
+    "cauda": "✖ testes_ocultos/servidor.test.ts (97.952865ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 103.838923\n\n✖ failing tests:\n\ntest at testes_ocultos/servidor.test.ts:1:1\n✖ testes_ocultos/servidor.test.ts (97.952865ms)\n  'test failed'"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/js-ts/03-dados-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 28,
+    "total": 28,
+    "seg": 0.6,
+    "cauda": "✔ erro de leitura atravessa o relatório como ErroLeitura (0.195419ms)\n✔ pontuação por CSV com empate triplo e arredondamento por atleta (0.261658ms)\n✔ entrada sem registros (0.123966ms)\n✔ executar: lê arquivos e devolve o JSON (7.331929ms)\n✔ executar: erros viram código 2 com mensagem (2.393894ms)\n✔ vento e DQ atravessam a leitura: marca com vento 2.1 ignorada, DQ exclui o atleta (0.383263ms)\n✔ clubes com grafia da primeira ocorrência em todo o arquivo (0.318223ms)\nℹ tests 28\nℹ suites 0\nℹ pass 28\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 371.568782"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 4,
+    "seg": 0.5,
+    "cauda": "test at testes_ocultos/classificacao.test.ts:1:1\n✖ testes_ocultos/classificacao.test.ts (75.204521ms)\n  'test failed'\n\ntest at testes_ocultos/leitura.test.ts:1:1\n✖ testes_ocultos/leitura.test.ts (64.922945ms)\n  'test failed'\n\ntest at testes_ocultos/marcas.test.ts:1:1\n✖ testes_ocultos/marcas.test.ts (65.852037ms)\n  'test failed'\n\ntest at testes_ocultos/relatorio.test.ts:1:1\n✖ testes_ocultos/relatorio.test.ts (80.571254ms)\n  'test failed'"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/js-ts/03-dados-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 26,
+    "total": 26,
+    "seg": 0.3,
+    "cauda": "✔ pagina: soma de canais ignora recorte de limite (0.059135ms)\n✔ etapa: CSV preserva ordem, cabeçalho, fim e escapes (0.186427ms)\n✔ etapa: concilia entrada, saída e mudanças observáveis sobre retratos prontos (0.207729ms)\n✔ etapa: desempata por volume absoluto quando receita empata (0.080285ms)\n✔ integracao: exporta só a página fechada e mantém valores líquidos (1.159039ms)\n✔ integracao: cortes, precedência manual e NFC reconciliam mudança e cancelamento (0.663169ms)\n✔ integracao: ordem de validação independe do conteúdo e exige cortes presentes (0.162105ms)\nℹ tests 26\nℹ suites 0\nℹ pass 26\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 131.875118"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 1,
+    "seg": 0.3,
+    "cauda": "✖ testes_ocultos/vendas.test.ts (72.527385ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 78.37248\n\n✖ failing tests:\n\ntest at testes_ocultos/vendas.test.ts:1:1\n✖ testes_ocultos/vendas.test.ts (72.527385ms)\n  'test failed'"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/js-ts/03-dados-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 28,
+    "total": 28,
+    "seg": 0.8,
+    "cauda": "✔ contrato parser.ts: valida a lista toda antes de acusar duplicata (0.146583ms)\n✔ contrato parser.ts: normaliza códigos e deduplica pré-requisitos (0.094238ms)\n✔ contrato parser.ts: mantém código bruto e converte nota em expoente (0.07734ms)\n✔ contrato grafo.ts: topologia preserva arestas sem impor ordem aos independentes (0.185808ms)\n✔ contrato grafo.ts: pré-requisito ausente tem precedência sobre ciclo separado (0.084248ms)\n✔ contrato grafo.ts: pré-requisitos e créditos bloqueiam sobre grafo fixo (0.114554ms)\n✔ contrato grade.ts: CR usa os créditos de cada registro pronto (0.080311ms)\nℹ tests 28\nℹ suites 0\nℹ pass 28\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 560.414176"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 28,
+    "seg": 0.5,
+    "cauda": "      at Test.postRun (node:internal/test_runner/test:1572:19)\n      at Test.run (node:internal/test_runner/test:1497:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)\n\ntest at testes_ocultos/grade.test.ts:589:1\n✖ contrato grade.ts: CR usa os créditos de cada registro pronto (0.062468ms)\n  Error: Implemente o CR exato\n      at calcularCrExato (file:///work/grade.ts:19:9)\n      at TestContext.<anonymous> (file:///work/testes_ocultos/grade.test.ts:591:16)\n      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)\n      at Test.run (node:internal/test_runner/test:1432:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)\n      at Test.postRun (node:internal/test_runner/test:1572:19)\n      at Test.run (node:internal/test_runner/test:1497:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/python/01-bug-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 24,
+    "total": 24,
+    "seg": 1.9,
+    "cauda": "........................                                                 [100%]\n24 passed in 1.33s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 7,
+    "total": 24,
+    "seg": 2.0,
+    "cauda": "FAILED testes_ocultos/test_painel.py::test_grade_series_semiabertas - assert ...\nFAILED testes_ocultos/test_painel.py::test_grade_erros_com_numero_da_linha - ...\nFAILED testes_ocultos/test_painel.py::test_cancelamentos_curinga_e_sem_mutacao\nFAILED testes_ocultos/test_painel.py::test_consultas_proximas_com_volta_e_validacao\nFAILED testes_ocultos/test_painel.py::test_consultas_espera - AssertionError:...\nFAILED testes_ocultos/test_painel.py::test_consultas_entre_e_intervalo_medio\nFAILED testes_ocultos/test_painel.py::test_painel_ordem_e_linhas_sem_partidas\nFAILED testes_ocultos/test_painel.py::test_cli_json_completo - AssertionError...\nFAILED testes_ocultos/test_painel.py::test_cli_volta_pela_meia_noite_em_texto\nFAILED testes_ocultos/test_painel.py::test_cli_cancelamentos_aplicados - Asse...\nFAILED testes_ocultos/test_painel.py::test_cli_linha_toda_cancelada_vai_para_o_fim\nFAILED testes_ocultos/test_painel.py::test_cli_janela_intervalo_medio - Asser...\nFAILED testes_ocultos/test_painel.py::test_cli_bom_e_codigos_em_minusculas - ...\nFAILED testes_ocultos/test_painel.py::test_cli_erro_na_grade_codigo_2_com_linha\n17 failed, 7 passed in 1.37s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/python/01-bug-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 24,
+    "total": 24,
+    "seg": 0.7,
+    "cauda": "........................                                                 [100%]\n24 passed in 0.08s"
+   },
+   "inicial": {
+    "rc": 2,
+    "passados": 0,
+    "total": null,
+    "seg": 0.7,
+    "cauda": "==================================== ERRORS ====================================\n________________ ERROR collecting testes_ocultos/test_oculto.py ________________\nImportError while importing test module '/work/testes_ocultos/test_oculto.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntestes_ocultos/test_oculto.py:3: in <module>\n    from linhas import preparar, preparar_grupos\nE   ImportError: cannot import name 'preparar_grupos' from 'linhas' (/work/linhas.py)\n=========================== short test summary info ============================\nERROR testes_ocultos/test_oculto.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.07s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/python/01-bug-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 22,
+    "total": 22,
+    "seg": 1.0,
+    "cauda": "......................                                                   [100%]\n22 passed in 0.37s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 22,
+    "seg": 1.0,
+    "cauda": "FAILED testes_ocultos/test_agenda_clinica.py::test_etapa_consultas_remarcar_atomico_e_precedencia\nFAILED testes_ocultos/test_agenda_clinica.py::test_etapa_agenda_filtrar_ordenar_janela_semiaberta_e_projecao\nFAILED testes_ocultos/test_agenda_clinica.py::test_etapa_agenda_propagacao_excecao_e_contrato_filtro\nFAILED testes_ocultos/test_agenda_clinica.py::test_integracao_agendamento_normalizacao_nfc_e_listagem_publica\nFAILED testes_ocultos/test_agenda_clinica.py::test_integracao_buffer_simetrico_adjacentes_e_urgencia\nFAILED testes_ocultos/test_agenda_clinica.py::test_integracao_bloqueios_ciclo_de_vida_e_isolamento_por_data\nFAILED testes_ocultos/test_agenda_clinica.py::test_integracao_limites_expediente_ate_24h_e_disponibilidade\nFAILED testes_ocultos/test_agenda_clinica.py::test_integracao_horarios_disponiveis_bloqueios_urgencia_paciente_e_data\nFAILED testes_ocultos/test_agenda_clinica.py::test_integracao_remarcar_cancelar_atomicidade_e_mudanca_data\nFAILED testes_ocultos/test_agenda_clinica.py::test_integracao_recorrencia_mensal_bissextos_e_atomicidade\nFAILED testes_ocultos/test_agenda_clinica.py::test_integracao_idempotencia_agendar_e_recorrencia_cross_op\nFAILED testes_ocultos/test_agenda_clinica.py::test_integracao_precedencia_estrita_erros_em_todas_camadas\nFAILED testes_ocultos/test_agenda_clinica.py::test_integracao_invariantes_oraculo_multidias_com_seed\nFAILED testes_ocultos/test_agenda_clinica.py::test_integracao_desempenho_indexacao_em_subprocesso\n22 failed in 0.42s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/python/02-feature-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 21,
+    "total": 21,
+    "seg": 8.0,
+    "cauda": ".....................                                                    [100%]\n21 passed in 7.36s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 2,
+    "total": 21,
+    "seg": 4.6,
+    "cauda": "FAILED testes_ocultos/test_reservas.py::test_passar_dia_erros - AttributeErro...\nFAILED testes_ocultos/test_reservas.py::test_adicionar_exemplares_separa_e_prioritario_nao_desfaz\nFAILED testes_ocultos/test_reservas.py::test_exportar_importar_e_formato_antigo\nFAILED testes_ocultos/test_reservas.py::test_armazenamento_le_v1_e_grava_v2\nFAILED testes_ocultos/test_reservas.py::test_armazenamento_ida_e_volta_preserva_prioridade_e_prazo\nFAILED testes_ocultos/test_reservas.py::test_situacao_com_reservas - Assertio...\nFAILED testes_ocultos/test_reservas.py::test_cli_exemplo_do_enunciado - Asser...\nFAILED testes_ocultos/test_reservas.py::test_cli_fila_mostra_separados - Asse...\nFAILED testes_ocultos/test_reservas.py::test_cli_prioritario_persistido - Ass...\nFAILED testes_ocultos/test_reservas.py::test_cli_prazo_de_retirada_entre_execucoes\nFAILED testes_ocultos/test_reservas.py::test_cli_limite_e_erros_codigo_1_arquivo_intacto\nFAILED testes_ocultos/test_reservas.py::test_cli_atualiza_arquivo_v1 - Assert...\nFAILED testes_ocultos/test_reservas.py::test_cli_cancelar_repassa_separado - ...\nFAILED testes_ocultos/test_reservas.py::test_cli_sem_reservas_continua_igual\n19 failed, 2 passed in 4.04s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/python/02-feature-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 23,
+    "total": 23,
+    "seg": 0.6,
+    "cauda": ".......................                                                  [100%]\n23 passed in 0.04s"
+   },
+   "inicial": {
+    "rc": 2,
+    "passados": 0,
+    "total": null,
+    "seg": 0.7,
+    "cauda": "==================================== ERRORS ====================================\n________________ ERROR collecting testes_ocultos/test_oculto.py ________________\nImportError while importing test module '/work/testes_ocultos/test_oculto.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntestes_ocultos/test_oculto.py:6: in <module>\n    from carrinho import Carrinho, calcular_devolucoes\nE   ImportError: cannot import name 'calcular_devolucoes' from 'carrinho' (/work/carrinho.py)\n=========================== short test summary info ============================\nERROR testes_ocultos/test_oculto.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.09s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/python/02-feature-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 34,
+    "total": 34,
+    "seg": 0.8,
+    "cauda": "..................................                                       [100%]\n34 passed in 0.21s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 1,
+    "total": 34,
+    "seg": 1.4,
+    "cauda": "FAILED testes_ocultos/test_salao.py::test_integracao_promocao_por_pulos_areas_e_anti_starvation\nFAILED testes_ocultos/test_salao.py::test_integracao_idempotencia_fila_apos_promocao_e_chamada\nFAILED testes_ocultos/test_salao.py::test_integracao_relatorio_decimal_apos_alocacoes_e_liberacoes\nFAILED testes_ocultos/test_salao.py::test_integracao_invariantes_sequencia_aleatoria_com_seed_e_oraculo\nFAILED testes_ocultos/test_salao.py::test_integracao_complexidade_grafo_grande_e_fila_em_subprocesso\nFAILED testes_ocultos/test_salao.py::test_integracao_chamar_lote_atomico_rollback_fila_promocoes_e_contador\nFAILED testes_ocultos/test_salao.py::test_integracao_transferir_alocacao_com_fila_e_diagnostico\nFAILED testes_ocultos/test_salao.py::test_integracao_pipeline_completo_lotes_transferencia_e_diagnostico_pressao\nFAILED testes_ocultos/test_salao.py::test_etapa_layout_mesclar_alocacoes_e_transferir_qualquer_area\nFAILED testes_ocultos/test_salao.py::test_etapa_fila_convocacao_2_fases_reinsercao_ordem_e_curto_circuito\nFAILED testes_ocultos/test_salao.py::test_etapa_metricas_diagnostico_conciliacao_pendentes\nFAILED testes_ocultos/test_salao.py::test_integracao_convocacao_confirmacao_cancelamento_e_diagnostico\nFAILED testes_ocultos/test_salao.py::test_integracao_mesclar_alocacoes_transferir_cross_area_e_metricas\nFAILED testes_ocultos/test_salao.py::test_integracao_chamar_lote_atomico_preserva_pendentes_e_idempotencia\n33 failed, 1 passed in 0.86s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/python/03-refatoracao-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 34,
+    "total": 34,
+    "seg": 6.9,
+    "cauda": "..................................                                       [100%]\n34 passed in 6.35s"
+   },
+   "inicial": {
+    "rc": 2,
+    "passados": 0,
+    "total": null,
+    "seg": 0.7,
+    "cauda": "==================================== ERRORS ====================================\n________________ ERROR collecting testes_ocultos/test_agenda.py ________________\nImportError while importing test module '/work/testes_ocultos/test_agenda.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntestes_ocultos/test_agenda.py:11: in <module>\n    import cli\nE   ModuleNotFoundError: No module named 'cli'\n=========================== short test summary info ============================\nERROR testes_ocultos/test_agenda.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.09s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/python/03-refatoracao-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 31,
+    "total": 31,
+    "seg": 0.6,
+    "cauda": "...............................                                          [100%]\n31 passed in 0.04s"
+   },
+   "inicial": {
+    "rc": 2,
+    "passados": 0,
+    "total": null,
+    "seg": 0.7,
+    "cauda": "==================================== ERRORS ====================================\n________________ ERROR collecting testes_ocultos/test_oculto.py ________________\nImportError while importing test module '/work/testes_ocultos/test_oculto.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntestes_ocultos/test_oculto.py:78: in <module>\n    from buscas import alocar, selecionar\nE   ModuleNotFoundError: No module named 'buscas'\n=========================== short test summary info ============================\nERROR testes_ocultos/test_oculto.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.08s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/python/03-refatoracao-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 22,
+    "total": 22,
+    "seg": 1.0,
+    "cauda": "......................                                                   [100%]\n22 passed in 0.39s"
+   },
+   "inicial": {
+    "rc": 2,
+    "passados": 0,
+    "total": null,
+    "seg": 0.8,
+    "cauda": "==================================== ERRORS ====================================\n_________________ ERROR collecting testes_ocultos/test_iqa.py __________________\nImportError while importing test module '/work/testes_ocultos/test_iqa.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntestes_ocultos/test_iqa.py:11: in <module>\n    import relatorio\nE   ModuleNotFoundError: No module named 'relatorio'\n=========================== short test summary info ============================\nERROR testes_ocultos/test_iqa.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.14s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/sql/01-consultas-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 21,
+    "total": 21,
+    "seg": 0.7,
+    "cauda": ".....................                                                    [100%]\n21 passed in 0.08s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 21,
+    "seg": 0.8,
+    "cauda": "FAILED testes_ocultos/test_campeonato.py::test_relatorio_aleatorio_padrao - s...\nFAILED testes_ocultos/test_campeonato.py::test_relatorio_aleatorio_muitos_wo\nFAILED testes_ocultos/test_campeonato.py::test_relatorio_aleatorio_placares_altos_e_punicoes\nFAILED testes_ocultos/test_campeonato.py::test_relatorio_punicao_inserida_depois_das_views\nFAILED testes_ocultos/test_campeonato.py::test_relatorio_reflete_partidas_inseridas_depois_das_views\nFAILED testes_ocultos/test_campeonato.py::test_relatorio_wo_placar_oficial_e_gols_ignorados\nFAILED testes_ocultos/test_campeonato.py::test_relatorio_forma_por_rodada - T...\nFAILED testes_ocultos/test_campeonato.py::test_relatorio_aproveitamento_arredondado\nFAILED testes_ocultos/test_campeonato.py::test_relatorio_artilheiro_empate_homonimos_e_gol_contra\nFAILED testes_ocultos/test_campeonato.py::test_relatorio_empates_de_posicao\nFAILED testes_ocultos/test_campeonato.py::test_relatorio_sem_partidas_realizadas\nFAILED testes_ocultos/test_campeonato.py::test_artilharia_base - TypeError: '...\nFAILED testes_ocultos/test_campeonato.py::test_artilharia_empates_e_participacao_arredondada\nFAILED testes_ocultos/test_campeonato.py::test_integracao_artilharia_aleatoria_com_cadeia_da_solucao\n21 failed in 0.22s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/sql/01-consultas-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 19,
+    "total": 19,
+    "seg": 0.6,
+    "cauda": "...................                                                      [100%]\n19 passed in 0.04s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 19,
+    "seg": 1.0,
+    "cauda": "FAILED testes_ocultos/test_oculto.py::test_integracao_repeticoes_e_joins_nao_multiplicam_valores\nFAILED testes_ocultos/test_oculto.py::test_integracao_desconto_igual_ou_maior_que_itens_elimina_frete\nFAILED testes_ocultos/test_oculto.py::test_integracao_estorno_inclui_frete_e_piso_e_por_pedido\nFAILED testes_ocultos/test_oculto.py::test_integracao_receita_inteira_acima_de_2_elevado_a_53\nFAILED testes_ocultos/test_oculto.py::test_integracao_auditoria_mostra_virada_e_ajustes_efetivos\nFAILED testes_ocultos/test_oculto.py::test_etapa_itens_e_ajustes_nao_fazem_produto_cartesiano\nFAILED testes_ocultos/test_oculto.py::test_etapa_sem_itens_ignora_ajustes_e_status_literal\nFAILED testes_ocultos/test_oculto.py::test_etapa_estorno_limitado_apos_o_frete\nFAILED testes_ocultos/test_oculto.py::test_etapa_mensal_classifica_empates_dados_prontos\nFAILED testes_ocultos/test_oculto.py::test_etapa_mensal_rejeita_historico_com_lacuna\nFAILED testes_ocultos/test_oculto.py::test_etapa_mensal_historico_separado_por_cliente\nFAILED testes_ocultos/test_oculto.py::test_etapa_relatorio_apenas_junta_nome_e_ordena\nFAILED testes_ocultos/test_oculto.py::test_etapa_auditoria_consume_views_fixas_e_ordena_total\nFAILED testes_ocultos/test_oculto.py::test_etapa_auditoria_vazia_sem_total_artificial\n19 failed in 0.36s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/sql/01-consultas-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 28,
+    "total": 28,
+    "seg": 0.9,
+    "cauda": "............................                                             [100%]\n28 passed in 0.30s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 28,
+    "seg": 0.9,
+    "cauda": "FAILED testes_ocultos/test_consultas.py::test_integracao_banco_vazio - Assert...\nFAILED testes_ocultos/test_consultas.py::test_integracao_dados_exemplo_executa_sem_erro_e_mantem_invariantes\nFAILED testes_ocultos/test_consultas.py::test_integracao_fluxo_completo_multiplos_cursos_e_areas\nFAILED testes_ocultos/test_consultas.py::test_integracao_curso_somente_trancamentos_fica_sem_dados\nFAILED testes_ocultos/test_consultas.py::test_integracao_reexecucao_idempotente_de_todas_camadas\nFAILED testes_ocultos/test_consultas.py::test_integracao_frequencia_75_propaga_para_alerta_critico\nFAILED testes_ocultos/test_consultas.py::test_integracao_retentativa_e_trancamento_propagam_para_lider\nFAILED testes_ocultos/test_consultas.py::test_integracao_transferido_excluido_e_evasao_precoce_com_trancado\nFAILED testes_ocultos/test_consultas.py::test_integracao_queda_no_ultimo_semestre_gera_atencao\nFAILED testes_ocultos/test_consultas.py::test_integracao_trancamento_20_pct_gera_atencao_e_desempate_ranking_area\nFAILED testes_ocultos/test_consultas.py::test_integracao_escala_6000_matriculas_sem_correlacao_quadratica\nFAILED testes_ocultos/test_consultas.py::test_integracao_disciplina_gargalo_reincidencia_propaga_para_atencao\nFAILED testes_ocultos/test_consultas.py::test_integracao_queda_recorrente_consecutiva_vs_lacuna_propaga_para_critico\nFAILED testes_ocultos/test_consultas.py::test_integracao_retentativa_reduz_taxa_final_mas_mantem_reincidencia\n28 failed in 0.28s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/sql/02-otimizacao-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 24,
+    "total": 24,
+    "seg": 2.9,
+    "cauda": "........................                                                 [100%]\n24 passed in 2.29s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 15,
+    "total": 24,
+    "seg": 4.2,
+    "cauda": "E           assert not ['SCAN e']\nE            +  where ['SCAN e'] = _scans_proibidos(\"-- Leitores de uma unidade com empréstimos feitos em um mês (:unidade, :mes = 'AAAA-MM').\\nSELECT l.nome AS leitor,\\n...-%m', e.data_emprestimo) = :mes\\n  AND e.unidade_id = :unidade\\nGROUP BY l.id\\nORDER BY emprestimos DESC, leitor, l.id\", ['SCAN e', 'SEARCH l USING INTEGER PRIMARY KEY (rowid=?)', 'USE TEMP B-TREE FOR GROUP BY', 'USE TEMP B-TREE FOR ORDER BY'])\n\ntestes_ocultos/test_otimizacao.py:437: AssertionError\n=========================== short test summary info ============================\nFAILED testes_ocultos/test_otimizacao.py::test_indices_so_cria_indices_no_maximo_tres\nFAILED testes_ocultos/test_otimizacao.py::test_relatorio_plano - AssertionErr...\nFAILED testes_ocultos/test_otimizacao.py::test_ultimos_plano_sem_scan_nem_temp_btree\nFAILED testes_ocultos/test_otimizacao.py::test_atrasados_plano - AssertionErr...\nFAILED testes_ocultos/test_otimizacao.py::test_populares_plano_covering_sem_scan\nFAILED testes_ocultos/test_otimizacao.py::test_instrucoes_das_consultas_caem\nFAILED testes_ocultos/test_otimizacao.py::test_painel_plano - AssertionError:...\nFAILED testes_ocultos/test_otimizacao.py::test_painel_executa_menos_instrucoes\nFAILED testes_ocultos/test_otimizacao.py::test_tudo_junto_mesmos_indices_e_views\n9 failed, 15 passed in 3.53s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/sql/02-otimizacao-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 29,
+    "total": 29,
+    "seg": 0.7,
+    "cauda": ".............................                                            [100%]\n29 passed in 0.07s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 29,
+    "seg": 1.2,
+    "cauda": "FAILED testes_ocultos/test_oculto.py::test_etapa_busca_limite_zero_e_situacao_literal\nFAILED testes_ocultos/test_oculto.py::test_etapa_resumo_limites_turno_e_extremos_com_empate\nFAILED testes_ocultos/test_oculto.py::test_etapa_resumo_deltas_so_com_dia_contiguo\nFAILED testes_ocultos/test_oculto.py::test_etapa_resumo_recorte_vazio - FileN...\nFAILED testes_ocultos/test_oculto.py::test_etapa_janela_direcional_nao_amplia_faixa_nem_ativa_cursor_incompleto\nFAILED testes_ocultos/test_oculto.py::test_etapa_pagina_e_resumo_leem_filtro_de_peso_preparado_antes_do_limite\nFAILED testes_ocultos/test_oculto.py::test_integracao_direcao_posterior_desempata_id_e_reconcilia_relatorio\nFAILED testes_ocultos/test_oculto.py::test_integracao_plano_indexado_e_posterior_fora_da_faixa\nFAILED testes_ocultos/test_oculto.py::test_etapa_janela_preserva_limites_base_e_teto_negativo\nFAILED testes_ocultos/test_oculto.py::test_etapa_busca_restringe_id_antes_de_paginar_com_parametros_prontos\nFAILED testes_ocultos/test_oculto.py::test_etapa_resumo_exclui_apenas_cursor_e_pode_emitir_so_a_linha_extra\nFAILED testes_ocultos/test_oculto.py::test_integracao_posteriores_auditados_conciliam_faixa_id_peso_e_tempo\nFAILED testes_ocultos/test_oculto.py::test_integracao_cursor_incompleto_auditoria_nao_inventa_excluidos\nFAILED testes_ocultos/test_oculto.py::test_integracao_ancora_anterior_a_faixa_e_limite_zero_auditam_tudo_e_indexam\n29 failed in 0.56s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/sql/02-otimizacao-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 34,
+    "total": 34,
+    "seg": 1.9,
+    "cauda": "..................................                                       [100%]\n34 passed in 1.30s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 5,
+    "total": 34,
+    "seg": 7.2,
+    "cauda": "FAILED testes_ocultos/test_otimizacao.py::test_integracao_idempotencia_pipeline_completo\nFAILED testes_ocultos/test_otimizacao.py::test_integracao_invariantes_cruzadas_entre_relatorio_e_alertas_massa_volumosa\nFAILED testes_ocultos/test_otimizacao.py::test_integracao_trabalho_relatorio_cresce_sem_varredura_quadratica\nFAILED testes_ocultos/test_otimizacao.py::test_integracao_trabalho_alertas_cresce_sem_varredura_quadratica\nFAILED testes_ocultos/test_otimizacao.py::test_integracao_desvio_media_unidade_soma_zero_por_unidade\nFAILED testes_ocultos/test_otimizacao.py::test_integracao_adicional_complexidade_eleva_faixa_risco_e_alerta\nFAILED testes_ocultos/test_otimizacao.py::test_integracao_retorno_rapido_cross_unidade_e_cross_mes_bissexto\nFAILED testes_ocultos/test_otimizacao.py::test_integracao_plano_cobertura_exames_e_alertas_sem_full_scan\nFAILED testes_ocultos/test_otimizacao.py::test_etapa3_relatorio_isolado_episodios_gaps_islands_antes_limit\nFAILED testes_ocultos/test_otimizacao.py::test_etapa4_ranking_alertas_isolado_episodios_criticos_cross_unidade_mes\nFAILED testes_ocultos/test_otimizacao.py::test_etapa4_ranking_alertas_isolado_concentracao_medicos_homonimos\nFAILED testes_ocultos/test_otimizacao.py::test_integracao_episodio_critico_cross_unidade_mes_bissexto\nFAILED testes_ocultos/test_otimizacao.py::test_integracao_concentracao_medicos_homonimos_e_trim\nFAILED testes_ocultos/test_otimizacao.py::test_integracao_episodios_e_concentracao_invariantes_massa_volumosa\n29 failed, 5 passed in 6.55s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/sql/03-migracao-claude",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 31,
+    "total": 31,
+    "seg": 0.9,
+    "cauda": "...............................                                          [100%]\n31 passed in 0.28s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 31,
+    "seg": 0.9,
+    "cauda": "FAILED testes_ocultos/test_views_relatorio.py::test_views_cria_exatamente_as_duas\nFAILED testes_ocultos/test_views_relatorio.py::test_v_viagens_conteudo - sqli...\nFAILED testes_ocultos/test_views_relatorio.py::test_v_receita_diaria_conteudo\nFAILED testes_ocultos/test_views_relatorio.py::test_relatorio_dados_fixos - T...\nFAILED testes_ocultos/test_views_relatorio.py::test_relatorio_bordas_pico_e_arredondamento\nFAILED testes_ocultos/test_views_relatorio.py::test_relatorio_periodo_sem_movimento_e_invertido\nFAILED testes_ocultos/test_views_relatorio.py::test_pipeline_relatorio_com_viagens_de_exemplo\nFAILED testes_ocultos/test_views_relatorio.py::test_pipeline_v_viagens_apos_migracao\nFAILED testes_ocultos/test_views_relatorio.py::test_pipeline_duplicatas_nao_contam_na_receita_diaria\nFAILED testes_ocultos/test_views_relatorio.py::test_pipeline_banco_vazio - sq...\nFAILED testes_ocultos/test_views_relatorio.py::test_pipeline_banco_gerado_confere_com_oraculo[1-2026-03-01-2026-03-05]\nFAILED testes_ocultos/test_views_relatorio.py::test_pipeline_banco_gerado_confere_com_oraculo[2-2026-03-02-2026-03-03]\nFAILED testes_ocultos/test_views_relatorio.py::test_pipeline_banco_gerado_confere_com_oraculo[3-2026-03-05-2026-03-05]\nFAILED testes_ocultos/test_views_relatorio.py::test_pipeline_receita_diaria_bate_com_viagens_migradas\n31 failed in 0.30s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/sql/03-migracao-codex",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 29,
+    "total": 29,
+    "seg": 0.8,
+    "cauda": ".............................                                            [100%]\n29 passed in 0.09s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 29,
+    "seg": 1.3,
+    "cauda": "FAILED testes_ocultos/test_oculto.py::test_etapa_conferencia_detecta_cliente_com_id_nao_minimo\nFAILED testes_ocultos/test_oculto.py::test_etapa_conferencia_distintas_e_negativos_sem_somar_totais\nFAILED testes_ocultos/test_oculto.py::test_etapa_resumo_desempata_por_id_independente_do_dominio\nFAILED testes_ocultos/test_oculto.py::test_etapa_resumo_vazio_tem_total_unico\nFAILED testes_ocultos/test_oculto.py::test_etapa_variantes_agregam_dados_preparados_sem_expor_normais\nFAILED testes_ocultos/test_oculto.py::test_etapa_conferencia_rejeita_dominio_inconsistente_mesmo_com_pedido_igual\nFAILED testes_ocultos/test_oculto.py::test_integracao_variantes_reconciliam_aliases_e_sobrevivem_a_alteracao_dos_pedidos\nFAILED testes_ocultos/test_oculto.py::test_integracao_erro_no_commit_reverte_tambem_detalhes_das_variantes\nFAILED testes_ocultos/test_oculto.py::test_etapa_conferir_rejeita_total_autoconsistente_que_foge_da_prova\nFAILED testes_ocultos/test_oculto.py::test_etapa_conferir_rejeita_falta_ou_troca_de_id_na_origem\nFAILED testes_ocultos/test_oculto.py::test_etapa_conferencia_associa_variante_com_prova_pronta_sem_converter_total\nFAILED testes_ocultos/test_oculto.py::test_integracao_rastreia_variantes_de_uma_mesma_canonizacao_apos_apagar_pedidos\nFAILED testes_ocultos/test_oculto.py::test_integracao_alteracao_autoconsistente_entre_etapas_reverte_esquema\nFAILED testes_ocultos/test_oculto.py::test_integracao_migracao_vazia_limpa_prova_e_cria_auditoria_vazia\n29 failed in 0.63s"
+   },
+   "ok": true
+  },
+  {
+   "tarefa": "programacao/sql/03-migracao-gemini",
+   "erros": [],
+   "ref": {
+    "rc": 0,
+    "passados": 22,
+    "total": 22,
+    "seg": 1.4,
+    "cauda": "......................                                                   [100%]\n22 passed in 0.79s"
+   },
+   "inicial": {
+    "rc": 1,
+    "passados": 0,
+    "total": 22,
+    "seg": 1.0,
+    "cauda": "FAILED testes_ocultos/test_migracao.py::test_etapa3_triggers_sincronizacao_total_centavos_insert_update_delete\nFAILED testes_ocultos/test_migracao.py::test_etapa4_view_resumo_pedidos_colunas_half_up_int64_e_sem_itens\nFAILED testes_ocultos/test_migracao.py::test_etapa4_view_relatorio_clientes_colunas_cancelados_half_up_e_sem_pedidos\nFAILED testes_ocultos/test_migracao.py::test_integracao_pipeline_completo_dados_exemplo\nFAILED testes_ocultos/test_migracao.py::test_integracao_banco_v1_vazio_e_pos_insercao\nFAILED testes_ocultos/test_migracao.py::test_integracao_juncoes_mutacoes_dml_propagam_para_ambas_views\nFAILED testes_ocultos/test_migracao.py::test_integracao_imutabilidade_e_maquina_estados_apos_migracao\nFAILED testes_ocultos/test_migracao.py::test_integracao_exclusao_cascade_e_restrict_pos_migracao\nFAILED testes_ocultos/test_migracao.py::test_integracao_conflitos_consolidacao_e_relatorio_clientes\nFAILED testes_ocultos/test_migracao.py::test_integracao_precos_int64_e_half_up_ponta_a_ponta\nFAILED testes_ocultos/test_migracao.py::test_integracao_datas_bissexto_e_validacao_pos_migracao\nFAILED testes_ocultos/test_migracao.py::test_integracao_falha_atomica_no_pipeline_preserva_v1\nFAILED testes_ocultos/test_migracao.py::test_integracao_oraculo_python_massa_gerada_e_sequencia_dml\nFAILED testes_ocultos/test_migracao.py::test_integracao_desempenho_subprocesso_15k_linhas\n22 failed in 0.33s"
+   },
+   "ok": true
+  }
+ ]
+}

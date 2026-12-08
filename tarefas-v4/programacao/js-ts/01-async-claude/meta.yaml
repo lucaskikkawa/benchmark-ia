@@ -1,0 +1,18 @@
+tipo: 01-async
+trilha: programacao
+linguagem: js-ts
+autor: claude
+revisor: gemini
+revisao: "sem mudanças"
+timeout_min: 5
+imagem: bench-v4-node
+comando_teste: node --test "testes_ocultos/**/*.test.ts"
+arquivos_solucao: [previsoes.ts, painel.ts, cache.ts, servidor.ts]
+inicial_deve_falhar: true
+n_testes: 28
+endurecimento_v4b: "núcleo: paradas repetidas = uma consulta compartilhada (sem ocupar vaga), NaoEncontrado -> inexistente sem retry, valor não numérico finito >=0 = falha, esperaMaxMs teto do backoff; 12->19 testes"
+revisao_v4b: "sem mudanças"
+endurecimento_v4d: "paradas comparadas por trim (texto original no resultado, vazia = inexistente sem vaga), cancelamento global opcoes.sinal (imediato: aborta a tentativa, sem retry/espera, não iniciadas canceladas, promessa resolve), RangeError para timeoutMs/esperaBaseMs/esperaMaxMs inválidos antes do sinal; 19->28 testes"
+mini_projeto: "previsoes.ts (concorrência, retry, timeout, cancelamento) -> painel.ts (texto e ordenação) -> cache.ts (validade e desconto de minutos) -> servidor.ts (node:http GET /previsoes com cache por servidor, 400/404/405/500)"
+conversao_v4g: "módulo único -> 4 módulos com API HTTP; 28->28 testes (10 de integração: servidor HTTP em porta 0 e previsoesComCache; 18 por etapa: 14 de previsoes com relógio falso, 4 de painel/cache)"
+revisao_v4g: "corrigida race condition de setImmediate em servidor.test.ts; painel_cache.test.ts dividido em painel.test.ts e cache.test.ts; explicitada ordenação por minutos arredondados no enunciado"

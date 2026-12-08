@@ -1,0 +1,19 @@
+tipo: 02-feature
+trilha: programacao
+linguagem: python
+autor: codex
+revisor: claude
+revisao: "+1 teste de borda (limites válidos 1 e 100 de percentual, mínimo igual ao subtotal); n_testes 10->11"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: ["carrinho.py", "checkout.py", "cupons.py", "pagamentos.py"]
+inicial_deve_falhar: true
+n_testes: 23
+endurecimento_v4b: "Cupom por prefixo com mínimo elegível, arredondamento por unidade e teto global"
+endurecimento_v4e: "Prefixo e exclusões, cota por SKU, mínimo elegível, arredondamento por unidade e teto de desconto"
+
+revisao_v4f: "sem mudanças"
+mini_projeto: "cupons.py rateia; carrinho.py detalha; checkout.py fecha pedido; pagamentos.py usa créditos e parcela saldo"
+revisao_v4g: "enunciado: regras 8-9 (pagamentos.py) em seção própria e validação de mercadoria/frete/parcelas explicitada (testada); testes sem mudanças"
+endurecimento_v4h: "Devolução por unidade com desconto original, reembolso de frete integral e estorno das últimas parcelas"

@@ -1,0 +1,17 @@
+tipo: 02-api-node
+trilha: programacao
+linguagem: js-ts
+autor: gemini
+revisor: codex
+revisao: "erros de transporte tratados no helper e ordenação lexicográfica testada com Unicode"
+endurecimento_v4b: "Idempotency-Key em agendamentos, conclusao + intervalo de 30 dias, PATCH reagendamento atomico, filtros validados e GET /resumo"
+endurecimento_v4c: "normalizacao NFC/espacos/casefold, reforco 1 mes calendario com bissexto/fim-de-mes, PATCH lote atomico, exportar.csv RFC 4180, taxa_utilizacao half-up exata, idempotencia concorrente e escala indexada"
+timeout_min: 5
+imagem: bench-v4-node
+comando_teste: node --test "testes_ocultos/**/*.test.ts"
+arquivos_solucao: [validacao.ts, repositorio.ts, servico.ts, servidor.ts]
+inicial_deve_falhar: true
+n_testes: 22
+revisao_v4e: "Pendente de escopo — equivalência semântica de CSV"
+mini_projeto: "validacao.ts (normalização/datas/If-Match) -> repositorio.ts (estado/estoque/versões) -> servico.ts (regras de negócio/idempotência/resumo) -> servidor.ts (API HTTP/ETag/status)"
+revisao_v4g: "Enunciado condensado, com contratos de repositório, serviço e HTTP preservados"

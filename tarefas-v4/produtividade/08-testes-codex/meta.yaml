@@ -1,0 +1,16 @@
+tipo: 08-testes
+trilha: produtividade
+linguagem: python
+autor: codex
+revisor: claude
+revisao: "sem mudanças (12 mutantes conferidos, nenhum equivalente)"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: ["test_credito.py", "test_distribuicao.py", "test_parcelas.py"]
+inicial_deve_falhar: true
+n_testes: 18
+endurecimento_v4b: "Teto inclusivo após entrada, direção da sobra e exatidão acima de 2**53"
+endurecimento_v4e: "Unidade de cobrança, teto após entrada e sobra, exatidão acima de 2**53 e 15 mutantes distinguíveis"
+mini_projeto: "test_credito.py valida financiamento; test_distribuicao.py valida unidades; test_parcelas.py testa fachada e teto"
+revisao_v4g: "sem mudanças (17 mutantes conferidos, nenhum equivalente)"

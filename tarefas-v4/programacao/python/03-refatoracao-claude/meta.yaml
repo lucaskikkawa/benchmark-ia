@@ -1,0 +1,18 @@
+tipo: 03-refatoracao
+trilha: programacao
+linguagem: python
+autor: claude
+revisor: gemini
+revisao: "sem mudanças"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [modelo.py, agenda.py, comandos.py, cli.py]
+inicial_deve_falhar: true
+n_testes: 34
+endurecimento_v4b: "núcleo: comando MOVE (existência antes do horário, ignora a si mesmo, mantém posição de inserção), LIVRE com janela 08-22 cortando eventos, título colapsado; Agenda.mover/livres exigidos; 9->17 testes"
+revisao_v4b: "Espia.mover em test_agenda.py aceita argumentos nomeados além de posicionais"
+endurecimento_v4d: "original ganhou ids e salas por casefold (id guardado como veio, LIST desempata pelo texto guardado) e comando OCUP (Agenda.ocupacao, décimos de hora meio-para-cima: 135 min -> 2.3h); 17->30 testes"
+mini_projeto: "agenda.py monolítico (processar + CLI) refatorado em modelo.py (Evento, erros, horários) -> agenda.py (Agenda) -> comandos.py (processar, mensagens) -> cli.py (códigos 0/1/2)"
+conversao_v4g: "função única -> monólito com CLI a refatorar em 4 módulos; 30->34 testes (18 de integração: equivalência de processar e da CLI com o original, junções agenda/comandos/cli por monkeypatch; 16 por módulo)"
+revisao_v4g: "trocado agenda.ABERTURA/FECHAMENTO por modelo.ABERTURA/FECHAMENTO (sem base no enunciado) e aceito \\n nas linhas em test_cli_usa_processar_do_modulo_comandos"

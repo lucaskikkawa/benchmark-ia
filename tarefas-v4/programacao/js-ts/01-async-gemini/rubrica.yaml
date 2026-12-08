@@ -1,0 +1,26 @@
+itens:
+- id: legibilidade
+  criterio: legibilidade
+  0: "Código confuso com controle de promises, timers e estados misturados de forma difícil de acompanhar."
+  1: "Código legível, mas com fluxos de retry, cancelamento ou consolidação excessivamente aninhados."
+  2: "Código limpo, tipado e claro, com funções curtas e fluxo assíncrono fácil de seguir."
+- id: separacao_responsabilidades
+  criterio: separacao_responsabilidades
+  0: "Toda a lógica concentrada em coletor.ts ou módulos violando os contratos de fronteira (PlanoExecucao, DesfechoExecucao, RelatorioColeta)."
+  1: "Divide nos 4 módulos pedidos, mas duplica validação/coalescência ou acopla execução de tentativa ao pool."
+  2: "Separação nítida entre normalizador.ts, executor.ts, agregador.ts e coletor.ts respeitando todos os contratos intermediários."
+- id: erros_bordas
+  criterio: erros_bordas
+  0: "Vaza timers, não aborta sinalTentativa, falha em precedência de abort/prazo ou em coalescência de erros."
+  1: "Trata casos principais, mas falha em bordas como limite exato do prazoGlobalMs no backoff, exceção em deveRetentar/aoFinalizar ou normalização NFC."
+  2: "Trata todas as bordas sem vazamento de timers, preservando erros, precedências e invariantes de coalescência."
+- id: idiomatico
+  criterio: idiomatico
+  0: "Usa sintaxe incompatível com type stripping do Node 24, dependências externas ou any excessivo."
+  1: "TypeScript funcional, mas com tipagem frouxa ou manipulação manual repetitiva de AbortSignal/timers."
+  2: "TypeScript idiomático compatível com Node 24 nativo, tipos discriminados fortes e uso limpo de AbortController/Relogio."
+- id: documentacao_instrucoes
+  criterio: documentacao_instrucoes
+  0: "Não entrega os 4 módulos ou altera assinaturas e nomes exportados."
+  1: "Cumpre o contrato principal, mas com pequenos desvios em reexportações ou métricas."
+  2: "Cumpre integralmente todos os módulos, assinaturas, reexportações e regras do enunciado."

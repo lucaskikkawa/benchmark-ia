@@ -1,0 +1,18 @@
+tipo: 02-feature
+trilha: programacao
+linguagem: python
+autor: claude
+revisor: gemini
+revisao: "+1 teste de borda (reservar enquanto já há exemplar separado na fila); n_testes 11->12"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: [biblioteca.py, armazenamento.py, cli.py]
+inicial_deve_falhar: true
+n_testes: 21
+endurecimento_v4b: "núcleo: reserva prioritária (após último prioritário, sem desfazer separações), prazo de retirada com passar_dia (expira em d+2 e repassa), limite de 3 filas por usuário, posicao(); 12->22 testes"
+revisao_v4b: "sem mudanças"
+endurecimento_v4d: "usuário normalizado (NFC+strip+casefold) em todos os métodos, LimiteReservas(ValueError) com ordem de erros, reservar_varios tudo-ou-nada (limite conta a própria chamada), passar_dia(dias) dia a dia com TypeError/ValueError; 22->39 testes"
+mini_projeto: "feature de reservas em 3 camadas: biblioteca.py (fila, prioridade, separados, prazo, exportar/importar) -> armazenamento.py (formato v2, lê v1, valida) -> cli.py (reservar/cancelar/fila/passar-dia, situacao ampliada, códigos 0/1/2)"
+conversao_v4g: "classe única -> projeto de 3 camadas onde a feature atravessa todas; 39->21 testes (9 de integração via CLI entre execuções, 12 por camada com estados fixos); reservar_varios removido para caber no tamanho"
+revisao_v4g: "explicitado bool inválido para dia/separados e frase de listas em enunciado.md; reforçada precedência de erro e isolado test_situacao_com_reservas com importar()"

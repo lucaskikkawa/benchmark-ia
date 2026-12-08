@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: 'Correções feitas na camada certa, preservando relogio, grade, consultas e painel.'
+  0: 'Corrige sintomas no painel (ex.: reordena ou recalcula espera ali) em vez de na origem, ou funde módulos.'
+  1: 'Maioria corrigida na origem, com algum remendo duplicado em outra camada.'
+  2: 'Cada bug corrigido onde nasce; contratos entre módulos (minutos ordenados, grade nova sem mutação, cancelamentos aplicados antes do painel) mantidos.'
+- id: erros_bordas
+  criterio: 'Cobertura dos bugs e das bordas.'
+  0: 'Corrige só os bugs óbvios de um arquivo.'
+  1: 'Corrige a maioria, mas deixa algum (24:00, comentário no fim da linha, série fechada, curinga *, volta pela meia-noite, ROUND_HALF_UP, linhas sem partidas no fim).'
+  2: 'Todos corrigidos, inclusive o resultado de aplicar_cancelamentos descartado na CLI.'
+- id: idiomatico
+  criterio: 'Python idiomático.'
+  0: 'Correções com float para a média ou aritmética de horário manual espalhada.'
+  1: 'Correto, mas com condicionais redundantes.'
+  2: 'Aritmética modular via adiante(), Decimal.quantize, sort com chave em tupla, sem mutação de entradas.'
+- id: manutenibilidade
+  criterio: 'Facilidade de evoluir regras.'
+  0: 'Constantes (1440, formato) duplicadas nas correções.'
+  1: 'Parcialmente centralizado.'
+  2: 'Volta pela meia-noite só em relogio.adiante, normalização do código num só lugar.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Muda assinaturas, nomes ou formatos de saída.'
+  1: 'Mantém contratos, mas altera docstrings ou deixa código morto.'
+  2: 'Contratos e docstrings intactos, correções mínimas e localizadas, só stdlib.'

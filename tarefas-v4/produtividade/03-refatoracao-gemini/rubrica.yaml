@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: separação de responsabilidades entre módulos
+  0: "Mantém lógica monolítica em comanda.py ou acopla validação, rateio, precificação e fachada sem respeitar os 4 módulos."
+  1: "Cria os 4 módulos, mas vaza responsabilidades entre camadas, duplica o Método dos Maiores Restos ou ignora validações de contrato nas junções."
+  2: "Separa claramente normalizacao.py, rateio.py, precificacao.py e comanda.py, respeitando contratos intermediários, reuso de ratear_centavos e reexportação de dividir_conta."
+- id: legibilidade
+  criterio: legibilidade
+  0: "Código confuso, monolítico ou com funções longas difíceis de acompanhar."
+  1: "Estrutura razoável, mas com funções excessivamente longas ou nomes pouco claros."
+  2: "Código limpo, funções pequenas e coesas com nomes autoexplicativos e assinaturas tipadas."
+- id: erros_bordas
+  criterio: erros e casos de borda
+  0: "Mantém estado global, mutação de entrada ou erros de precisão monetária."
+  1: "Trata o fluxo principal, mas falha em bordas como NFC+espaços, conflito categoria/categorias, junção não normalizada, rateio inválido ou half_even."
+  2: "Cumpre todas as regras monetárias, validações de entrada e de junção entre camadas, imutabilidade total e desempates configuráveis."
+- id: idiomatico
+  criterio: código idiomático e eficiência
+  0: "Usa float binário para dinheiro, estado global mutável ou algoritmo quadrático."
+  1: "Usa Decimal parcialmente ou mistura tipos frágeis nas fronteiras entre módulos."
+  2: "Uso consistente de Decimal/centavos inteiros, frozenset imutável, unicodedata NFC e rateio em O(N log N)."
+- id: documentacao_instrucoes
+  criterio: aderência às instruções e contratos
+  0: "Quebra assinaturas públicas, nomes de módulos ou chaves do dicionário retornado."
+  1: "Preserva a interface de comanda.py, mas diverge nos contratos intermediários ou deixa módulos sem documentação."
+  2: "Preserva integralmente todas as assinaturas, contratos intermediários, exceções e documenta o comportamento."

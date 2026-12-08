@@ -1,0 +1,26 @@
+itens:
+- id: separacao_modulos
+  criterio: 'Otimizações na camada certa, preservando a divisão entre registros, disponibilidade, ranking e painel.'
+  0: 'Funde etapas ou reimplementa contagens dentro do painel para ganhar tempo.'
+  1: 'Etapas mantidas, mas com otimização duplicada (ex.: painel reagrupa o que ranking já calcula).'
+  2: 'Cada etapa otimizada no próprio módulo; painel só agrupa uma vez e chama as funções com os formatos de dados combinados.'
+- id: erros_bordas
+  criterio: 'Preservação dos resultados nas bordas.'
+  0: 'Muda resultados em casos comuns.'
+  1: 'Rápido, mas diverge em bordas (devolução e saída no mesmo dia, D antes do início do aberto mais antigo, empréstimo sem fim em dias_acima, empates no ranking, gerador lido duas vezes).'
+  2: 'Idêntico ao original em todas as bordas, inclusive validação completa e rejeições com número da linha.'
+- id: idiomatico
+  criterio: 'Python idiomático.'
+  0: 'Laços aninhados e list.count/filtragem repetida.'
+  1: 'Estruturas adequadas, mas código verboso.'
+  2: 'deque por par, Counter/dict de agregação, varredura de eventos ordenados com bisect/accumulate, uma passada para agrupar.'
+- id: manutenibilidade
+  criterio: 'Facilidade de evoluir.'
+  0: 'Lógica de eventos copiada em várias funções.'
+  1: 'Parcialmente reaproveitada.'
+  2: 'Geração/ordenação de eventos e normalização num só lugar, reaproveitadas pelas três consultas.'
+- id: documentacao_instrucoes
+  criterio: 'Atendimento às instruções.'
+  0: 'Muda assinaturas, formatos ou usa dependências externas.'
+  1: 'Mantém contratos, sem explicar a complexidade.'
+  2: 'Contratos intactos, só stdlib, docstrings com a complexidade de cada etapa.'

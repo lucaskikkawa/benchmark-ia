@@ -1,0 +1,18 @@
+tipo: 09-api
+trilha: produtividade
+linguagem: python
+autor: codex
+revisor: claude
+revisao: "sem mudanças"
+timeout_min: 5
+imagem: bench-v4-python
+comando_teste: python -m pytest -q -p no:cacheprovider testes_ocultos
+arquivos_solucao: ["catalogo.py", "paginas.py", "parametros.py", "respostas.py"]
+inicial_deve_falhar: true
+n_testes: 31
+endurecimento_v4b: "Filtro máximo, ordem por saldo e paginação por cursor com precedência explícita de erros"
+endurecimento_v4e: "Prefixo, filtros inclusivos, ordem e cursor, metadados de paginação e precedência de erros"
+mini_projeto: "parametros.py valida; paginas.py seleciona e pagina; catalogo.py roteia; respostas.py emite JSON e ETag"
+revisao_v4g: "enunciado explicita corpo do GET /estoque (array itens) e Consulta comparável por valor; formatação"
+endurecimento_v4h: "Assinatura do resultado filtrado estável entre páginas e rejeição de retrato divergente antes do ETag"
+endurecimento_v4i: "Paginação bidirecional de vizinhança com cursores consistentes com o retrato e com 304"

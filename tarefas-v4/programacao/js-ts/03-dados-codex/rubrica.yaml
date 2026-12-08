@@ -1,0 +1,26 @@
+itens:
+- id: separacao_das_etapas
+  criterio: Contratos entre etapas
+  0: Ignora a divisão de responsabilidades ou quebra o formato intermediário.
+  1: Distingue as etapas, mas diverge na integração ou duplica regras.
+  2: Reusa o fechamento para comparar cortes e mantém o CSV independente da paginação.
+- id: erros_bordas
+  criterio: "Seleção da versão e consolidação"
+  0: "Soma versões vencidas ou agrupa canais incorretamente."
+  1: "Resolve a versão ou os filtros com lacunas."
+  2: "Aplica corte, precedência manual e empate antes de normalizar e somar o líquido."
+- id: idiomatico
+  criterio: Estruturas seguras para chaves
+  0: Usa propriedades de objeto com colisão em chaves especiais.
+  1: Um dos agrupamentos é seguro para toda string.
+  2: Índices por ID e canal aceitam qualquer string do contrato.
+- id: manutenibilidade
+  criterio: Ordenação e imutabilidade
+  0: Altera a entrada ou ordena pela chave errada.
+  1: Preserva a entrada com desempate inadequado.
+  2: Cria saída independente e ordena por receita e canal conforme o contrato.
+- id: documentacao_instrucoes
+  criterio: Saída consumível
+  0: Exporta nome ou estrutura incompatível.
+  1: Entrega os campos com inconsistências em cenários simples.
+  2: Mantém a saída legada, exporta CSV conforme o formato e concilia os retratos sem misturá-los.
